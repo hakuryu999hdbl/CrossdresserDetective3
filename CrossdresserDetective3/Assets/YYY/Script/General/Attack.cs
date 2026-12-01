@@ -5,10 +5,16 @@ using UnityEngine;
 public class Attack : MonoBehaviour
 {
     public Character owner;
-    internal bool IsPlayerKatanaStrike { get; set; }
+    internal bool IsPlayerKatanaStrike { get; private set; }
+    internal bool IsExplosion { get; set; }
+    internal int Damage => IsPlayerKatanaStrike ? KatanaDamage : damage;
+    internal int HitEffectType => hitEffectOverride ?? hitEffectType;
+
+    private const int KatanaDamage = 15;
+    private int? hitEffectOverride;
 
     [Header("伤害数值")]
-    public int damage;
+    public int damage = 10;
     public int hitEffectType;//0打击 1斩击
     public bool TurnOnBomb = false;//子弹点燃炸药
 
@@ -30,16 +36,27 @@ public class Attack : MonoBehaviour
         hitTargets.Clear();
     }
 
+    internal void SetPlayerHit(int effectType, bool isKatanaStrike)
+    {
+        hitEffectOverride = effectType;
+        IsPlayerKatanaStrike = isKatanaStrike;
+    }
+
+    private void OnDisable()
+    {
+        hitEffectOverride = null;
+        IsPlayerKatanaStrike = false;
+    }
+
     private void OnTriggerStay2D(Collider2D other)
     {
-        IDamageable target = other.GetComponentInParent<IDamageable>();
+        Hit(other.GetComponentInParent<IDamageable>());
+    }
 
-        if (target != null && !hitTargets.Contains(target))
-        {
-            hitTargets.Add(target);
+    internal void Hit(IDamageable target)
+    {
+        if (target != null && hitTargets.Add(target))
             target.TakeDamage(this);
-        }
-     
     }
 
 

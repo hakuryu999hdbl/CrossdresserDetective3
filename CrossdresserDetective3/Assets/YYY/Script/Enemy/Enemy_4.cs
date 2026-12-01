@@ -85,7 +85,7 @@ public class Enemy_4 : EnemyController
         bool hadBlock = currentBlockValue > 0f;
         currentBlockValue = attack.IsPlayerKatanaStrike
             ? 0f
-            : Mathf.Max(0f, currentBlockValue - attack.damage);
+            : Mathf.Max(0f, currentBlockValue - attack.Damage);
 
         if (hadBlock && currentBlockValue <= 0f)
             PlayBlockBreakFeedback();

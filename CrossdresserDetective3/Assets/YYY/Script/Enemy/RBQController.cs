@@ -738,6 +738,12 @@ public class RBQController : MonoBehaviour
 
     public void RefreshPlayerSkin()
     {
+        if (GameFlowData.CurrentChapter == 3)
+        {
+            Man_clothesIndex = EnemyController.MuscleManWorkwearIndex;
+            FatMan_clothesIndex = EnemyController.FatManWorkwearIndex;
+        }
+
         if (frameEvent == null) return;
 
         frameEvent.ShowCurrentAll(

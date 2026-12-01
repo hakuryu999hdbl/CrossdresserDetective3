@@ -746,13 +746,20 @@ public class FrameEvent : MonoBehaviour
     public GameObject AttackArea_1;
     public GameObject AttackArea_2;
     public GameObject AttackArea_3;
+    private static readonly int AirKickState = Animator.StringToHash("Normal_AirKick");
+
     public void Attack_1()
     {
         StartCoroutine(AttackRoutine(AttackArea_1));
     }//普攻
-    public void Attack_2()
+    public void Attack_2(AnimationEvent animationEvent)
     {
-        StartCoroutine(AttackRoutine(AttackArea_2));
+        // 飞踢与地面连击共用片段，按触发事件的状态区分。
+        bool isAirKick = playerController != null &&
+            (animationEvent.isFiredByAnimator
+                ? animationEvent.animatorStateInfo.shortNameHash == AirKickState
+                : playerController.isAirKick);
+        StartCoroutine(AttackRoutine(AttackArea_2, isAirKick));
     }//击退
     public void Attack_3()
     {
@@ -769,17 +776,17 @@ public class FrameEvent : MonoBehaviour
     }
 
 
-    IEnumerator AttackRoutine(GameObject area)
+    IEnumerator AttackRoutine(GameObject area, bool isAirKick = false)
     {
         if (area == null) yield break;
-        if (playerController != null && playerController.isCaptured) yield break;
+        if (playerController != null && (playerController.isCaptured || area.activeSelf)) yield break;
 
 
         // 玩家近战才消耗，敌人不受影响
         if (playerController != null &&
             !playerController.isInCutscene)
         {
-            int cost = playerController.isAirKick
+            int cost = isAirKick
                 ? playerController.airKickPowerCost
                 : playerController.meleePowerCost;
 
@@ -791,11 +798,15 @@ public class FrameEvent : MonoBehaviour
         }
 
 
-        if (playerController != null && area.TryGetComponent<Attack>(out var attack))
+        if (playerController != null && !playerController.isInCutscene &&
+            area.TryGetComponent<Attack>(out var attack))
         {
-            attack.IsPlayerKatanaStrike = playerController.Slot == 0 &&
+            bool isKatanaStrike = !isAirKick && playerController.Slot == 0 &&
                 playerController.meleeType == 2 && playerController.attackType == 1 &&
-                !playerController.isAirKick && !playerController.isInCutscene;
+                !playerController.isAirKick;
+
+            int effectType = !isAirKick && playerController.attackType == 1 ? 1 : 0;
+            attack.SetPlayerHit(effectType, isKatanaStrike);
         }
 
         area.SetActive(true);

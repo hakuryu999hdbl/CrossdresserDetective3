@@ -115,9 +115,10 @@ public class Character : MonoBehaviour, IDamageable
         if (player != null && player.isCaptured)
             return;
 
-        if (currentHealth - attacker.damage > 0) 
+        int damage = attacker.Damage;
+        if (currentHealth - damage > 0)
         {
-            currentHealth -= attacker.damage;
+            currentHealth -= damage;
             TriggerInvulnerable();//打开无敌时间
 
             //受伤执行击退事件
@@ -130,6 +131,9 @@ public class Character : MonoBehaviour, IDamageable
         else
         {
             currentHealth = 0;
+
+            if (enemy != null)
+                enemy.KatanaDeathBlood = attacker.IsPlayerKatanaStrike;
 
             //触发死亡
             OnDie?.Invoke();

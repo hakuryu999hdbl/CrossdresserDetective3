@@ -19,7 +19,7 @@ public class Bomb :  ThrowableEffectBase, IDamageable
 
     [Header("Check")]
     public float radius;
-    public LayerMask targetLayer;//炸死推飞敌人层
+    public LayerMask targetLayer;//爆炸推飞目标层
 
     [Header("初始是否为易燃易爆物品")]
     public bool isTurnOff = false;
@@ -63,7 +63,9 @@ public class Bomb :  ThrowableEffectBase, IDamageable
     public void Explotion()//动画帧事件调用，爆炸检测层把对应物体推出
     {
         Vector3 spawnPos = transform.position + new Vector3(0, 2f, 0);
-        Instantiate(Blast, spawnPos, Quaternion.identity);
+        Attack blastAttack = Instantiate(Blast, spawnPos, Quaternion.identity).GetComponent<Attack>();
+        if (blastAttack != null)
+            blastAttack.IsExplosion = true;
         //Instantiate(Blast, transform.position, Quaternion.identity);
 
 
@@ -92,7 +94,7 @@ public class Bomb :  ThrowableEffectBase, IDamageable
                 swing.OnBlastHit(transform.position);
             }
 
-            //炸死与推远物体
+            //范围内的敌人直接炸死，其他物体推远
             EnemyController enemy = item.GetComponent<EnemyController>();
 
             if (enemy != null)

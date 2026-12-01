@@ -1311,7 +1311,7 @@ public class PlayerController : MonoBehaviour
 
         PlayBloodEffect();
 
-        switch (attack.hitEffectType)
+        switch (attack.HitEffectType)
         {
             case 0:
                 // 打击特效

@@ -16,11 +16,18 @@ public enum EnemySkin
     [InspectorName("女干部 B")] FemaleCadre2,
     [InspectorName("常服琉璃")] Liuli1,
     [InspectorName("女反派琉璃")] Liuli2,
-    [InspectorName("裸体肌肉男")] NakedMuscleMan
+    [InspectorName("裸体肌肉男")] NakedMuscleMan,
+    [InspectorName("肌肉男工装")] MuscleManWorkwear,
+    [InspectorName("肌肉男军装")] MuscleManMilitary,
+    [InspectorName("肥男工装")] FatManWorkwear
 }
 
 public class EnemyController : MonoBehaviour
 {
+    internal const int MuscleManWorkwearIndex = 6;
+    private const int MuscleManMilitaryIndex = 7;
+    internal const int FatManWorkwearIndex = 3;
+
     [Header("动画状态")]
     public EnemyBaseState currentState;//当前状态
     public Animator anim;
@@ -2104,6 +2111,12 @@ public class EnemyController : MonoBehaviour
 
     public void RefreshPlayerSkin()
     {
+        if (GameFlowData.CurrentChapter == 3)
+        {
+            Man_clothesIndex = MuscleManWorkwearIndex;
+            FatMan_clothesIndex = FatManWorkwearIndex;
+        }
+
         if (frameEvent == null) return;
 
         frameEvent.ShowCurrentAll(
@@ -2183,6 +2196,9 @@ public class EnemyController : MonoBehaviour
     public bool isFatMan_1;//白衬衫眼镜胖男
     public bool isNakedFatMan;//裸体胖男
     public bool isNakedMuscleMan;//裸体肌肉男
+    public bool isMuscleManWorkwear;//肌肉男工装
+    public bool isMuscleManMilitary;//肌肉男军装
+    public bool isFatManWorkwear;//肥男工装
     public bool isRichMan;//富豪
     public bool isFemaleCadre_1;//女干部A
     public bool isFemaleCadre_2;//女干部B
@@ -2200,6 +2216,9 @@ public class EnemyController : MonoBehaviour
         isFatMan_1 = skin == EnemySkin.FatMan;
         isNakedFatMan = skin == EnemySkin.NakedFatMan;
         isNakedMuscleMan = skin == EnemySkin.NakedMuscleMan;
+        isMuscleManWorkwear = skin == EnemySkin.MuscleManWorkwear;
+        isMuscleManMilitary = skin == EnemySkin.MuscleManMilitary;
+        isFatManWorkwear = skin == EnemySkin.FatManWorkwear;
         isRichMan = skin == EnemySkin.RichMan;
         isFemaleCadre_1 = skin == EnemySkin.FemaleCadre1;
         isFemaleCadre_2 = skin == EnemySkin.FemaleCadre2;
@@ -2560,6 +2579,14 @@ public class EnemyController : MonoBehaviour
 
       
 
+        if (isMuscleManWorkwear)
+            Man_clothesIndex = MuscleManWorkwearIndex;
+        else if (isMuscleManMilitary)
+            Man_clothesIndex = MuscleManMilitaryIndex;
+
+        if (isFatManWorkwear)
+            FatMan_clothesIndex = FatManWorkwearIndex;
+
         RefreshPlayerSkin();//初始更新皮肤
     }
 
@@ -2575,6 +2602,9 @@ public class EnemyController : MonoBehaviour
     public CapsuleCollider2D coll;
     public FrameEvent_Audio frameEvent_Audio;
     public GameObject Effect_Blood;//受伤特效
+    private const float NormalBloodEmission = 0.8f;
+    private const float KatanaBloodEmission = 2.1f;
+    internal bool KatanaDeathBlood { private get; set; }
     public GameObject Strike_Effect;//剑光特效
     public GameObject Hit_Effect;//打击特效
 
@@ -2602,10 +2632,7 @@ public class EnemyController : MonoBehaviour
             return;
 
 
-        PlayBloodEffect();
-
-
-        switch (attack.hitEffectType)
+        switch (attack.HitEffectType)
         {
             case 0:
                 // 打击特效
@@ -2644,16 +2671,18 @@ public class EnemyController : MonoBehaviour
         bool canExecuteDizzy = isDizzy;
 
         // 👉 攻击从背后打来 = 直接死  // 👉 眩晕 = 直接死
-        if (canBackstab || canExecuteDizzy)
+        if (!attack.IsExplosion && (canBackstab || canExecuteDizzy))
         {
             frameEvent_Audio._Attack_largeSword();//暂时先把暗杀声音写在这
             instantKillSign.SetActive(true);//暗杀标记
 
 
+            KatanaDeathBlood = attack.IsPlayerKatanaStrike;
             OnDie();//背后暗杀
             return;
         }
 
+        PlayBloodEffect(attack.IsPlayerKatanaStrike);
 
 
         // 👉 巡逻状态被偷袭 = 直接死
@@ -2714,7 +2743,7 @@ public class EnemyController : MonoBehaviour
     }
 
 
-    void PlayBloodEffect()
+    private void PlayBloodEffect(bool isKatanaStrike)
     {
         GameObject blood = Instantiate(
             Effect_Blood,
@@ -2722,12 +2751,15 @@ public class EnemyController : MonoBehaviour
             Quaternion.identity
         );
 
+        float multiplier = isKatanaStrike ? KatanaBloodEmission : NormalBloodEmission;
+        foreach (ParticleSystem particles in blood.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var emission = particles.emission;
+            emission.rateOverTimeMultiplier *= multiplier;
+        }
+
         frameEvent_Audio._Attack_blood();
-
-
         frameEvent.FlashRed();//受伤闪红
-
-
         Destroy(blood, 1f); // 1秒后销毁
     }
 
@@ -2751,7 +2783,8 @@ public class EnemyController : MonoBehaviour
             suspicion.Expose();
 
 
-        PlayBloodEffect();//不知道为啥死亡有些时候血特效出不来就先这样吧
+        PlayBloodEffect(KatanaDeathBlood);
+        KatanaDeathBlood = false;
 
 
         GameManager.instance.SceneEnemyDead(this);//从GameManager那里划走
@@ -2820,10 +2853,9 @@ public class EnemyController : MonoBehaviour
         rb.velocity = Vector2.zero;
         rb.AddForce(dir * force, ForceMode2D.Impulse);
 
-        // 活着被炸：死亡
         if (!isDead)
         {
-            OnDie();//直接炸死
+            OnDie();
             return;
         }
 
