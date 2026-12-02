@@ -28,6 +28,13 @@ public class Door_Side : MonoBehaviour
     {
         Ground.SetActive(false);
     }
+    public void SetCutsceneOpen(bool isOpen)
+    {
+        if (anim == null)
+            anim = GetComponentInChildren<Animator>();
+        anim.SetBool("isOpen", isOpen);
+    }
+
     public void Close()
     {
         Ground.SetActive(true);

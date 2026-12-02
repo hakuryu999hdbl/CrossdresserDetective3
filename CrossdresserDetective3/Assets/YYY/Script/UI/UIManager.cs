@@ -58,7 +58,10 @@ public class UIManager : MonoBehaviour
             {
                 anim.Play("Show", 0, 0f);
                 UI_CameraChangeMiddle();
-                blackScreen.SetFadeOut();
+                if (GameFlowData.CurrentChapter == 3 && GameFlowData.CurrentStage == 1)
+                    blackScreen.SetOpaque();
+                else
+                    blackScreen.SetFadeOut();
             }
         }
 
@@ -1352,6 +1355,11 @@ public class UIManager : MonoBehaviour
     public void Init_Chapter_02_7()
     {
         cutsceneDialogue.LoadDialogue("Chapter_02_7");
+    }
+
+    public void Init_Chapter_03_1()
+    {
+        cutsceneDialogue.LoadDialogue("Chapter_03_1");
     }
 
     [Header("目前的过场动画跳过")]

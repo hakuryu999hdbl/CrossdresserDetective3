@@ -25,6 +25,12 @@ public class TimelineTrigger : MonoBehaviour
     private Transform chapter025PlayerParent;
     private bool chapter025PlayerSimulated;
 
+    [SerializeField] private Enemy_1 chapter031Companion;
+    [SerializeField] private Door_Side chapter031Door;
+    private Transform chapter031PlayerParent;
+    private bool chapter031PlayerSimulated;
+    private Vector3? chapter031ExitPosition;
+
     private void Awake()
     {
         triggerCollider = GetComponent<Collider2D>();
@@ -125,6 +131,25 @@ public class TimelineTrigger : MonoBehaviour
         }
 
         director.gameObject.SetActive(true);
+        if (Chapter == "Chapter_03_1")
+        {
+            SetInit();
+            chapter031ExitPosition = null;
+            chapter031PlayerParent = player.transform.parent;
+            chapter031PlayerSimulated = player.rb.simulated;
+            player.rb.simulated = false;
+            SetPlayerToSlot();
+            SetPlayer_FaceLeft();
+            chapter031Companion.gameObject.SetActive(true);
+            chapter031Companion.frameEvent.Story_Clothes_LL_01();
+            // 过场由 Timeline 移动，物理检测不会更新落地状态。
+            Animator companionAnimator = chapter031Companion.anim;
+            companionAnimator.SetBool("isGround", true);
+            companionAnimator.SetFloat("yVelocity", 0f);
+            companionAnimator.SetLayerWeight(companionAnimator.GetLayerIndex("Jump Layer"), 0f);
+            chapter031Companion.SetEnemy_Idle();
+            chapter031Companion.SetEnemy_Turn();
+        }
         director.time = 0;
         director.Play();
 
@@ -132,7 +157,8 @@ public class TimelineTrigger : MonoBehaviour
             triggerCollider.enabled = false;
 
         if (Chapter != "Chapter_02_3" && Chapter != "Chapter_02_4" &&
-            Chapter != "Chapter_02_5" && Chapter != "Chapter_02_6" && Chapter != "Chapter_02_7")
+            Chapter != "Chapter_02_5" && Chapter != "Chapter_02_6" &&
+            Chapter != "Chapter_02_7" && Chapter != "Chapter_03_1")
             SetInit();
     }
 
@@ -167,6 +193,20 @@ public class TimelineTrigger : MonoBehaviour
 
         PlayerController cutscenePlayer = player;
         player = null;
+
+        if (Chapter == "Chapter_03_1")
+        {
+            cutscenePlayer.transform.SetParent(chapter031PlayerParent);
+            cutscenePlayer.transform.position = chapter031ExitPosition ?? cutscenePlayer.transform.position;
+            cutscenePlayer.rb.position = cutscenePlayer.transform.position;
+            cutscenePlayer.rb.simulated = chapter031PlayerSimulated;
+            SetPlayer_FaceLeft();
+            chapter031Door.SetCutsceneOpen(false);
+            chapter031Companion.gameObject.SetActive(false);
+            director.gameObject.SetActive(false);
+            UIManager.instance.cutsceneDialogue.HideImmediately();
+            UIManager.instance.blackScreen.SetFadeOut();
+        }
 
         if (Chapter == "Chapter_02_6")
         {
@@ -259,6 +299,11 @@ public class TimelineTrigger : MonoBehaviour
 
         director.time = director.duration;
         director.Evaluate();//更新终点画面；Signal 由 Timeline 的通知机制处理。
+        if (Chapter == "Chapter_03_1")
+        {
+            chapter031ExitPosition = PlayerSlot.transform.position;
+            UIManager.instance.blackScreen.SetOpaque();
+        }
         director.Stop();
 
 
@@ -270,7 +315,8 @@ public class TimelineTrigger : MonoBehaviour
             UIManager.instance.UnregisterTimeline(this);
 
             // Timeline 结束处理全部完成后，最后指定淡出
-            if (Chapter != "Chapter_02_3" && UIManager.instance.blackScreen != null)
+            if (Chapter != "Chapter_02_3" && Chapter != "Chapter_03_1" &&
+                UIManager.instance.blackScreen != null)
                 UIManager.instance.blackScreen.SetFadeOut();
         }
 
@@ -386,13 +432,23 @@ public class TimelineTrigger : MonoBehaviour
             case "Chapter_02_7":
                 UIManager.instance.Init_Chapter_02_7();
                 break;
+            case "Chapter_03_1":
+                UIManager.instance.Init_Chapter_03_1();
+                break;
         }
     }
 
 
     public void SetBlackScreen_FadeIn()
     {
+        if (Chapter == "Chapter_03_1")
+            chapter031ExitPosition = PlayerSlot.transform.position;
         UIManager.instance.blackScreen.SetFadeIn();
+    }
+
+    public void OpenChapter031Door()
+    {
+        chapter031Door.SetCutsceneOpen(true);
     }
     public void SetBlackScreen_FadeOut()
     {

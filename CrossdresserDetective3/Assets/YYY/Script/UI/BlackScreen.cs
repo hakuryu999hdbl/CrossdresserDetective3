@@ -32,6 +32,14 @@ public class BlackScreen : MonoBehaviour
         BlackImage.raycastTarget = false;
     }
 
+    public void SetOpaque()
+    {
+        ClearTriggers();
+        _BlackScreen.Play("Base Layer.FadeIn", 0, 1f);
+        _BlackScreen.Update(0f);
+        BlackImage.raycastTarget = true;
+    }
+
     private void ClearTriggers()
     {
         _BlackScreen.ResetTrigger("FadeIn");
