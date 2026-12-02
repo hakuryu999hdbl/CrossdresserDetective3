@@ -33,7 +33,13 @@ public class PlayerAnimation : MonoBehaviour
         anim.SetBool("onWall", physicsCheck.onWall);//每帧检测玩家是否处于贴墙
         anim.SetBool("isSlide", playerController.isSlide);//每帧检测玩家是滑铲
         anim.SetInteger("attackType", playerController.attackType);//每帧检测玩家武器
-        anim.SetBool("isKatanaEquipped", playerController.attackType == 1 && playerController.meleeType == 2);
+        bool isKatanaEquipped = playerController.attackType == 1 && playerController.meleeType == 2;
+        anim.SetBool("isKatanaEquipped", isKatanaEquipped);
+        bool canContinueKatanaCombo = isKatanaEquipped &&
+            playerController.character.currentPower >= playerController.meleePowerCost;
+        anim.SetBool("canContinueKatanaCombo", canContinueKatanaCombo);
+        if (isKatanaEquipped && !canContinueKatanaCombo)
+            anim.ResetTrigger("attack");
         anim_UI.SetInteger("attackType", playerController.attackType);
 
         anim.SetBool("isWallCling", playerController.isWallCling);//每帧检测玩家是滑铲

@@ -53,7 +53,8 @@ public class UIManager : MonoBehaviour
             playerController.EnableGameplayInput();
             EventSystem.current.SetSelectedGameObject(null);
             Invoke(nameof(PlayBGM), 0.5f);
-            if (GameFlowData.RequiresMissionSetup)
+            if (GameFlowData.RequiresMissionSetup ||
+                (GameFlowData.CurrentChapter == 3 && GameManager.IsEscapeStage))
             {
                 anim.Play("Show", 0, 0f);
                 UI_CameraChangeMiddle();

@@ -45,7 +45,7 @@ public class GameManager : MonoBehaviour
     public GameObject Outside_1;
     public GameObject Outside_2;
     public GameObject Office_1;
-    public GameObject ConstructionSite_1, ConstructionSite_2;
+    public GameObject ConstructionSite_1, ConstructionSite_2, ConstructionSite_3;
 
     private void Start()
     {
@@ -174,16 +174,19 @@ public class GameManager : MonoBehaviour
                         Light_Night.SetActive(true);//夜间灯光
                         break;
                     case 4:
-                        LoadMap(ConstructionSite_2);
-                        break;
-
                     case 5:
-                        LoadMap(ConstructionSite_1);
+                    case 7:
+                        LoadMap(ConstructionSite_2);
                         break;
                     case 6:
-                        LoadMap(ConstructionSite_2);
+                        LoadMap(ConstructionSite_1);
                         skyboxSample.Night();//晚上关卡单独指定
                         Light_Night.SetActive(true);//夜间灯光
+                        break;
+                    case 8:
+                    case 9:
+                    case 10:
+                        LoadMap(ConstructionSite_3);
                         break;
                 }
 
@@ -314,7 +317,8 @@ public class GameManager : MonoBehaviour
 
     public static bool IsEscapeStage =>
         (CurrentChapter == 1 && CurrentStage == 1) ||
-        (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10));
+        (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
+        (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10));
 
     public static bool IsDirectRescueStage => CurrentChapter == 2 && CurrentStage == 9;
 
@@ -325,7 +329,7 @@ public class GameManager : MonoBehaviour
     public static bool IsEliminateStage =>
         (CurrentChapter == 1 && (CurrentStage == 2 || CurrentStage == 9)) ||
         (CurrentChapter == 2 && (CurrentStage == 6 || CurrentStage == 7)) ||
-        (CurrentChapter == 3 && (CurrentStage == 5 || CurrentStage == 6));
+        (CurrentChapter == 3 && (CurrentStage == 6 || CurrentStage == 7));
 
     private bool directRescueInitialized;
 
@@ -341,7 +345,7 @@ public class GameManager : MonoBehaviour
         if (!playerInitialized || roomManager == null)
             return;
 
-        // 复用地图的逃脱关由出生点触发开场 Timeline。
+        // 复用地图通过 RoomManager 设置逃脱出生点及出口。
         if (RequiresMissionSetup || IsDirectRescueStage ||
             (IsEscapeStage && roomManager.playerSpawnPoints_escape != null))
         {
@@ -433,16 +437,14 @@ public class GameManager : MonoBehaviour
             case 3:
                 switch (GameFlowData.CurrentStage)
                 {
-                    case 1:
-                        ShowClue();
-                        break;
                     case 2:
+                    case 5:
+                    case 9:
                         ShowRescue();
                         break;
                     case 3:
-                        ShowRescue();
-                        break;
                     case 4:
+                    case 8:
                         ShowClue();
                         break;
                 }
