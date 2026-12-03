@@ -204,6 +204,18 @@ public class PlayerAnimation : MonoBehaviour
     }
 
 
+    public void PlaySelfBondage2()
+    {
+        // 重新启用 Animator 后，默认的空中参数会触发 Any State 下落过渡。
+        anim.SetBool("isGround", true);
+        anim.SetBool("onWall", false);
+        anim.SetFloat("velocityX", 0f);
+        anim.SetFloat("velocityY", 0f);
+        anim.ResetTrigger("Next");
+        anim.Play("Story_SelfBondage_2", 0, 0f);
+        anim.Update(0f);
+    }
+
     public void PlayWalking()
     {
         anim.Play("Story_Walk", 0, 0f);

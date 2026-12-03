@@ -34,6 +34,7 @@ public class TimelineTrigger : MonoBehaviour
     [SerializeField] private Enemy_1 chapter032PursuitActor;
     private Transform chapter032PlayerParent;
     private bool chapter032PlayerSimulated;
+    private Vector3 chapter032PlayerVisualScale;
 
     private void Awake()
     {
@@ -159,6 +160,7 @@ public class TimelineTrigger : MonoBehaviour
             SetInit();
             chapter032PlayerParent = player.transform.parent;
             chapter032PlayerSimulated = player.rb.simulated;
+            chapter032PlayerVisualScale = player.playerAnimation.transform.localScale;
             player.rb.simulated = false;
             SetPlayerToSlot();
             SetPlayer_FaceRight();
@@ -174,7 +176,7 @@ public class TimelineTrigger : MonoBehaviour
             pursuitAnimator.SetBool("isGround", true);
             pursuitAnimator.SetFloat("yVelocity", 0f);
             pursuitAnimator.SetLayerWeight(pursuitAnimator.GetLayerIndex("Jump Layer"), 0f);
-            chapter032PursuitActor.SetEnemy_Run();
+            chapter032PursuitActor.SetEnemy_Idle();
         }
         director.time = 0;
         director.Play();
@@ -239,11 +241,14 @@ public class TimelineTrigger : MonoBehaviour
             cutscenePlayer.transform.SetParent(chapter032PlayerParent);
             cutscenePlayer.rb.position = cutscenePlayer.transform.position;
             cutscenePlayer.rb.simulated = chapter032PlayerSimulated;
+            cutscenePlayer.playerAnimation.transform.localScale = chapter032PlayerVisualScale;
             cutscenePlayer.playerAnimation.gameObject.SetActive(true);
             chapter032PursuitActor.gameObject.SetActive(false);
             director.gameObject.SetActive(false);
             UIManager.instance.cutsceneDialogue.HideImmediately();
-            UIManager.instance.blackScreen.SetFadeOut();
+            BlackScreen blackScreen = UIManager.instance.blackScreen;
+            if (blackScreen.BlackImage.color.a > 0f)
+                blackScreen.SetFadeOut();
         }
 
         if (Chapter == "Chapter_02_6")
@@ -555,6 +560,15 @@ public class TimelineTrigger : MonoBehaviour
     public void SetPlayerAnim_SelfBondage()
     {
         GameManager.instance.player.playerAnimation.PlaySelfBondage();
+    }
+
+    public void SetPlayerAnim_SelfBondage_2()
+    {
+        PlayerAnimation animation = GameManager.instance.player.playerAnimation;
+        if (Chapter == "Chapter_03_2")
+            animation.transform.localScale = chapter032PlayerVisualScale;
+        animation.gameObject.SetActive(true);
+        animation.PlaySelfBondage2();
     }
 
     public void SetPlayerAnim_Walking()
