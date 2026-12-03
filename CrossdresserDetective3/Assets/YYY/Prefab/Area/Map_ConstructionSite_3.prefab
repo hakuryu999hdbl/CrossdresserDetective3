@@ -203,7 +203,7 @@ Transform:
   m_GameObject: {fileID: 164033909212008955}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.9, y: 0, z: 0}
+  m_LocalPosition: {x: -0.8, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -73829,7 +73829,7 @@ Transform:
   m_GameObject: {fileID: 3996152735177145857}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 125.5298, y: 3.4283, z: 1}
+  m_LocalPosition: {x: 125.5298, y: 3.4827, z: 1}
   m_LocalScale: {x: 0.99083, y: 0.99164, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -73884,7 +73884,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
-  m_Size: {x: 43.173656, y: 7.0473046}
+  m_Size: {x: 43.173656, y: 7.1569443}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -74883,7 +74883,7 @@ Transform:
   m_GameObject: {fileID: 4700395552021458794}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0079, y: 0.022, z: -1}
+  m_LocalPosition: {x: -0.0079, y: 0.0453, z: -1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -74937,7 +74937,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
-  m_Size: {x: 43.185867, y: 7.015713}
+  m_Size: {x: 43.185867, y: 7.0623097}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -88796,6 +88796,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5316470338597403596, guid: 891cb7b257ff62649839c3032cfce0ec, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6354087270737757473}
+    - targetCorrespondingSourceObject: {fileID: 5316470338597403596, guid: 891cb7b257ff62649839c3032cfce0ec, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7277395348805946900}
   m_SourcePrefab: {fileID: 100100000, guid: 891cb7b257ff62649839c3032cfce0ec, type: 3}
 --- !u!4 &1557224566315269422 stripped
 Transform:
@@ -88840,6 +88843,51 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7277395348805946900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7307213689258111464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e52de21a22b6dd44c9cc19f810c65059, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Events:
+    m_Signals:
+    - {fileID: 11400000, guid: 8f245e7098c713a4c9abe1e6782e6100, type: 2}
+    - {fileID: 11400000, guid: c78072212d6f6f341a118f453043c85a, type: 2}
+    m_Events:
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 3099205302713252344}
+          m_TargetAssemblyTypeName: Enemy_1, Assembly-CSharp
+          m_MethodName: SetEnemy_Next
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 3099205302713252344}
+          m_TargetAssemblyTypeName: Enemy_1, Assembly-CSharp
+          m_MethodName: SetEnemy_SkewerFuckYYY
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1001 &3231095386805023662
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -91993,6 +92041,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 876855fdb190a084fa3f47f6c595d814, type: 2}
     - {fileID: 11400000, guid: 1c0efb8b25def9941958cf94aee66d9f, type: 2}
     - {fileID: 11400000, guid: 60c6e14e029dd494db122447d82be6c5, type: 2}
+    - {fileID: 11400000, guid: 0e6cfd2c1d1f422880772ae78934e6e1, type: 2}
     m_Events:
     - m_PersistentCalls:
         m_Calls:
@@ -92095,6 +92144,20 @@ MonoBehaviour:
         - m_Target: {fileID: 5967629340417884344}
           m_TargetAssemblyTypeName: Enemy_1, Assembly-CSharp
           m_MethodName: SetEnemy_Man_CatchGirl_1
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 5967629340417884344}
+          m_TargetAssemblyTypeName: Enemy_1, Assembly-CSharp
+          m_MethodName: SetEnemy_Clothes_LL_02
           m_Mode: 1
           m_Arguments:
             m_ObjectArgument: {fileID: 0}

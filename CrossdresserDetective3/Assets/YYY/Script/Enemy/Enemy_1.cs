@@ -71,6 +71,13 @@ public class Enemy_1 : EnemyController
 
     }//设置男性裸体死宅服装  叶语嫣正常服装
 
+    public void SetEnemy_Clothes_LL_02()
+    {
+        isLL_1 = false;
+        isLL_2 = true;
+        frameEvent.Story_Clothes_LL_02();
+    }
+
     public void SetEnemy_Walk()
     {
         anim.Play("Story_Walk", 0, 0f);
@@ -142,6 +149,14 @@ public class Enemy_1 : EnemyController
     public void SetEnemy_FeraYYY()
     {
         anim.Play("Story_FeraYYY_1", 0, 0f);
+        anim.Update(0f);
+
+        ReadCurrentGame(GameManager.instance.player);//读取玩家衣物
+    }
+
+    public void SetEnemy_SkewerFuckYYY()
+    {
+        anim.Play("Story_SkewerFuckYYY_1", 0, 0f);
         anim.Update(0f);
 
         ReadCurrentGame(GameManager.instance.player);//读取玩家衣物
