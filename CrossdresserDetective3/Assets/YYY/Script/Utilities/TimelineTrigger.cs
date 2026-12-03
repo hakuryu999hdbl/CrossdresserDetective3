@@ -31,6 +31,10 @@ public class TimelineTrigger : MonoBehaviour
     private bool chapter031PlayerSimulated;
     private Vector3? chapter031ExitPosition;
 
+    [SerializeField] private Enemy_1 chapter032PursuitActor;
+    private Transform chapter032PlayerParent;
+    private bool chapter032PlayerSimulated;
+
     private void Awake()
     {
         triggerCollider = GetComponent<Collider2D>();
@@ -150,6 +154,28 @@ public class TimelineTrigger : MonoBehaviour
             chapter031Companion.SetEnemy_Idle();
             chapter031Companion.SetEnemy_Turn();
         }
+        if (Chapter == "Chapter_03_2")
+        {
+            SetInit();
+            chapter032PlayerParent = player.transform.parent;
+            chapter032PlayerSimulated = player.rb.simulated;
+            player.rb.simulated = false;
+            SetPlayerToSlot();
+            SetPlayer_FaceRight();
+
+            chapter032PursuitActor.GetComponent<Rigidbody2D>().simulated = false;
+            Transform pursuitActor = chapter032PursuitActor.transform;
+            Vector3 scale = pursuitActor.localScale;
+            scale.x = Mathf.Abs(scale.x);
+            pursuitActor.localScale = scale;
+            chapter032PursuitActor.gameObject.SetActive(true);
+            chapter032PursuitActor.StageSkin();
+            Animator pursuitAnimator = chapter032PursuitActor.anim;
+            pursuitAnimator.SetBool("isGround", true);
+            pursuitAnimator.SetFloat("yVelocity", 0f);
+            pursuitAnimator.SetLayerWeight(pursuitAnimator.GetLayerIndex("Jump Layer"), 0f);
+            chapter032PursuitActor.SetEnemy_Run();
+        }
         director.time = 0;
         director.Play();
 
@@ -158,7 +184,7 @@ public class TimelineTrigger : MonoBehaviour
 
         if (Chapter != "Chapter_02_3" && Chapter != "Chapter_02_4" &&
             Chapter != "Chapter_02_5" && Chapter != "Chapter_02_6" &&
-            Chapter != "Chapter_02_7" && Chapter != "Chapter_03_1")
+            Chapter != "Chapter_02_7" && Chapter != "Chapter_03_1" && Chapter != "Chapter_03_2")
             SetInit();
     }
 
@@ -203,6 +229,18 @@ public class TimelineTrigger : MonoBehaviour
             SetPlayer_FaceLeft();
             chapter031Door.SetCutsceneOpen(false);
             chapter031Companion.gameObject.SetActive(false);
+            director.gameObject.SetActive(false);
+            UIManager.instance.cutsceneDialogue.HideImmediately();
+            UIManager.instance.blackScreen.SetFadeOut();
+        }
+
+        if (Chapter == "Chapter_03_2")
+        {
+            cutscenePlayer.transform.SetParent(chapter032PlayerParent);
+            cutscenePlayer.rb.position = cutscenePlayer.transform.position;
+            cutscenePlayer.rb.simulated = chapter032PlayerSimulated;
+            cutscenePlayer.playerAnimation.gameObject.SetActive(true);
+            chapter032PursuitActor.gameObject.SetActive(false);
             director.gameObject.SetActive(false);
             UIManager.instance.cutsceneDialogue.HideImmediately();
             UIManager.instance.blackScreen.SetFadeOut();
@@ -435,6 +473,9 @@ public class TimelineTrigger : MonoBehaviour
             case "Chapter_03_1":
                 UIManager.instance.Init_Chapter_03_1();
                 break;
+            case "Chapter_03_2":
+                UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
+                break;
         }
     }
 
@@ -542,6 +583,18 @@ public class TimelineTrigger : MonoBehaviour
     {
         GameManager.instance.player.playerAnimation.PlayIdle();
     }
+
+    public void SetPlayerAnim_Run_Piston()
+    {
+        GameManager.instance.player.playerAnimation.PlayRunPiston();
+    }
+
+
+    public void SetPlayerAnim_Idle_Piston()
+    {
+        GameManager.instance.player.playerAnimation.PlayIdlePiston();
+    }
+
     public void SetPlayerAnim_Crouch()
     {
         GameManager.instance.player.playerAnimation.PlayCrouch();

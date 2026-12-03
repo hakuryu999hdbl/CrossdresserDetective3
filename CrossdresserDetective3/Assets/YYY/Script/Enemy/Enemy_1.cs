@@ -161,6 +161,17 @@ public class Enemy_1 : EnemyController
         anim.Update(0f);
     }
 
+    public void SetEnemy_Man_CatchGirl_1()
+    {
+        anim.SetBool("isGround", true);
+        anim.SetFloat("yVelocity", 0f);
+        for (int layer = 1; layer < anim.layerCount; layer++)
+            anim.SetLayerWeight(layer, 0f);
+
+        anim.Play("Story_Man_CatchGirl_1", 0, 0f);
+        anim.Update(0f);
+    }
+
 
     public void SetEnemy_Next()
     {

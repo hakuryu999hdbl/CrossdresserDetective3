@@ -11,6 +11,11 @@ public class PlayerAnimation : MonoBehaviour
     [Header("地面检测")]
     public PhysicsCheck physicsCheck;
 
+    private bool useNormalStanceForThrow;
+
+    private bool IsGrounded => physicsCheck.isGround || playerController.isOnElevator;
+    private bool IsKatanaEquipped => playerController.attackType == 1 && playerController.meleeType == 2;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -26,14 +31,14 @@ public class PlayerAnimation : MonoBehaviour
 
         anim.SetFloat("velocityX", Mathf.Abs(playerController.rb.velocity.x));//每帧检测横向速度绝对值
         anim.SetFloat("velocityY", playerController.rb.velocity.y);//每帧检测是否位于空中下落
-        anim.SetBool("isGround", physicsCheck.isGround || playerController.isOnElevator);//每帧检测是位于地面
+        anim.SetBool("isGround", IsGrounded);//每帧检测是位于地面
         anim.SetBool("isCrouch", playerController.isCrouch);//每帧检测是否下蹲
         anim.SetBool("isDead", playerController.isDead);//每帧检测是活着
         anim.SetBool("isAttack", playerController.isAttack);//每帧检测玩家是否处于攻击
         anim.SetBool("onWall", physicsCheck.onWall);//每帧检测玩家是否处于贴墙
         anim.SetBool("isSlide", playerController.isSlide);//每帧检测玩家是滑铲
-        anim.SetInteger("attackType", playerController.attackType);//每帧检测玩家武器
-        bool isKatanaEquipped = playerController.attackType == 1 && playerController.meleeType == 2;
+        UpdateWeaponStance();
+        bool isKatanaEquipped = IsKatanaEquipped;
         anim.SetBool("isKatanaEquipped", isKatanaEquipped);
         bool canContinueKatanaCombo = isKatanaEquipped &&
             playerController.character.currentPower >= playerController.meleePowerCost;
@@ -70,10 +75,26 @@ public class PlayerAnimation : MonoBehaviour
 
     public void PlayThrow()
     {
+        bool isGrounded = IsGrounded;
+        bool isCrouching = playerController.isCrouch;
+        useNormalStanceForThrow = IsKatanaEquipped && isGrounded && !isCrouching;
+        // 站立、空中和下蹲投掷使用同一份姿势参数来选择状态。
+        anim.SetBool("isGround", isGrounded);
+        anim.SetBool("isCrouch", isCrouching);
+        UpdateWeaponStance();
         anim.ResetTrigger("attack");
         anim.ResetTrigger("airKick");
         anim.ResetTrigger("reload");
         anim.SetTrigger("throw");
+    }
+
+    private void UpdateWeaponStance()
+    {
+        if (!playerController.IsThrowing)
+            useNormalStanceForThrow = false;
+
+        bool useNormalStance = useNormalStanceForThrow && IsKatanaEquipped && IsGrounded && !playerController.isCrouch;
+        anim.SetInteger("attackType", useNormalStance ? 0 : playerController.attackType);
     }
 
     public void PlayAirKick()
@@ -198,6 +219,18 @@ public class PlayerAnimation : MonoBehaviour
     public void PlayIdle()
     {
         anim.Play("Story_Idle", 0, 0f);
+        anim.Update(0f);
+    }
+
+    public void PlayRunPiston()
+    {
+        anim.Play("Story_Run_Piston", 0, 0f);
+        anim.Update(0f);
+    }
+
+    public void PlayIdlePiston()
+    {
+        anim.Play("Story_Idle_Piston", 0, 0f);
         anim.Update(0f);
     }
 

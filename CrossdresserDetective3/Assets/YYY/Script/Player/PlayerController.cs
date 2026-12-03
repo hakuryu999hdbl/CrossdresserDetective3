@@ -1976,6 +1976,7 @@ public class PlayerController : MonoBehaviour
     private float throwPressTime;
     private bool throwQueued;
     private bool isThrowing;
+    internal bool IsThrowing => isThrowing;
     private bool HasThrowPriority => isHoldingThrow || throwQueued || isThrowing;
 
     [Header("投掷蓄力")]
