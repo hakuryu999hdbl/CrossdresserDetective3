@@ -330,6 +330,10 @@ public class CutsceneDialogue : MonoBehaviour
 
 
 
+            case "BG":
+                textLabel.color = Color.white;
+                break;
+
             case "YYY":
                 YYY.SetActive(true);
                 textLabel.color = new Color(1.0f, 0.70f, 0.82f, 1.0f);// 极淡粉色

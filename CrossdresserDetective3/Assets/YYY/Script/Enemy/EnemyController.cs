@@ -2113,8 +2113,12 @@ public class EnemyController : MonoBehaviour
     {
         if (GameFlowData.CurrentChapter == 3)
         {
-            Man_clothesIndex = MuscleManWorkwearIndex;
-            FatMan_clothesIndex = FatManWorkwearIndex;
+            if (!(isThief || isYakuza || isPolice || isPassersby ||
+                  isNakedMuscleMan || isMuscleManWorkwear || isMuscleManMilitary))
+                Man_clothesIndex = MuscleManWorkwearIndex;
+
+            if (!(isFatMan_1 || isNakedFatMan || isRichMan || isFatManWorkwear))
+                FatMan_clothesIndex = FatManWorkwearIndex;
         }
 
         if (frameEvent == null) return;

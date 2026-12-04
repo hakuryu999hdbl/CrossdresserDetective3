@@ -36,6 +36,19 @@ public class TimelineTrigger : MonoBehaviour
     private bool chapter032PlayerSimulated;
     private Vector3 chapter032PlayerVisualScale;
 
+    [SerializeField] private GameObject[] chapter033Gunmen;
+    [SerializeField] private Enemy_1 chapter033Messenger;
+    [SerializeField] private GameObject chapter033LiuliObject;
+    private Enemy_2[] chapter033Shooters;
+    private Enemy_1 chapter033Liuli;
+    private Vector3 chapter033MessengerPosition;
+    private Vector3 chapter033MessengerScale;
+    private bool chapter033PlayerSimulated;
+    private bool chapter033PlayerVisible;
+    private int chapter033SubtitleSiblingIndex = -1;
+    private bool chapter033RoomActive;
+    private bool chapter033MessengerActive;
+
     private void Awake()
     {
         triggerCollider = GetComponent<Collider2D>();
@@ -62,6 +75,9 @@ public class TimelineTrigger : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        if (Chapter == "Chapter_03_3" && (GameFlowData.CurrentChapter != 3 || GameFlowData.CurrentStage != 9))
+            return;
+
         if (triggerOnlyOnce && alreadyTriggered)
             return;
 
@@ -178,6 +194,24 @@ public class TimelineTrigger : MonoBehaviour
             pursuitAnimator.SetLayerWeight(pursuitAnimator.GetLayerIndex("Jump Layer"), 0f);
             chapter032PursuitActor.SetEnemy_Idle();
         }
+        if (Chapter == "Chapter_03_3")
+        {
+            UIManager.instance.blackScreen.SetOpaque();
+            Transform subtitles = UIManager.instance.UI_Cutscene.transform;
+            chapter033SubtitleSiblingIndex = subtitles.GetSiblingIndex();
+            subtitles.SetAsLastSibling();
+            UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
+            chapter033PlayerSimulated = player.rb.simulated;
+            chapter033PlayerVisible = player.playerAnimation.gameObject.activeSelf;
+            player.rb.simulated = false;
+            player.playerAnimation.gameObject.SetActive(false);
+            foreach (GameObject gunman in chapter033Gunmen)
+                DisableChapter033ActorGameplay(gunman.GetComponent<Enemy_2>());
+            chapter033MessengerPosition = chapter033Messenger.transform.position;
+            chapter033MessengerScale = chapter033Messenger.transform.localScale;
+            DisableChapter033ActorGameplay(chapter033Messenger);
+            DisableChapter033ActorGameplay(chapter033LiuliObject.GetComponent<Enemy_1>());
+        }
         director.time = 0;
         director.Play();
 
@@ -186,8 +220,124 @@ public class TimelineTrigger : MonoBehaviour
 
         if (Chapter != "Chapter_02_3" && Chapter != "Chapter_02_4" &&
             Chapter != "Chapter_02_5" && Chapter != "Chapter_02_6" &&
-            Chapter != "Chapter_02_7" && Chapter != "Chapter_03_1" && Chapter != "Chapter_03_2")
+            Chapter != "Chapter_02_7" && Chapter != "Chapter_03_1" && Chapter != "Chapter_03_2" && Chapter != "Chapter_03_3")
             SetInit();
+    }
+
+    public void StartChapter033Fight()
+    {
+        UIManager.instance.cutsceneDialogue.HideImmediately();
+        RestoreChapter033SubtitleOrder();
+        chapter033Shooters = new Enemy_2[chapter033Gunmen.Length];
+        for (int i = 0; i < chapter033Gunmen.Length; i++)
+        {
+            Enemy_2 gunman = chapter033Gunmen[i].GetComponent<Enemy_2>();
+            PrepareChapter033Actor(gunman, i != 2);
+            gunman.attackType = -1;
+            gunman.isCrouch = i == 0;
+            gunman.anim.SetBool("isCrouch", gunman.isCrouch);
+            gunman.anim.Play(i == 1 ? "Story_Run" : (i == 0 ? "Story_ShootCrouch" : "Story_Shoot"), 0, 0f);
+            chapter033Shooters[i] = gunman;
+        }
+    }
+
+    public void Chapter033Volley(int shooterIndex)
+    {
+        if (chapter033Shooters == null || shooterIndex < 0 || shooterIndex >= chapter033Shooters.Length)
+            return;
+        Animator animator = chapter033Shooters[shooterIndex].anim;
+        animator.Play(shooterIndex == 0 ? "Story_ShootCrouch" : "Story_Shoot", 0, 0f);
+        animator.Update(0f);
+    }
+
+    public void SetChapter033Room()
+    {
+        HideChapter033Gunmen();
+        chapter033Liuli = chapter033LiuliObject.GetComponent<Enemy_1>();
+        PrepareChapter033Actor(chapter033Liuli, false);
+        chapter033Liuli.SetEnemy_Idle();
+        chapter033RoomActive = true;
+    }
+
+    public void SetChapter033LiuliClothes()
+    {
+        if (chapter033Liuli == null)
+            return;
+        chapter033Liuli.isLL_1 = false;
+        chapter033Liuli.isLL_2 = true;
+        chapter033Liuli.frameEvent.Story_Clothes_LL_02();
+    }
+
+    public void StartChapter033Messenger()
+    {
+        PrepareChapter033Actor(chapter033Messenger, false);
+        chapter033Messenger.SetEnemy_Run();
+        chapter033MessengerActive = true;
+        if (chapter033RoomActive)
+            SetChapter033Facing(chapter033Liuli, true);
+    }
+
+    public void StopChapter033Messenger()
+    {
+        if (chapter033MessengerActive)
+            chapter033Messenger.SetEnemy_Idle();
+    }
+
+    public void StartChapter033Exit()
+    {
+        if (chapter033MessengerActive)
+        {
+            SetChapter033Facing(chapter033Messenger, true);
+            chapter033Messenger.SetEnemy_Run();
+        }
+        if (chapter033RoomActive)
+            chapter033Liuli.SetEnemy_Run();
+    }
+
+    private static void DisableChapter033ActorGameplay(EnemyController actor)
+    {
+        actor.enabled = false;
+        actor.isAreaSpawnedEnemy = true;
+        actor.GetComponent<Rigidbody2D>().simulated = false;
+        if (actor.CheckArea != null)
+            actor.CheckArea.SetActive(false);
+    }
+
+    private static void PrepareChapter033Actor(EnemyController actor, bool faceRight)
+    {
+        SetChapter033Facing(actor, faceRight);
+        actor.gameObject.SetActive(true);
+        actor.StageSkin();
+        Animator animator = actor.anim;
+        animator.SetBool("isGround", true);
+        animator.SetFloat("yVelocity", 0f);
+        for (int layer = 1; layer < animator.layerCount; layer++)
+            animator.SetLayerWeight(layer, 0f);
+    }
+
+    private static void SetChapter033Facing(EnemyController actor, bool faceRight)
+    {
+        Transform root = actor.transform;
+        Vector3 scale = root.localScale;
+        scale.x = Mathf.Abs(scale.x) * (faceRight ? 1f : -1f);
+        root.localScale = scale;
+    }
+
+    private void RestoreChapter033SubtitleOrder()
+    {
+        if (chapter033SubtitleSiblingIndex < 0)
+            return;
+        UIManager.instance.UI_Cutscene.transform.SetSiblingIndex(chapter033SubtitleSiblingIndex);
+        chapter033SubtitleSiblingIndex = -1;
+    }
+
+    private void HideChapter033Gunmen()
+    {
+        if (chapter033Shooters == null)
+            return;
+        foreach (Enemy_2 gunman in chapter033Shooters)
+            gunman.gameObject.SetActive(false);
+        chapter033Shooters = null;
     }
 
     private void OnTimelineStopped(PlayableDirector stoppedDirector)
@@ -285,6 +435,31 @@ public class TimelineTrigger : MonoBehaviour
 
             if (UIManager.instance != null && UIManager.instance.blackScreen != null)
                 UIManager.instance.blackScreen.SetFadeOut();
+        }
+
+        if (Chapter == "Chapter_03_3")
+        {
+            RestoreChapter033SubtitleOrder();
+            HideChapter033Gunmen();
+            if (chapter033RoomActive)
+            {
+                chapter033LiuliObject.SetActive(false);
+                chapter033RoomActive = false;
+            }
+            if (chapter033MessengerActive)
+            {
+                chapter033Messenger.gameObject.SetActive(false);
+                chapter033Messenger.transform.position = chapter033MessengerPosition;
+                chapter033Messenger.transform.localScale = chapter033MessengerScale;
+                chapter033MessengerActive = false;
+            }
+            cutscenePlayer.rb.simulated = chapter033PlayerSimulated;
+            cutscenePlayer.playerAnimation.gameObject.SetActive(chapter033PlayerVisible);
+            if (chapter033PlayerVisible)
+                cutscenePlayer.frameEvent.ShowSkeleton();
+            director.gameObject.SetActive(false);
+            UIManager.instance.cutsceneDialogue.HideImmediately();
+            UIManager.instance.blackScreen.SetFadeOut();
         }
 
         cutscenePlayer.ExitCutscene();
