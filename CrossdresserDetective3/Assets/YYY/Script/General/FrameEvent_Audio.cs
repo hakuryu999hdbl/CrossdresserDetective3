@@ -486,6 +486,7 @@ public class FrameEvent_Audio : MonoBehaviour
     }
 
     public void _SE_Falldown() { audioS.PlayOneShot(AudioManager.SE_falldown); }
+    public void _SE_Bomb() { audioS.PlayOneShot(AudioManager.SE_Bomb); }
 
 
 

@@ -11,7 +11,7 @@ public class CutsceneDialogue : MonoBehaviour
     float textSpeed = 0.01f;
 
     [Header("台词显示结束后保持时间")]
-    public float showTime = 3f;
+    public float showTime = 4f;
 
 
     private List<string> textList = new List<string>();
