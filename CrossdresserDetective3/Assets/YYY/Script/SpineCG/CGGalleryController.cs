@@ -64,6 +64,11 @@ public class CGGalleryController : MonoBehaviour
         //刚进入场景时没有任何CG被选中
         ClearSelection();
 
+        string replayedCgId = GameFlowData.GalleryReplaySelectionId;
+        GameFlowData.GalleryReplaySelectionId = null;
+        if (!string.IsNullOrEmpty(replayedCgId))
+            RestoreGallerySelection(replayedCgId);
+
 
     }
 
@@ -105,6 +110,32 @@ public class CGGalleryController : MonoBehaviour
 
         pageLabel.text = $"{currentPage + 1}/{pageCount}";
         pageButton.interactable = pageCount > 1;
+    }
+
+    private void RestoreGallerySelection(string cgId)
+    {
+        var unlockedIds = GlobalSaveManager.Load().unlockedCGIds;
+        int unlockedIndex = 0;
+        foreach (CGGallerySlot slot in slots)
+        {
+            if (slot == null || slot.playbackType != CGGallerySlot.CGPlaybackType.Spine ||
+                !unlockedIds.Contains(slot.cgId))
+                continue;
+
+            if (slot.cgId == cgId)
+            {
+                if (!isCG)
+                    CG_EndResult();
+
+                currentPage = unlockedIndex / SlotsPerPage;
+                RefreshGallerySlots();
+                SelectCG(slot);
+                EventSystem.current.SetSelectedGameObject(slot.gameObject);
+                return;
+            }
+
+            unlockedIndex++;
+        }
     }
 
     public void NextPage()

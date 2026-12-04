@@ -12,6 +12,8 @@ public static class GameFlowData
 
 
 
+    public static string GalleryReplaySelectionId;
+
     public static string CurrentPlayer = null;   //目前使用的是哪个存档
     public static string returnPath = null;      // 回来的路径 ("cg" / "chapter_1" / null 等)
 

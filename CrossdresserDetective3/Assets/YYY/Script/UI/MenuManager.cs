@@ -1154,6 +1154,12 @@ public class MenuManager : MonoBehaviour
             GameFlowData.nextAreaId = "CG_Fera";
             StartSpine();
         }
+        else if (nextChapter == 3 && nextStage == 9)
+        {
+            GameFlowData.nextAreaId = "CG_Bomb";
+            GameFlowData.returnPath = null;
+            StartSpine();
+        }
         //else if (nextChapter == 1 && nextStage >= 10)
         //{
         //    GameFlowData.nextAreaId = "Demo";

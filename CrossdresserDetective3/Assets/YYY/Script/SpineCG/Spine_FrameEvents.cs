@@ -8,6 +8,7 @@ public class Spine_FrameEvents : MonoBehaviour
     public Animator Introduce;
     public Animator CG_Photo;
     public Animator CG_Fera;
+    public Animator CG_Bomb;
     public Animator CG_Clock;
 
 
@@ -47,14 +48,19 @@ public class Spine_FrameEvents : MonoBehaviour
                 GlobalSaveManager.UnlockCG("CG_Fera");//解锁CG
                 break;
 
+            case "CG_Bomb":
+                dialogSystem.animation_number = 4;
+                currentAnimator = CG_Bomb;
+                if (GameFlowData.returnPath != "cg") { SaveManager.UpdateThumbnail("CG_Bomb"); }//非CG路径才能记录照片
+                GlobalSaveManager.UnlockCG("CG_Bomb");//解锁CG
+                break;
+
             case "CG_Clock":
                 dialogSystem.animation_number = 6;
                 currentAnimator = CG_Clock;
                 if (GameFlowData.returnPath != "cg") { SaveManager.UpdateThumbnail("CG_Clock"); }//非CG路径才能记录照片
                 break;
-            //case "CG_Bomb":
-            //    currentAnimator = CG_Bomb;
-            //    break;
+            
             //case "CG_Mirror":
             //    currentAnimator = CG_Mirror;
             //    break;

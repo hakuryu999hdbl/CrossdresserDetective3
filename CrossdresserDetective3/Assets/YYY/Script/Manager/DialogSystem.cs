@@ -78,6 +78,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(0, Resources.Load<TextAsset>("TXT_Japanese/J_CG_00"));
                 textAssets.Add(1, Resources.Load<TextAsset>("TXT_Japanese/J_CG_01"));
                 textAssets.Add(2, Resources.Load<TextAsset>("TXT_Japanese/J_CG_02"));
+                textAssets.Add(4, Resources.Load<TextAsset>("TXT_Japanese/J_CG_04"));
 
                 break;
             case 1:
@@ -86,6 +87,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(0, Resources.Load<TextAsset>("TXT_Simplified_Chinese/C1_CG_00"));
                 textAssets.Add(1, Resources.Load<TextAsset>("TXT_Simplified_Chinese/C1_CG_01"));
                 textAssets.Add(2, Resources.Load<TextAsset>("TXT_Simplified_Chinese/C1_CG_02"));
+                textAssets.Add(4, Resources.Load<TextAsset>("TXT_Simplified_Chinese/C1_CG_04"));
 
                 break;
             case 2:
@@ -94,6 +96,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(0, Resources.Load<TextAsset>("TXT_Traditional_Chinese/C2_CG_00"));
                 textAssets.Add(1, Resources.Load<TextAsset>("TXT_Traditional_Chinese/C2_CG_01"));
                 textAssets.Add(2, Resources.Load<TextAsset>("TXT_Traditional_Chinese/C2_CG_02"));
+                textAssets.Add(4, Resources.Load<TextAsset>("TXT_Traditional_Chinese/C2_CG_04"));
 
                 break;
             case 3:
@@ -102,6 +105,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(0, Resources.Load<TextAsset>("TXT_English/E_CG_00"));
                 textAssets.Add(1, Resources.Load<TextAsset>("TXT_English/E_CG_01"));
                 textAssets.Add(2, Resources.Load<TextAsset>("TXT_English/E_CG_02"));
+                textAssets.Add(4, Resources.Load<TextAsset>("TXT_English/E_CG_04"));
                 break;
             case 4:
                 //剧情开头
@@ -109,6 +113,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(0, Resources.Load<TextAsset>("TXT_Korean/K_CG_00"));
                 textAssets.Add(1, Resources.Load<TextAsset>("TXT_Korean/K_CG_01"));
                 textAssets.Add(2, Resources.Load<TextAsset>("TXT_Korean/K_CG_02"));
+                textAssets.Add(4, Resources.Load<TextAsset>("TXT_Korean/K_CG_04"));
                 break;
         }
 
@@ -231,7 +236,7 @@ public class DialogSystem : MonoBehaviour
             case "Underling":
                 BlackNameboard.SetActive(true);
                 Underling.SetActive(true);
-                textLabel.color = new Color32(255, 184, 107, 255); // 暖橙色
+                textLabel.color = new Color32(190, 140, 255, 255);
                 index++;
                 break;
 
@@ -243,8 +248,10 @@ public class DialogSystem : MonoBehaviour
                 break;
 
             case "LL":
+                BlackNameboard.SetActive(true);
                 LL.SetActive(true);
                 textLabel.color = new Color32(219, 162, 148, 255);//淡橘黄
+                index++;
                 break;
 
 
@@ -292,6 +299,7 @@ public class DialogSystem : MonoBehaviour
 
         if (GameFlowData.returnPath == "cg")
         {
+            GameFlowData.GalleryReplaySelectionId = GameFlowData.nextAreaId;
             SceneManager.LoadScene("CG");
         }
         else 
@@ -314,7 +322,7 @@ public class DialogSystem : MonoBehaviour
             { //主线剧情1-1照片自慰
                 GameFlowData.LoadMissionEntry();
             }
-            else if (GameFlowData.nextAreaId == "CG_Fera")
+            else if (GameFlowData.nextAreaId == "CG_Fera" || GameFlowData.nextAreaId == "CG_Bomb")
             { //主线剧情2-2口交上位
                 GameFlowData.LoadMissionEntry();
             }

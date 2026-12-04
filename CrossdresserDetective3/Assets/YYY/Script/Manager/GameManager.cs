@@ -291,6 +291,14 @@ public class GameManager : MonoBehaviour
             yield break;
         }
 
+        if (GameFlowData.CurrentChapter == 3 && GameFlowData.CurrentStage == 9)
+        {
+            GameFlowData.nextAreaId = "CG_Bomb";
+            GameFlowData.returnPath = null;
+            SceneManager.LoadScene("Spine");
+            yield break;
+        }
+
         LoadMissionEntry();
     }
 
