@@ -328,11 +328,13 @@ public class GameManager : MonoBehaviour
         (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
         (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10));
 
-    public static bool IsDirectRescueStage => CurrentChapter == 2 && CurrentStage == 9;
+    public static bool IsDirectRescueStage =>
+        CurrentStage == 9 && (CurrentChapter == 2 || CurrentChapter == 3);
 
     // 潜伏操作限制按关卡指定，暴露后解除，与任务类型独立。
     public static bool IsUndercoverStage =>
-        CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 9);
+        (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 9)) ||
+        (CurrentChapter == 3 && CurrentStage == 9);
 
     public static bool IsEliminateStage =>
         (CurrentChapter == 1 && (CurrentStage == 2 || CurrentStage == 9)) ||

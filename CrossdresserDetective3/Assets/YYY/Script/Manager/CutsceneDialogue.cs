@@ -425,7 +425,7 @@ public class CutsceneDialogue : MonoBehaviour
 
             case "Underling":
                 Underling.SetActive(true);
-                textLabel.color = new Color32(190, 140, 255, 255);
+                textLabel.color = new Color32(255, 184, 107, 255); // 暖橙色
                 break;
 
             case "MaleCadre":

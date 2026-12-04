@@ -54,7 +54,7 @@ public class UIManager : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(null);
             Invoke(nameof(PlayBGM), 0.5f);
             if (GameFlowData.RequiresMissionSetup ||
-                (GameFlowData.CurrentChapter == 3 && GameManager.IsEscapeStage))
+                (GameFlowData.CurrentChapter == 3 && (GameManager.IsEscapeStage || GameManager.IsDirectRescueStage)))
             {
                 anim.Play("Show", 0, 0f);
                 UI_CameraChangeMiddle();
@@ -65,8 +65,9 @@ public class UIManager : MonoBehaviour
             }
         }
 
-        if (!isSetUp && ((GameFlowData.CurrentChapter == 2 &&
-            GameFlowData.CurrentStage == 1) || GameManager.IsDirectRescueStage))
+        if (!isSetUp &&
+            ((GameFlowData.CurrentChapter == 2 && GameFlowData.CurrentStage == 1) ||
+             GameManager.IsDirectRescueStage))
         {
             playerController.SetSisterMode(true);
         }
