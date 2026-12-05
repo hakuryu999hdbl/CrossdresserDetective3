@@ -40,25 +40,25 @@ public class RBQController : MonoBehaviour
                         case 1:
                         case 2:
                             currentAnimationType = 0;
-                            UIManager.instance.ResultNumber = 1;//用完垃圾桶
+                            UIManager.instance.ResultNumber = 1;//伪娘吊缚后入
                             break;
 
                         case 3:
                         case 4:
                             currentAnimationType = 2;
-                            UIManager.instance.ResultNumber = 3;//厕所尿便器
+                            UIManager.instance.ResultNumber = 3;//伪娘厕所尿便器
                             break;
 
                         case 5:
                         case 6:
                             currentAnimationType = 1;
-                            UIManager.instance.ResultNumber = 4;//轮奸无法合腿
+                            UIManager.instance.ResultNumber = 4;//伪娘轮奸无法合腿
                             break;
 
                         case 7:
                         case 8:
                             currentAnimationType = 0;
-                            UIManager.instance.ResultNumber = 1;//用完垃圾桶
+                            UIManager.instance.ResultNumber = 1;//伪娘吊缚后入
                             break;
 
 
@@ -66,7 +66,7 @@ public class RBQController : MonoBehaviour
                         case 9:
                         case 10:
                             currentAnimationType = 5;
-                            UIManager.instance.ResultNumber = 6;//死宅玩弄
+                            UIManager.instance.ResultNumber = 6;//伪娘死宅玩弄
                             break;
                     }
                     break;
@@ -81,17 +81,17 @@ public class RBQController : MonoBehaviour
 
                         case 2:
                             currentAnimationType = 7;
-                            UIManager.instance.ResultNumber = 9;//尻壁
+                            UIManager.instance.ResultNumber = 9;//伪娘尻壁
                             break;
 
                         case 3:
                             currentAnimationType = 5;
-                            UIManager.instance.ResultNumber = 6;//死宅玩弄
+                            UIManager.instance.ResultNumber = 6;//伪娘死宅玩弄
                             break;
 
                         case 4:
                             currentAnimationType = 7;
-                            UIManager.instance.ResultNumber = 9;//尻壁
+                            UIManager.instance.ResultNumber = 9;//伪娘尻壁
                             break;
 
                         case 5:
@@ -103,7 +103,7 @@ public class RBQController : MonoBehaviour
                         case 7:
                         case 8:
                             currentAnimationType = 0;
-                            UIManager.instance.ResultNumber = 1;//用完垃圾桶
+                            UIManager.instance.ResultNumber = 1;//伪娘吊缚后入
                             break;
 
 
@@ -115,7 +115,35 @@ public class RBQController : MonoBehaviour
 
                         case 10:
                             currentAnimationType = 5;
-                            UIManager.instance.ResultNumber = 6;//死宅玩弄
+                            UIManager.instance.ResultNumber = 6;//伪娘死宅玩弄
+                            break;
+                    }
+                    break;
+                case 3:
+                    switch (GameFlowData.CurrentStage)
+                    {
+                        case 1:
+                        case 2:
+                        case 3:
+                        case 4:
+                        case 5:
+                        case 6:
+                        case 7:
+                        case 8:
+                            currentAnimationType = 9;
+                            UIManager.instance.ResultNumber = 11;//伪娘串刺性交
+                            break;
+
+
+
+                        case 9:
+                            currentAnimationType = -1;
+                            UIManager.instance.ResultNumber = 8;//女性吊缚后入
+                            break;
+
+                        case 10:
+                            currentAnimationType = 9;
+                            UIManager.instance.ResultNumber = 11;//伪娘串刺性交
                             break;
                     }
                     break;
@@ -354,7 +382,7 @@ public class RBQController : MonoBehaviour
                 break;
 
             case 9:
-                anim.Play("Girl_WoodeHorseYYY_7_2", 0, 0f);////////////////////////////////////////////////后面增加再改
+                anim.Play("Man_SkewerFuckYYY_1", 0, 0f);
                 break;
         }
 
@@ -466,7 +494,7 @@ public class RBQController : MonoBehaviour
 
 
 
-    //[-1] Man_RapeGirl   [0] Man_RapeYYY   [1] Man_AbuseYYY    [2]Man_PeeInYYY   [3]SelfBondage  [4]Girl_LewdmoveYYY   [5]  FatMan_RapeYYY    [6]  FatMan_FeraYYY   [7]Man_ButtWall  [8]Man_FeraYYY
+    //[-1] Man_RapeGirl   [0] Man_RapeYYY   [1] Man_AbuseYYY    [2]Man_PeeInYYY   [3]SelfBondage  [4]Girl_LewdmoveYYY   [5]  FatMan_RapeYYY    [6]  FatMan_FeraYYY   [7]Man_ButtWall  [8]Man_FeraYYY   [9]Man_SkewerFuckYYY
 
 
     /// <summary>

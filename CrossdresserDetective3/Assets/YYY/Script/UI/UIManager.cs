@@ -1615,8 +1615,8 @@ public class UIManager : MonoBehaviour
     public GameObject MissionFailure;
 
     public Image ResultPicture;//设置结局图片
-    public int ResultNumber;//1用完扔垃圾桶  2紧缚逃脱失败  3尿便器   4无捆绑轮奸   5尸体被检查   6死宅玩弄   7口交服侍死宅  8女性吊缚后入   9尻壁  10伪娘吊缚口交
-    public Sprite CG_1,CG_2,CG_3,CG_4,CG_5, CG_6,CG_7,CG_8, CG_9, CG_10;
+    public int ResultNumber;//1伪娘吊缚后入  2伪娘紧缚逃脱失败   3伪娘尿便器   4伪娘轮奸无法合腿   5伪娘尸体被检查   6伪娘死宅玩弄   7伪娘口交服侍死宅  8女性吊缚后入   9伪娘尻壁  10伪娘吊缚口交  11伪娘穿刺性交
+    public Sprite CG_1,CG_2,CG_3,CG_4,CG_5, CG_6,CG_7,CG_8, CG_9, CG_10, CG_11;
 
     public bool waitGameOverInput = false;//等待玩家输入再跳出战败界面
 
@@ -1752,6 +1752,12 @@ public class UIManager : MonoBehaviour
                 SaveManager.UpdateThumbnail("EndResult_10");
                 ResultPicture.sprite = CG_10;//伪娘吊缚口交
                 GlobalSaveManager.UnlockCG("Man_FeraYYY");
+                break;
+
+            case 11:
+                SaveManager.UpdateThumbnail("EndResult_11");
+                ResultPicture.sprite = CG_11;//伪娘穿刺性交
+                GlobalSaveManager.UnlockCG("Man_SkewerFuckYYY");
                 break;
         }
 
