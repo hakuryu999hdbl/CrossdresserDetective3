@@ -533,7 +533,7 @@ public class GameManager : MonoBehaviour
         totalRescues++;
     }
 
-    public void CompleteRescue()
+    public void CompleteRescue(bool showWin = true)
     {
         if (PlayerWin)
             return;
@@ -551,7 +551,7 @@ public class GameManager : MonoBehaviour
             totalRescues
         );
 
-        if (currentRescues >= totalRescues)
+        if (showWin && currentRescues >= totalRescues)
         {
             PlayerEscapeWin();//救出模式获胜
         }

@@ -7,6 +7,7 @@ public class Attack : MonoBehaviour
     public Character owner;
     internal bool IsPlayerKatanaStrike { get; private set; }
     internal bool IsExplosion { get; set; }
+    internal IDamageable ExclusiveTarget { get; set; }
     internal int Damage => IsPlayerKatanaStrike ? KatanaDamage : damage;
     internal int HitEffectType => hitEffectOverride ?? hitEffectType;
 
@@ -55,7 +56,7 @@ public class Attack : MonoBehaviour
 
     internal void Hit(IDamageable target)
     {
-        if (target != null && hitTargets.Add(target))
+        if (target != null && (ExclusiveTarget == null || target == ExclusiveTarget) && hitTargets.Add(target))
             target.TakeDamage(this);
     }
 

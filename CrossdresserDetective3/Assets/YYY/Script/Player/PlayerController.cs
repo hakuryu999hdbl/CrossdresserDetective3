@@ -2318,14 +2318,14 @@ public class PlayerController : MonoBehaviour
     public float magazineForceY = 4f;
 
 
-    private void SpawnMagazine()
+    private void SpawnMagazine(bool standingShot)
     {
         if (attackType == -1) { magazinePrefab = magazinePrefab_Pistol; }
         if (attackType == -2) { magazinePrefab = magazinePrefab_Rifle; }
 
         if (magazinePrefab == null) return;
 
-        if (isCrouch)
+        if (isCrouch && !standingShot)
         {
             if (attackType == -1) { spawnPos = firePoint_Crouch_Pistol.position; }
             if (attackType == -2) { spawnPos = firePoint_Crouch_Rifle.position; }
@@ -2356,11 +2356,48 @@ public class PlayerController : MonoBehaviour
             rb.AddTorque(UnityEngine.Random.Range(-180f, 180f));
         }
     }//弹壳飞舞
+    private Collider2D cutsceneShotTarget;
+    private (int pistolType, int attackType)? cutsceneShotEquipment;
+
+    public void PlayCutscenePistolShot(Collider2D target)
+    {
+        cutsceneShotTarget = target;
+        cutsceneShotEquipment = (pistolType, attackType);
+        pistolType = 1;
+        attackType = -1;
+        RefreshPlayerSkin();
+
+        Animator animator = playerAnimation.anim;
+        animator.SetInteger("attackType", -1);
+        animator.Play("Attack Layer.Pistol_Attack", animator.GetLayerIndex("Attack Layer"), 0f);
+    }
+
+    public void EndCutscenePistolShot()
+    {
+        if (!cutsceneShotEquipment.HasValue)
+            return;
+
+        cutsceneShotTarget = null;
+        (pistolType, attackType) = cutsceneShotEquipment.Value;
+        cutsceneShotEquipment = null;
+        RefreshPlayerSkin();
+
+        Animator animator = playerAnimation.anim;
+        animator.SetInteger("attackType", attackType);
+        animator.Play("Attack Layer.Attack State", animator.GetLayerIndex("Attack Layer"), 0f);
+    }
+
     public void Shoot()
     {
         if (bulletPrefab == null) return;
 
-        if (isCrouch)
+        bool isCutsceneShot = cutsceneShotEquipment.HasValue;
+        Collider2D target = cutsceneShotTarget;
+        if (isCutsceneShot && target == null)
+            return;
+        cutsceneShotTarget = null;
+
+        if (isCrouch && !isCutsceneShot)
         {
             if (attackType == -1) { spawnPos = firePoint_Crouch_Pistol.position; }
             if (attackType == -2) { spawnPos = firePoint_Crouch_Rifle.position; }
@@ -2383,6 +2420,11 @@ public class PlayerController : MonoBehaviour
         // 准头误差
         float randomAngle = UnityEngine.Random.Range(-spreadAngle, spreadAngle);
         dir = Quaternion.Euler(0f, 0f, randomAngle) * dir;
+        if (isCutsceneShot)
+        {
+            Physics2D.SyncTransforms();
+            dir = (Vector2)(target.bounds.center - spawnPos);
+        }
 
         Bullet bulletScript = bullet.GetComponent<Bullet>();
 
@@ -2397,6 +2439,8 @@ public class PlayerController : MonoBehaviour
         if (attack != null)
         {
             attack.owner = GetComponent<Character>();
+            if (isCutsceneShot)
+                attack.ExclusiveTarget = target.GetComponentInParent<IDamageable>();
         }
 
 
@@ -2434,8 +2478,9 @@ public class PlayerController : MonoBehaviour
 
 
 
-        ChangeAmmo(-1);//削减子弹数
-        SpawnMagazine();//弹壳飞舞
+        if (!isCutsceneShot)
+            ChangeAmmo(-1);//削减子弹数
+        SpawnMagazine(isCutsceneShot);//弹壳飞舞
 
 
 

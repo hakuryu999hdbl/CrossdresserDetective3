@@ -49,6 +49,15 @@ public class TimelineTrigger : MonoBehaviour
     private bool chapter033RoomActive;
     private bool chapter033MessengerActive;
 
+    [SerializeField] private Enemy_1 chapter034Underling;
+    [SerializeField] private Enemy_1 chapter034Liuli;
+    [SerializeField] private GameObject chapter034Captive;
+    private Transform chapter034PlayerParent;
+    private bool chapter034PlayerSimulated;
+    private Vector3 chapter034ExitPosition;
+    private Vector3 chapter034LiuliLocalPosition;
+    private Vector3 chapter034LiuliScale;
+
     private void Awake()
     {
         triggerCollider = GetComponent<Collider2D>();
@@ -75,7 +84,8 @@ public class TimelineTrigger : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (Chapter == "Chapter_03_3" && (GameFlowData.CurrentChapter != 3 || GameFlowData.CurrentStage != 9))
+        if ((Chapter == "Chapter_03_3" || Chapter == "Chapter_03_4") &&
+            (GameFlowData.CurrentChapter != 3 || GameFlowData.CurrentStage != 9))
             return;
 
         if (triggerOnlyOnce && alreadyTriggered)
@@ -85,6 +95,9 @@ public class TimelineTrigger : MonoBehaviour
             other.GetComponentInParent<PlayerController>();
 
         if (enteredPlayer == null)
+            return;
+
+        if (Chapter == "Chapter_03_4" && (enteredPlayer.isInCutscene || enteredPlayer.isDead))
             return;
 
         if (director == null)
@@ -212,6 +225,9 @@ public class TimelineTrigger : MonoBehaviour
             DisableChapter033ActorGameplay(chapter033Messenger);
             DisableChapter033ActorGameplay(chapter033LiuliObject.GetComponent<Enemy_1>());
         }
+        if (Chapter == "Chapter_03_4")
+            PrepareChapter034();
+
         director.time = 0;
         director.Play();
 
@@ -220,8 +236,72 @@ public class TimelineTrigger : MonoBehaviour
 
         if (Chapter != "Chapter_02_3" && Chapter != "Chapter_02_4" &&
             Chapter != "Chapter_02_5" && Chapter != "Chapter_02_6" &&
-            Chapter != "Chapter_02_7" && Chapter != "Chapter_03_1" && Chapter != "Chapter_03_2" && Chapter != "Chapter_03_3")
+            Chapter != "Chapter_02_7" && Chapter != "Chapter_03_1" && Chapter != "Chapter_03_2" &&
+            Chapter != "Chapter_03_3" && Chapter != "Chapter_03_4")
             SetInit();
+    }
+
+    private void PrepareChapter034()
+    {
+        UIManager.instance.blackScreen.SetOpaque();
+        Transform subtitles = UIManager.instance.UI_Cutscene.transform;
+        chapter033SubtitleSiblingIndex = subtitles.GetSiblingIndex();
+        subtitles.SetAsLastSibling();
+        UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
+
+        chapter034PlayerParent = player.transform.parent;
+        chapter034PlayerSimulated = player.rb.simulated;
+        chapter034ExitPosition = chapter034Captive.transform.position;
+        chapter034ExitPosition.y = PlayerSlot.transform.position.y;
+        player.rb.simulated = false;
+        player.transform.SetParent(PlayerSlot.transform, false);
+        player.transform.localPosition = Vector3.zero;
+        player.transform.localRotation = Quaternion.identity;
+        SetPlayer_FaceLeft();
+
+        DisableChapter033ActorGameplay(chapter034Underling);
+        Rigidbody2D underlingBody = chapter034Underling.GetComponent<Rigidbody2D>();
+        underlingBody.bodyType = RigidbodyType2D.Kinematic;
+        underlingBody.simulated = true;
+
+        chapter034LiuliLocalPosition = chapter034Liuli.transform.localPosition;
+        chapter034LiuliScale = chapter034Liuli.transform.localScale;
+        DisableChapter033ActorGameplay(chapter034Liuli);
+        chapter034Captive.GetComponent<Rigidbody2D>().simulated = false;
+        chapter034Captive.GetComponent<RescueTarget>().PrepareForCutscene();
+    }
+
+    public void Chapter034RunUnderling()
+    {
+        PrepareChapter033Actor(chapter034Underling, false);
+        chapter034Underling.SetEnemy_Run();
+    }
+
+    public void Chapter034StopUnderling()
+    {
+        chapter034Underling.SetEnemy_Idle();
+    }
+
+    public void Chapter034Shoot()
+    {
+        player.PlayCutscenePistolShot(chapter034Underling.GetComponent<Collider2D>());
+    }
+
+    public void Chapter034WalkToCaptive()
+    {
+        player.EndCutscenePistolShot();
+        SetPlayer_FaceLeft();
+        SetPlayerAnim_Walking();
+    }
+
+    public void Chapter034RevealLiuli()
+    {
+        PrepareChapter033Actor(chapter034Liuli, false);
+        chapter034Liuli.SetEnemy_Clothes_LL_02();
+        SetChapter033Facing(chapter034Liuli, false);
+        chapter034Liuli.SetEnemy_Idle();
+        SetPlayer_FaceRight();
+        SetPlayerAnim_Idle();
     }
 
     public void StartChapter033Fight()
@@ -306,6 +386,8 @@ public class TimelineTrigger : MonoBehaviour
     private static void PrepareChapter033Actor(EnemyController actor, bool faceRight)
     {
         SetChapter033Facing(actor, faceRight);
+        // 过场演员禁用敌人逻辑，不会在 Start 中初始化 Spine 深度。
+        actor.RandomizeZ();
         actor.gameObject.SetActive(true);
         actor.StageSkin();
         Animator animator = actor.anim;
@@ -333,10 +415,8 @@ public class TimelineTrigger : MonoBehaviour
 
     private void HideChapter033Gunmen()
     {
-        if (chapter033Shooters == null)
-            return;
-        foreach (Enemy_2 gunman in chapter033Shooters)
-            gunman.gameObject.SetActive(false);
+        foreach (GameObject gunman in chapter033Gunmen)
+            gunman.SetActive(false);
         chapter033Shooters = null;
     }
 
@@ -346,6 +426,13 @@ public class TimelineTrigger : MonoBehaviour
         if (UIManager.instance != null)
             UIManager.instance.UnregisterTimeline(this);
         // ==============================
+
+        if (Chapter == "Chapter_03_4" && player != null && !endsWithWin && !endsWithGameOver)
+        {
+            RestorePlayer();
+            SetWin();
+            return;
+        }
 
         if (!endsWithGameOver)
         {
@@ -441,18 +528,13 @@ public class TimelineTrigger : MonoBehaviour
         {
             RestoreChapter033SubtitleOrder();
             HideChapter033Gunmen();
-            if (chapter033RoomActive)
-            {
-                chapter033LiuliObject.SetActive(false);
-                chapter033RoomActive = false;
-            }
-            if (chapter033MessengerActive)
-            {
-                chapter033Messenger.gameObject.SetActive(false);
-                chapter033Messenger.transform.position = chapter033MessengerPosition;
-                chapter033Messenger.transform.localScale = chapter033MessengerScale;
-                chapter033MessengerActive = false;
-            }
+            chapter033LiuliObject.SetActive(false);
+            chapter033RoomActive = false;
+            // 跳过时激活轨道可能已执行，人物信号还没触发。
+            chapter033Messenger.gameObject.SetActive(false);
+            chapter033Messenger.transform.position = chapter033MessengerPosition;
+            chapter033Messenger.transform.localScale = chapter033MessengerScale;
+            chapter033MessengerActive = false;
             cutscenePlayer.rb.simulated = chapter033PlayerSimulated;
             cutscenePlayer.playerAnimation.gameObject.SetActive(chapter033PlayerVisible);
             if (chapter033PlayerVisible)
@@ -460,6 +542,26 @@ public class TimelineTrigger : MonoBehaviour
             director.gameObject.SetActive(false);
             UIManager.instance.cutsceneDialogue.HideImmediately();
             UIManager.instance.blackScreen.SetFadeOut();
+        }
+
+        if (Chapter == "Chapter_03_4")
+        {
+            RestoreChapter033SubtitleOrder();
+            cutscenePlayer.EndCutscenePistolShot();
+            cutscenePlayer.transform.SetParent(chapter034PlayerParent);
+            cutscenePlayer.transform.position = chapter034ExitPosition;
+            cutscenePlayer.rb.position = chapter034ExitPosition;
+            cutscenePlayer.rb.simulated = chapter034PlayerSimulated;
+            SetPlayer_FaceRight();
+            chapter034Liuli.gameObject.SetActive(false);
+            chapter034Liuli.transform.localPosition = chapter034LiuliLocalPosition;
+            chapter034Liuli.transform.localScale = chapter034LiuliScale;
+            chapter034Captive.SetActive(false);
+            chapter034Underling.gameObject.SetActive(false);
+            director.gameObject.SetActive(false);
+            UIManager.instance.cutsceneDialogue.HideImmediately();
+            if (UIManager.instance.blackScreen.BlackImage.color.a > 0f)
+                UIManager.instance.blackScreen.SetFadeOut();
         }
 
         cutscenePlayer.ExitCutscene();
@@ -511,6 +613,8 @@ public class TimelineTrigger : MonoBehaviour
         {
             director.time = winTime;
             director.Evaluate();
+            if (Chapter == "Chapter_03_4")
+                RestorePlayer();
             SetWin();
             return;
         }
@@ -943,6 +1047,15 @@ public class TimelineTrigger : MonoBehaviour
 
         if (director != null)
             director.Pause();
+
+        if (Chapter == "Chapter_03_4")
+        {
+            if (player != null)
+                player.EndCutscenePistolShot();
+            RestoreChapter033SubtitleOrder();
+            UIManager.instance.cutsceneDialogue.HideImmediately();
+            chapter034Captive.GetComponent<RescueTarget>().CompleteCutsceneRescue();
+        }
 
         UIManager.instance.UnregisterTimeline(this);
         GameManager.instance.PlayerCutsceneWin();

@@ -23,6 +23,7 @@ public class RescueTarget : MonoBehaviour, IInteractable
     private EnemyController spawnedEnemy;
     private string interactableTag;
     private bool registered;
+    private bool controlledByCutscene;
 
     public bool IsDecorative => rbqController != null && rbqController.isDecorative;
 
@@ -46,6 +47,9 @@ public class RescueTarget : MonoBehaviour, IInteractable
         }
 
         RegisterTarget();//向GameManager登记这是救出任务
+        if (controlledByCutscene)
+            return;
+
         RefreshAnimation();//随机拘束还是凌辱，告知rbqController
 
 
@@ -66,6 +70,24 @@ public class RescueTarget : MonoBehaviour, IInteractable
 
         GameManager.instance.RegisterRescueTarget();
     }//向GameManager登记这是救出任务
+
+    public void PrepareForCutscene()
+    {
+        controlledByCutscene = true;
+        gameObject.tag = "Untagged";
+        if (NoTouch != null)
+            NoTouch.SetActive(false);
+        RegisterTarget();
+    }
+
+    public void CompleteCutsceneRescue()
+    {
+        if (!controlledByCutscene || IsDecorative || state == RescueState.Rescued)
+            return;
+
+        state = RescueState.Rescued;
+        GameManager.instance.CompleteRescue(showWin: false);
+    }
 
     private void RefreshAnimation()
     {
@@ -100,7 +122,7 @@ public class RescueTarget : MonoBehaviour, IInteractable
 
     public void TriggerAction()
     {
-        if (IsDecorative) return;
+        if (IsDecorative || controlledByCutscene) return;
 
         if (GameManager.instance.player.isBondage)
             return;

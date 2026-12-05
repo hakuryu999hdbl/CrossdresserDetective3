@@ -2863,6 +2863,14 @@ public class EnemyController : MonoBehaviour
 
 
         isDead = true;
+        if (!enabled)
+        {
+            anim.SetBool("dead", true);
+            anim.SetLayerWeight(attackLayer, 0f);
+            anim.SetLayerWeight(skillLayer, 0f);
+            anim.SetLayerWeight(jumpLayer, 0f);
+            anim.SetLayerWeight(deadLayer, 1f);
+        }
         gameObject.layer = LayerMask.NameToLayer("Environment");
         CheckArea?.SetActive(false);
 
