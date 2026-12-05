@@ -609,37 +609,37 @@ public class TimelineTrigger : MonoBehaviour
                 FindWinSignal(track, ref winTime);
         }
 
-        if (!double.IsPositiveInfinity(winTime))
+        try
         {
-            director.time = winTime;
+            if (!double.IsPositiveInfinity(winTime))
+            {
+                director.time = winTime;
+                director.Evaluate();
+                if (Chapter == "Chapter_03_4")
+                    RestorePlayer();
+                SetWin();
+                return;
+            }
+
+            // 在图停止前取到最后的走位，避免 Evaluate 先触发结束回调。
+            director.time = System.Math.Max(0d, director.duration - 0.000001d);
             director.Evaluate();
-            if (Chapter == "Chapter_03_4")
+            if (Chapter == "Chapter_03_1" && player != null)
+                chapter031ExitPosition = PlayerSlot.transform.position;
+
+            director.Stop();
+            if (!endsWithGameOver)
                 RestorePlayer();
-            SetWin();
-            return;
         }
-
-        director.time = director.duration;
-        director.Evaluate();//更新终点画面；Signal 由 Timeline 的通知机制处理。
-        if (Chapter == "Chapter_03_1")
+        finally
         {
-            chapter031ExitPosition = PlayerSlot.transform.position;
-            UIManager.instance.blackScreen.SetOpaque();
-        }
-        director.Stop();
-
-
-
-
-        // 保险注销（Stop 会触发 stopped，但双重保险无害）
-        if (UIManager.instance != null)
-        {
-            UIManager.instance.UnregisterTimeline(this);
-
-            // Timeline 结束处理全部完成后，最后指定淡出
-            if (Chapter != "Chapter_02_3" && Chapter != "Chapter_03_1" &&
-                UIManager.instance.blackScreen != null)
-                UIManager.instance.blackScreen.SetFadeOut();
+            UIManager ui = UIManager.instance;
+            if (ui != null)
+            {
+                ui.UnregisterTimeline(this);
+                if (ui.blackScreen != null)
+                    ui.blackScreen.ClearImmediately();
+            }
         }
 
     }

@@ -40,6 +40,17 @@ public class BlackScreen : MonoBehaviour
         BlackImage.raycastTarget = true;
     }
 
+    public void ClearImmediately()
+    {
+        ClearTriggers();
+        _BlackScreen.Play("Base Layer.FadeOut", 0, 1f);
+        _BlackScreen.Update(0f);
+        Color color = BlackImage.color;
+        color.a = 0f;
+        BlackImage.color = color;
+        BlackImage.raycastTarget = false;
+    }
+
     private void ClearTriggers()
     {
         _BlackScreen.ResetTrigger("FadeIn");
