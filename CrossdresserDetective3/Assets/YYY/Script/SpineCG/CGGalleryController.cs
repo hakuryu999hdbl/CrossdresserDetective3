@@ -230,6 +230,7 @@ public class CGGalleryController : MonoBehaviour
     /// 
 
     public GameObject Toilet;
+    [SerializeField] private GameObject waterPart;
 
     public void PlayCurrentCG()
     {
@@ -269,15 +270,10 @@ public class CGGalleryController : MonoBehaviour
                 CG.SetActive(false);
 
 
-                //特殊背景厕所
-                if (currentSelectedSlot.animationType==2) 
-                {
-                    Toilet.SetActive(true);
-                }
-                else
-                {
-                    Toilet.SetActive(false);
-                }
+                // RBQ 特殊背景
+                Toilet.SetActive(currentSelectedSlot.animationType == 2);
+                if (waterPart != null)
+                    waterPart.SetActive(currentSelectedSlot.animationType == 9);
 
 
                 break;
@@ -334,6 +330,8 @@ public class CGGalleryController : MonoBehaviour
             return;
 
         isPlayingCG = false;
+        if (waterPart != null)
+            waterPart.SetActive(false);
 
         //强制停止并归零RBQ动画
         rbqController.ResetGalleryCG();
