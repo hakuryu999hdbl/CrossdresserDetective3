@@ -2184,19 +2184,23 @@ public class EnemyController : MonoBehaviour
     [Header("特殊角色皮肤")]
     public bool isLL_1;//常服琉璃
     public bool isLL_2;//女反派琉璃
+    public bool isYYL_1;//姐姐常服
+    public bool isFemaleCadre_1;//女干部A
+    public bool isFemaleCadre_2;//女干部B
+
     public bool isThief;//小偷
     public bool isYakuza;//花臂黑帮分子
     public bool isPolice;//男性警察
     public bool isPassersby;//男性路人
-    public bool isFatMan_1;//白衬衫眼镜胖男
-    public bool isNakedFatMan;//裸体胖男
-    public bool isNakedMuscleMan;//裸体肌肉男
     public bool isMuscleManWorkwear;//肌肉男工装
     public bool isMuscleManMilitary;//肌肉男军装
+    public bool isNakedMuscleMan;//裸体肌肉男
+
+    public bool isFatMan_1;//白衬衫眼镜胖男
+    public bool isNakedFatMan;//裸体胖男
     public bool isFatManWorkwear;//肥男工装
     public bool isRichMan;//富豪
-    public bool isFemaleCadre_1;//女干部A
-    public bool isFemaleCadre_2;//女干部B
+
 
     private void SetSkinOverride(EnemySkin skin)
     {
@@ -2629,6 +2633,11 @@ public class EnemyController : MonoBehaviour
 
 
 
+        if (isYYL_1)
+        {
+            frameEvent.Story_Clothes_YYL_01();
+            return;
+        }
         if (isLL_1)
         {
             frameEvent.Story_Clothes_LL_01();

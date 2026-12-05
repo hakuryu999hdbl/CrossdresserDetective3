@@ -1208,7 +1208,6 @@ public class FrameEvent : MonoBehaviour
         enemyController.RefreshPlayerSkin();
 
     }//EnemyController初始调用【剧情】女反派琉璃常服
-
     public void Story_Clothes_LL_02()
     {
         enemyController.Girl_hairIndex = 0;
@@ -1226,7 +1225,23 @@ public class FrameEvent : MonoBehaviour
         enemyController.RefreshPlayerSkin();
 
     }//EnemyController初始调用【剧情】女反派琉璃SM装
+    public void Story_Clothes_YYL_01()
+    {
+        enemyController.Girl_hairIndex = 1;
+        enemyController.Girl_clothesIndex = 1;
+        enemyController.Girl_glovesIndex = 1;
+        enemyController.Girl_shoesIndex = 1;
 
+
+        enemyController.Girl_underwearIndex = 2;//内衣裤袜
+        enemyController.Girl_stockingsIndex = 2;
+
+        enemyController.Girl_hatIndex = 0;//没有头饰
+        enemyController.Girl_maskIndex = 0;//不戴面具
+
+        enemyController.RefreshPlayerSkin();
+
+    }//EnemyController初始调用【剧情】姐姐标准西装制服
     public void Story_Clothes_Girl_01() 
     {
         enemyController.Girl_hairIndex = 3;
@@ -1243,7 +1258,6 @@ public class FrameEvent : MonoBehaviour
 
         enemyController.RefreshPlayerSkin();
     }//EnemyController初始调用【剧情】女干部A
-
     public void Story_Clothes_Girl_02()
     {
         enemyController.Girl_hairIndex = 4;
@@ -1260,6 +1274,8 @@ public class FrameEvent : MonoBehaviour
 
         enemyController.RefreshPlayerSkin();
     }//EnemyController初始调用【剧情】女干部B
+
+
 
     #endregion
 
