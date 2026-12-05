@@ -613,13 +613,11 @@ public class RBQController : MonoBehaviour
 
         switch (GameFlowData.CurrentChapter)
         {
-
             case 1:
                 switch (GameFlowData.CurrentStage)
                 {
                     case 1:
                     case 2:
-
                         //小偷头型
                         Man_hairIndex = 2;
                         Man_clothesIndex = 1;
@@ -643,18 +641,126 @@ public class RBQController : MonoBehaviour
                         Man_hairIndex = Random.Range(0, 2);
                         Man_clothesIndex = 2;
 
-                        //死宅
-                        FatMan_hairIndex = 1;
-                        FatMan_clothesIndex = 1;
+
+
+                        //西服女
+                        Girl_hairIndex = Random.Range(3, 5);
+                        Girl_clothesIndex = 6;
+                        Girl_glovesIndex = 1;
+                        Girl_shoesIndex = Random.Range(1, 3);
+
+
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Girl_underwearIndex = 1;//内衣
+                                Girl_stockingsIndex = Random.Range(0, 2);
+                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
+                                break;
+                            case 2:
+                                Girl_underwearIndex = 2;//内衣裤袜
+                                Girl_stockingsIndex = 2;
+                                break;
+                        }
+
+                        Girl_hatIndex = 0;//没有头饰
+                        Girl_maskIndex = 0;//不戴面具
+
+
 
                         break;
+
+
                 }
                 break;
             case 2:
                 switch (GameFlowData.CurrentStage)
                 {
                     case 1:
+
+                        //西服男（无小偷头型）
+                        Man_hairIndex = Random.Range(0, 2);
+                        Man_clothesIndex = 2;
+
+
+
+                        //西服女
+                        Girl_hairIndex = Random.Range(3, 5);
+                        Girl_clothesIndex = 6;
+                        Girl_glovesIndex = 1;
+                        Girl_shoesIndex = Random.Range(1, 3);
+
+
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Girl_underwearIndex = 1;//内衣
+                                Girl_stockingsIndex = Random.Range(0, 2);
+                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
+                                break;
+                            case 2:
+                                Girl_underwearIndex = 2;//内衣裤袜
+                                Girl_stockingsIndex = 2;
+                                break;
+                        }
+
+                        Girl_hatIndex = 0;//没有头饰
+                        Girl_maskIndex = 0;//不戴面具
+
+                        break;
+
                     case 2:
+
+                        //路人男（无小偷头型）
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Man_hairIndex = Random.Range(0, 2);
+                                break;
+                            case 2:
+                                Man_hairIndex = 3;
+                                break;
+                        }
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Man_clothesIndex = Random.Range(1, 3);
+                                break;
+                            case 2:
+                                Man_clothesIndex = 5;
+                                break;
+                        }
+
+
+                        //路人肥男
+                        FatMan_hairIndex = Random.Range(0, 2);
+                        FatMan_clothesIndex = Random.Range(1, 4);
+
+                        //路人女
+                        Girl_hairIndex = Random.Range(3, 5);
+                        Girl_clothesIndex = 5;
+                        Girl_glovesIndex = Random.Range(0, 3);
+                        Girl_shoesIndex = Random.Range(1, 3);
+
+
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Girl_underwearIndex = 1;
+                                Girl_stockingsIndex = Random.Range(0, 2);
+                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
+                                break;
+                            case 2:
+                                Girl_underwearIndex = 2;
+                                Girl_stockingsIndex = 2;
+                                break;
+                        }
+
+                        Girl_hatIndex = 0;
+                        Girl_maskIndex = 0;
+
+                        break;
+
                     case 3:
                     case 4:
                     case 5:
@@ -673,9 +779,140 @@ public class RBQController : MonoBehaviour
                         FatMan_hairIndex = 1;
                         FatMan_clothesIndex = 1;
 
+                        //兔女郎
+                        Girl_hairIndex = Random.Range(3, 5);
+                        Girl_clothesIndex = 0;
+                        Girl_glovesIndex = Random.Range(0, 3);
+                        Girl_shoesIndex = Random.Range(1, 3);
+
+
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Girl_underwearIndex = 5;//玉腿兔女郎
+                                Girl_stockingsIndex = Random.Range(0, 2);
+                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
+                                break;
+                            case 2:
+                                Girl_underwearIndex = 4;//裤袜兔女郎                    
+                                Girl_stockingsIndex = 2;
+                                break;
+                        }
+
+                        Girl_hatIndex = 1;//兔耳朵
+                        Girl_maskIndex = 0;//不戴面具
+
+
+
+
+
+
+
+
+
+
+
+                        break;
+
+                }
+                break;
+            case 3:
+                switch (GameFlowData.CurrentStage)
+                {
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+
+                        //工装男（无小偷头型）
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Man_hairIndex = Random.Range(0, 2);
+                                break;
+                            case 2:
+                                Man_hairIndex = 3;
+                                break;
+                        }
+                        Man_clothesIndex = 6;
+
+
+                        //工装矮胖男
+                        FatMan_hairIndex = Random.Range(0, 2);
+                        FatMan_clothesIndex = 3;
+
+
+                        //兔女郎
+                        Girl_hairIndex = Random.Range(3, 5);
+                        Girl_clothesIndex = 0;
+                        Girl_glovesIndex = Random.Range(0, 3);
+                        Girl_shoesIndex = Random.Range(1, 3);
+
+
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Girl_underwearIndex = 5;//玉腿兔女郎
+                                Girl_stockingsIndex = Random.Range(0, 2);
+                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
+                                break;
+                            case 2:
+                                Girl_underwearIndex = 4;//裤袜兔女郎                    
+                                Girl_stockingsIndex = 2;
+                                break;
+                        }
+
+                        Girl_hatIndex = 1;//兔耳朵
+                        Girl_maskIndex = 0;//不戴面具
+
+                        break;
+
+                    case 8:
+                    case 9:
+                    case 10:
+
+                        //西服男（无小偷头型）
+                        Man_hairIndex = Random.Range(0, 2);
+                        Man_clothesIndex = 2;
+
+
+                        //工装矮胖男
+                        FatMan_hairIndex = Random.Range(0, 2);
+                        FatMan_clothesIndex = 3;
+
+                        //兔女郎
+                        Girl_hairIndex = Random.Range(3, 5);
+                        Girl_clothesIndex = 0;
+                        Girl_glovesIndex = Random.Range(0, 3);
+                        Girl_shoesIndex = Random.Range(1, 3);
+
+
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Girl_underwearIndex = 5;//玉腿兔女郎
+                                Girl_stockingsIndex = Random.Range(0, 2);
+                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
+                                break;
+                            case 2:
+                                Girl_underwearIndex = 4;//裤袜兔女郎                    
+                                Girl_stockingsIndex = 2;
+                                break;
+                        }
+
+                        Girl_hatIndex = 1;//兔耳朵
+                        Girl_maskIndex = 0;//不戴面具
+
                         break;
                 }
                 break;
+
+
+
+
         }
 
         // 兜底伪娘服装(兔女郎)
@@ -698,7 +935,7 @@ public class RBQController : MonoBehaviour
 
 
 
-        //女性，伪娘单独拉出来，RBQ里面尽量不做女性敌人
+        //失踪女性，伪娘单独拉出来，RBQ里面尽量不做女性敌人
         Girl_hairIndex = Random.Range(3, 5);//除去琉璃绫鬼崎
         Girl_clothesIndex = Random.Range(0, 7);//全体衣物
     

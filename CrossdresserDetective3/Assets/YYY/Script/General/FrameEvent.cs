@@ -1043,8 +1043,45 @@ public class FrameEvent : MonoBehaviour
         enemyController.Man_hairIndex = 0;
         enemyController.Man_clothesIndex = 0;
         enemyController.RefreshPlayerSkin();
-    }//裸体肌肉男
-     //我留下了TimeLine途径
+    }//EnemyController初始调用【剧情】裸体肌肉男
+    public void Story_Clothes_Man_06()
+    {
+
+        //男性工装
+        enemyController.Man_clothesIndex = 6;
+        switch (Random.Range(1, 3))
+        {
+            case 1:
+                enemyController.Man_hairIndex = Random.Range(0, 2);
+                break;
+            case 2:
+                enemyController.Man_hairIndex = 3;
+                break;
+        }
+        enemyController.RefreshPlayerSkin();
+
+
+    }//EnemyController初始调用【剧情】男工装
+    public void Story_Clothes_Man_07()
+    {
+
+        //男性军装
+        enemyController.Man_clothesIndex = 7;
+        switch (Random.Range(1, 3))
+        {
+            case 1:
+                enemyController.Man_hairIndex = Random.Range(0, 2);
+                break;
+            case 2:
+                enemyController.Man_hairIndex = 3;
+                break;
+        }
+        enemyController.RefreshPlayerSkin();
+
+
+    }//EnemyController初始调用【剧情】男军装
+
+    //我留下了TimeLine途径
     public void Story_Clothes_FatMan_01()
     {
         //通常装的叶语嫣
@@ -1142,6 +1179,18 @@ public class FrameEvent : MonoBehaviour
 
 
     }//EnemyController初始调用【剧情】富豪
+    public void Story_Clothes_FatMan_04()
+    {
+
+        //眼睛衬衫死宅
+        enemyController.FatMan_clothesIndex = 3;
+        enemyController.FatMan_hairIndex = Random.Range(0, 2);
+
+
+        enemyController.RefreshPlayerSkin();
+
+
+    }//EnemyController初始调用【剧情】矮胖男工装
     public void Story_Clothes_LL_01() 
     {
         enemyController.Girl_hairIndex = 0;
