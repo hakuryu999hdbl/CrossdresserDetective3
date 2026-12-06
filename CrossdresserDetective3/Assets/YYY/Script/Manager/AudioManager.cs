@@ -52,6 +52,9 @@ public class AudioManager : MonoBehaviour
     public AudioSource bgmSource;
     public AudioSource fxSource;
 
+    private const double UiSelectCooldownSeconds = 0.1;
+    private double nextUiSelectTime = double.NegativeInfinity;
+
 
     // 🎵 播放BGM（可循环）
     public void PlayBGM(AudioClip clip, bool loop = true)
@@ -67,6 +70,14 @@ public class AudioManager : MonoBehaviour
     public void PlayFX(AudioClip clip)
     {
         if (clip == null) return;
+
+        if (clip == UI_Select)
+        {
+            double now = Time.unscaledTimeAsDouble;
+            if (now < nextUiSelectTime) return;
+
+            nextUiSelectTime = now + UiSelectCooldownSeconds;
+        }
 
         fxSource.PlayOneShot(clip);
     }//这个主要由UI层按键触发，局内通过FrameEvent自带的AuidoSoure播放范围音效）
