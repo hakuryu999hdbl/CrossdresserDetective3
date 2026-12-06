@@ -15,7 +15,7 @@ public class RBQController : MonoBehaviour
     public bool isSpecifyAnimationType = false;
 
     [Header("初始玩家皮肤")]
-    [Tooltip("开启后，在关卡皮肤初始化完成且玩家就绪时读取玩家当前外观。")]
+    [Tooltip("开启后，在关卡皮肤初始化完成且玩家就绪时读取玩家当前外观。救援对象初始播放拘束动画，靠近时不生成敌人。")]
     public bool readYYYSkinOnStart = false;
 
     private void Awake()

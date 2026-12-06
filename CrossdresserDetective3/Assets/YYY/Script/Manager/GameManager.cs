@@ -183,7 +183,11 @@ public class GameManager : MonoBehaviour
                         skyboxSample.Night();//晚上关卡单独指定
                         Light_Night.SetActive(true);//夜间灯光
                         break;
-                    case 8:
+                    case 8:                  
+                        LoadMap(ConstructionSite_3);
+                        skyboxSample.Night();//晚上关卡单独指定
+                        Light_Night.SetActive(true);//夜间灯光
+                        break;
                     case 9:
                     case 10:
                         LoadMap(ConstructionSite_3);

@@ -47,7 +47,7 @@ public class RescueTarget : MonoBehaviour, IInteractable
         }
 
         RegisterTarget();//向GameManager登记这是救出任务
-        if (controlledByCutscene)
+        if (controlledByCutscene && !rbqController.readYYYSkinOnStart)
             return;
 
         RefreshAnimation();//随机拘束还是凌辱，告知rbqController
@@ -92,7 +92,7 @@ public class RescueTarget : MonoBehaviour, IInteractable
     private void RefreshAnimation()
     {
 
-        if (Random.value > 0.5)
+        if (!rbqController.readYYYSkinOnStart && Random.value > 0.5)
         {
             state = RescueState.BeingAbused;
         }
