@@ -3,9 +3,18 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+public enum MovementInputMode
+{
+    KeyboardUntilGamepadUsed = 0,
+    GamepadEnabled = 1,
+    KeyboardOnly = 2
+}
+
 [Serializable]
 public class GlobalSaveData
 {
+    public MovementInputMode movementInputMode;
+
     //全局已解锁的CG
     public List<string> unlockedCGIds = new List<string>();
 }
@@ -14,6 +23,16 @@ public class GlobalSaveData
 public static class GlobalSaveManager
 {
     private const string FileName = "GlobalSave.json";
+
+    public static void SetMovementInputMode(MovementInputMode mode)
+    {
+        GlobalSaveData data = Load();
+        if (data.movementInputMode == mode)
+            return;
+
+        data.movementInputMode = mode;
+        Save(data);
+    }
 
 
     private static string GetPath()

@@ -182,7 +182,10 @@ public class AudioManager : MonoBehaviour
     public AudioClip SE_Photo;
 
 
-    public AudioClip SE_Clothes, SE_Tuo, SE_Tear;
+    [UnityEngine.Serialization.FormerlySerializedAs("SE_Clothes")]
+    public AudioClip SE_Clothes_1;
+    public AudioClip SE_Clothes_2, SE_Clothes_3, SE_Clothes_4;
+    public AudioClip SE_Tuo, SE_Tear;
     public AudioClip SE_WalkClip_1, SE_WalkClip_2, SE_RunClip_1, SE_RunClip_2;
     public AudioClip SE_Man_WalkClip_1, SE_Man_WalkClip_2, SE_Man_RunClip_1, SE_Man_RunClip_2;
     public AudioClip SE_falldown;

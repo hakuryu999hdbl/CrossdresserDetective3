@@ -431,6 +431,7 @@ public class MenuManager : MonoBehaviour
 
 
     public LanguageSelector languageSelector;//初始化设置的时候直接传输过去
+    [SerializeField] private Language keyboardOnlyModeLabel;
 
     public GameObject SD_YYY_05;
 
@@ -448,6 +449,7 @@ public class MenuManager : MonoBehaviour
         // CurrentOpen = 1;
 
         SettingMenu.SetActive(true);
+        RefreshKeyboardOnlyMode(GlobalSaveManager.Load().movementInputMode);
         MainMenu.SetActive(false);
 
         GameFlowData.suppressNextSelectSound = true;
@@ -522,12 +524,34 @@ public class MenuManager : MonoBehaviour
     {
         AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Click);
 
+        GlobalSaveManager.SetMovementInputMode(MovementInputMode.KeyboardUntilGamepadUsed);
         PlayerPrefs.DeleteAll();
         PlayerPrefs.Save();
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 
         //Debug.Log("初始化");
+    }
+
+    public void ToggleKeyboardOnlyMode()
+    {
+        MovementInputMode mode = GlobalSaveManager.Load().movementInputMode == MovementInputMode.GamepadEnabled
+            ? MovementInputMode.KeyboardOnly
+            : MovementInputMode.GamepadEnabled;
+        GlobalSaveManager.SetMovementInputMode(mode);
+        RefreshKeyboardOnlyMode(mode);
+        AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Click);
+    }
+
+    private void RefreshKeyboardOnlyMode(MovementInputMode mode)
+    {
+        bool keyboardOnly = mode != MovementInputMode.GamepadEnabled;
+        keyboardOnlyModeLabel.J = keyboardOnly ? "キーボード固定：オン" : "キーボード固定：オフ";
+        keyboardOnlyModeLabel.C_1 = keyboardOnly ? "强制键盘模式：开启" : "强制键盘模式：关闭";
+        keyboardOnlyModeLabel.C_2 = keyboardOnly ? "強制鍵盤模式：開啟" : "強制鍵盤模式：關閉";
+        keyboardOnlyModeLabel.E = keyboardOnly ? "Keyboard-only movement: On" : "Keyboard-only movement: Off";
+        keyboardOnlyModeLabel.K = keyboardOnly ? "키보드 이동 고정: 켜기" : "키보드 이동 고정: 끄기";
+        keyboardOnlyModeLabel.Refresh();
     }
 
 

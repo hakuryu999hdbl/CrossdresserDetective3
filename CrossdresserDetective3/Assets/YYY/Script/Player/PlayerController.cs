@@ -116,7 +116,8 @@ public class PlayerController : MonoBehaviour
 
 
 
-    private bool useGamepadMove = false;//初始先读取键盘，直到手柄的东南西北左右肩键输入
+    private MovementInputMode movementInputMode;
+    private bool useGamepadMove;
 
     public void Update()
     {
@@ -1514,6 +1515,8 @@ public class PlayerController : MonoBehaviour
     public Vector2 inputDirection;
     private void Awake()
     {
+        movementInputMode = GlobalSaveManager.Load().movementInputMode;
+        useGamepadMove = movementInputMode == MovementInputMode.GamepadEnabled;
         inputControl = new PlayerInputControl();
 
         inputControl.Gameplay.Jump.started += Jump;
@@ -2606,9 +2609,15 @@ public class PlayerController : MonoBehaviour
     public void CheckGamepadInput(InputAction.CallbackContext ctx)
     {
         if (ctx.control != null &&
-            ctx.control.device is Gamepad)
+            ctx.control.device is Gamepad &&
+            movementInputMode != MovementInputMode.KeyboardOnly)
         {
             useGamepadMove = true;
+            if (movementInputMode == MovementInputMode.KeyboardUntilGamepadUsed)
+            {
+                GlobalSaveManager.SetMovementInputMode(MovementInputMode.GamepadEnabled);
+                movementInputMode = MovementInputMode.GamepadEnabled;
+            }
         }
     }
 }

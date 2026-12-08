@@ -423,7 +423,14 @@ public class FrameEvent_Audio : MonoBehaviour
 
     public void _SE_Clothes()
     {
-        audioS.PlayOneShot(AudioManager.SE_Clothes);
+        AudioClip clip = Random.Range(0, 4) switch
+        {
+            0 => AudioManager.SE_Clothes_1,
+            1 => AudioManager.SE_Clothes_2,
+            2 => AudioManager.SE_Clothes_3,
+            _ => AudioManager.SE_Clothes_4
+        };
+        audioS.PlayOneShot(clip);
     }
 
     public void _SE_Tuo()
