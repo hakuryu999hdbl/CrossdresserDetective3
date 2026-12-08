@@ -53,7 +53,7 @@ public class UIManager : MonoBehaviour
             playerController.EnableGameplayInput();
             EventSystem.current.SetSelectedGameObject(null);
             Invoke(nameof(PlayBGM), 0.5f);
-            if (GameFlowData.RequiresMissionSetup ||
+            if (GameFlowData.RequiresMissionSetup || GameFlowData.IsMapPreview ||
                 (GameFlowData.CurrentChapter == 3 && (GameManager.IsEscapeStage || GameManager.IsDirectRescueStage)))
             {
                 anim.Play("Show", 0, 0f);
@@ -147,6 +147,10 @@ public class UIManager : MonoBehaviour
             case 3:
                 GameFlowData.returnPath = "chapter_3";
                 break;
+
+            case 4:
+                GameFlowData.returnPath = "chapter_4";
+                break;
         }
 
         // 保持暂停状态，避免战斗场景继续运行
@@ -195,7 +199,7 @@ public class UIManager : MonoBehaviour
 
     void PlayBGM() 
     {
-        GameManager.instance.roomManager.PlayBGM();//开启房间专属BGM端口
+        GameManager.instance.roomManager?.PlayBGM();//开启房间专属BGM端口
     }
 
     [Header("整备菜单")]

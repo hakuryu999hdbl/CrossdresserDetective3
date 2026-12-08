@@ -46,6 +46,7 @@ public class GameManager : MonoBehaviour
     public GameObject Outside_2;
     public GameObject Office_1;
     public GameObject ConstructionSite_1, ConstructionSite_2, ConstructionSite_3;
+    public GameObject JapaneseHotel_1;
 
     private void Start()
     {
@@ -196,6 +197,10 @@ public class GameManager : MonoBehaviour
 
                
 
+                break;
+
+            case 4:
+                LoadMap(JapaneseHotel_1);
                 break;
         }
 
@@ -463,6 +468,7 @@ public class GameManager : MonoBehaviour
                         break;
                 }
                 break;
+
         }
 
 
