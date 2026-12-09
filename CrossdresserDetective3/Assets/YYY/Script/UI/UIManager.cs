@@ -2623,7 +2623,13 @@ public class UIManager : MonoBehaviour
         DrawCaptivityRect(new Rect(x - 15f, center.y - 15f, 30f, 30f), new Color(0.14f, 0.11f, 0.14f));
         GUI.color = white;
         captivityQteText.fontSize = 21;
-        GUI.Label(new Rect(x - 16f, center.y - 17f, 32f, 34f), "J", captivityQteText);
+        string keyLabel = InputPromptManager.CurrentDevice switch
+        {
+            1 => "\u00D7",
+            2 => "A",
+            _ => "J"
+        };
+        GUI.Label(new Rect(x - 16f, center.y - 17f, 32f, 34f), keyLabel, captivityQteText);
 
         DrawCaptivityRect(new Rect(x - 154f, y - 24f, 308f, 26f), ink);
         for (int i = 0; i < CaptivityTargetWidths.Length; i++)

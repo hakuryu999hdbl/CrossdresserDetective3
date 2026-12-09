@@ -1,8 +1,8 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
+using System;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.DualShock;
-using UnityEngine.InputSystem.XInput;
+using UnityEngine.UI;
 
 public class InputPromptManager : MonoBehaviour
 {
@@ -14,102 +14,69 @@ public class InputPromptManager : MonoBehaviour
     public Sprite psSprites;
     public Sprite xboxSprites;
 
+    public static event Action<int> DeviceChanged;
 
+    public static int CurrentDevice => GameFlowData.LastInputDevice >= 0
+        ? GameFlowData.LastInputDevice
+        : (Keyboard.current != null ? 0 : 2);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void InitializeDeviceTracking()
+    {
+        GameFlowData.LastInputDevice = -1;
+        InputSystem.onActionChange -= OnActionChange;
+        InputSystem.onActionChange += OnActionChange;
+    }
 
     private void OnEnable()
     {
-        //if (Application.platform == RuntimePlatform.Android)
-        //{
-        //    Debug.Log("当前是 Android");
-        //
-        //    gameObject.SetActive(false);
-        //}
-
-
-        InputSystem.onActionChange += OnActionChange;
-
-        // =========================
-        // 第一优先：读取上一个场景记录
-        // =========================
-        if (GameFlowData.LastInputDevice >= 0)
-        {
-            RefreshIcon(GameFlowData.LastInputDevice);
-        }
-        else
-        {
-            // 完全没有记录时才使用默认
-            int defaultDevice = Keyboard.current != null ? 0 : 2;
-
-            GameFlowData.LastInputDevice = defaultDevice;
-            RefreshIcon(defaultDevice);
-        }
+        DeviceChanged += RefreshIcon;
+        RefreshIcon(CurrentDevice);
     }
 
     private void OnDisable()
     {
-        InputSystem.onActionChange -= OnActionChange;
+        DeviceChanged -= RefreshIcon;
     }
 
-    private void OnDestroy()
+    private static void OnActionChange(object obj, InputActionChange change)
     {
-        InputSystem.onActionChange -= OnActionChange;
-    }
-
-    private void OnActionChange(object obj, InputActionChange actionChange)
-    {
-        if (actionChange != InputActionChange.ActionStarted)
+        if (obj is not InputAction action || action.activeControl == null)
             return;
 
-        InputAction action = obj as InputAction;
+        // 导航是 PassThrough，只触发 Performed。松开方向键时不切换设备。
+        bool navigation = change == InputActionChange.ActionPerformed &&
+            action.actionMap?.name == "UI" && action.name == "Navigate" &&
+            action.ReadValue<Vector2>().sqrMagnitude > 0f;
 
-        if (action == null || action.activeControl == null)
+        if (change != InputActionChange.ActionStarted && !navigation)
             return;
 
-        var device = action.activeControl.device;
+        int deviceType = action.activeControl.device switch
+        {
+            Keyboard => 0,
+            DualShockGamepad => 1,
+            Gamepad => 2,
+            _ => -1
+        };
 
-        if (device is Keyboard)
-        {
-            RefreshIcon(0);
-        }
-        else if (device is DualShockGamepad)
-        {
-            RefreshIcon(1);
-        }
-        else if (device is XInputController)
-        {
-            RefreshIcon(2);
-        }
-        else if (device is Gamepad)
-        {
-            // 其它手柄默认走Xbox
-            RefreshIcon(2);
-        }
+        if (deviceType < 0 || deviceType == GameFlowData.LastInputDevice)
+            return;
+
+        GameFlowData.LastInputDevice = deviceType;
+        DeviceChanged?.Invoke(deviceType);
     }
 
-    /// <summary>
-    /// 0=Keyboard 1=PS 2=Xbox
-    /// </summary>
     private void RefreshIcon(int deviceType)
     {
         if (icon == null)
             return;
 
-        switch (deviceType)
+        icon.sprite = deviceType switch
         {
-            case 0:
-                icon.sprite = keyboardSprites;
-                break;
-
-            case 1:
-                icon.sprite = psSprites;
-                break;
-
-            case 2:
-
-                icon.sprite = xboxSprites;
-                break;
-        }
+            0 => keyboardSprites,
+            1 => psSprites,
+            _ => xboxSprites
+        };
     }
-
-
 }

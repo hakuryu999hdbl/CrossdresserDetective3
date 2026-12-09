@@ -1,7 +1,5 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.DualShock;
-using UnityEngine.InputSystem.XInput;
 
 public class Sign : MonoBehaviour
 {
@@ -42,23 +40,15 @@ public class Sign : MonoBehaviour
     {
         playerInput.Enable();
 
-        InputSystem.onActionChange += OnActionChange;
+        InputPromptManager.DeviceChanged += RefreshPrompt;
         playerInput.Gameplay.Confirm.started += OnConfirm;
 
-        // 第一优先读取上次设备
-        if (GameFlowData.LastInputDevice >= 0)
-        {
-            RefreshPrompt(GameFlowData.LastInputDevice);
-        }
-        else
-        {
-            RefreshPrompt(Keyboard.current != null ? 0 : 2);
-        }
+        RefreshPrompt(InputPromptManager.CurrentDevice);
     }
 
     private void OnDisable()
     {
-        InputSystem.onActionChange -= OnActionChange;
+        InputPromptManager.DeviceChanged -= RefreshPrompt;
         playerInput.Gameplay.Confirm.started -= OnConfirm;
 
         playerInput.Disable();
@@ -66,11 +56,11 @@ public class Sign : MonoBehaviour
 
     private void OnDestroy()
     {
-        InputSystem.onActionChange -= OnActionChange;
+        InputPromptManager.DeviceChanged -= RefreshPrompt;
         playerInput.Gameplay.Confirm.started -= OnConfirm;
     }
 
-    private bool lastCaptured;
+    private bool lastStrugglePrompt;
 
     private void Update()
     {
@@ -114,16 +104,11 @@ public class Sign : MonoBehaviour
         }
 
         // 抓取状态发生变化时，立刻换提示
-        if (captured != lastCaptured)
+        if (strugglePrompt != lastStrugglePrompt)
         {
-            lastCaptured = strugglePrompt;
+            lastStrugglePrompt = strugglePrompt;
 
-            int deviceType =
-                GameFlowData.LastInputDevice >= 0
-                ? GameFlowData.LastInputDevice
-                : 0;
-
-            RefreshPrompt(deviceType);
+            RefreshPrompt(InputPromptManager.CurrentDevice);
         }
 
         // 防止目标隐藏、销毁或改变Tag后提示残留
@@ -179,48 +164,6 @@ public class Sign : MonoBehaviour
                 ClearInteraction();
             }
         }
-    }
-
-    private void OnActionChange(object obj, InputActionChange actionChange)
-    {
-        if (anim == null) return;
-
-        if (actionChange != InputActionChange.ActionStarted)
-            return;
-
-        InputAction action = obj as InputAction;
-
-        if (action == null || action.activeControl == null)
-            return;
-
-        var device = action.activeControl.device;
-
-        int deviceType = -1;
-
-        if (device is Keyboard)
-        {
-            deviceType = 0;
-        }
-        else if (device is DualShockGamepad)
-        {
-            deviceType = 1;
-        }
-        else if (device is XInputController)
-        {
-            deviceType = 2;
-        }
-        else if (device is Gamepad)
-        {
-            deviceType = 2;
-        }
-
-        if (deviceType < 0)
-            return;
-
-        // Sign自己检测到切换时也更新全局记录
-        GameFlowData.LastInputDevice = deviceType;
-
-        RefreshPrompt(deviceType);
     }
 
     private void OnTriggerStay2D(Collider2D other)
