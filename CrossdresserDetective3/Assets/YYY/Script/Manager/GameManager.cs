@@ -46,7 +46,7 @@ public class GameManager : MonoBehaviour
     public GameObject Outside_2;
     public GameObject Office_1;
     public GameObject ConstructionSite_1, ConstructionSite_2, ConstructionSite_3;
-    public GameObject JapaneseHotel_1;
+    public GameObject JapaneseHotel_1, JapaneseHotel_2;
 
     private void Start()
     {
@@ -200,7 +200,35 @@ public class GameManager : MonoBehaviour
                 break;
 
             case 4:
-                LoadMap(JapaneseHotel_1);
+                switch (CurrentStage)
+                {
+                    case 1:
+                        LoadMap(JapaneseHotel_1);
+                        skyboxSample.Night();//晚上关卡单独指定
+                        Light_Night.SetActive(true);//夜间灯光
+                        break;
+                    case 2:
+                        LoadMap(JapaneseHotel_2);
+                        skyboxSample.Night();//晚上关卡单独指定
+                        Light_Night.SetActive(true);//夜间灯光
+                        break;
+                    case 3:
+                    case 4:
+                        LoadMap(JapaneseHotel_1);                   
+                        break;
+
+                    case 5:
+                    case 6:
+                    case 7:
+                        LoadMap(ConstructionSite_2);
+                        break;
+
+                    case 8:
+                    case 9:
+                    case 10:
+                        LoadMap(Office_1);
+                        break;
+                }       
                 break;
         }
 
@@ -469,6 +497,20 @@ public class GameManager : MonoBehaviour
                 }
                 break;
 
+            case 4:
+                switch (GameFlowData.CurrentStage)
+                {
+                    case 4:
+                    case 9:
+                        ShowRescue();
+                        break;
+                    case 3:
+                    case 6:
+                    case 8:
+                        ShowClue();
+                        break;
+                }
+                break;
         }
 
 
