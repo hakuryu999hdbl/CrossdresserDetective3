@@ -67,6 +67,8 @@ public class UIManager : MonoBehaviour
 
         if (!isSetUp &&
             ((GameFlowData.CurrentChapter == 2 && GameFlowData.CurrentStage == 1) ||
+             (GameFlowData.CurrentChapter == 4 &&
+              (GameFlowData.CurrentStage == 1 || GameFlowData.CurrentStage == 2)) ||
              GameManager.IsDirectRescueStage))
         {
             playerController.SetSisterMode(true);

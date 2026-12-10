@@ -363,7 +363,8 @@ public class GameManager : MonoBehaviour
     public static bool IsEscapeStage =>
         (CurrentChapter == 1 && CurrentStage == 1) ||
         (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
-        (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10));
+        (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10)) ||
+        (CurrentChapter == 4 && CurrentStage == 5);
 
     public static bool IsDirectRescueStage =>
         CurrentStage == 9 && (CurrentChapter == 2 || CurrentChapter == 3);
@@ -376,20 +377,34 @@ public class GameManager : MonoBehaviour
     public static bool IsEliminateStage =>
         (CurrentChapter == 1 && (CurrentStage == 2 || CurrentStage == 9)) ||
         (CurrentChapter == 2 && (CurrentStage == 6 || CurrentStage == 7)) ||
-        (CurrentChapter == 3 && (CurrentStage == 6 || CurrentStage == 7));
+        (CurrentChapter == 3 && (CurrentStage == 6 || CurrentStage == 7)) ||
+        (CurrentChapter == 4 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10));
 
     private bool directRescueInitialized;
+    private bool mapLoaded;
 
     private void LoadMap(GameObject mapPrefab)
     {
         GameObject map = Instantiate(mapPrefab, Vector3.zero, Quaternion.identity);
         roomManager = map.GetComponentInChildren<RoomManager>();
+        mapLoaded = true;
         TryInitializeMission();
     }
 
     private void TryInitializeMission()
     {
-        if (!playerInitialized || roomManager == null)
+        if (!playerInitialized || !mapLoaded)
+            return;
+
+        if (CurrentChapter == 4)
+        {
+            // 4-1 由第二段过场的 SetMissionUI 信号开启歼灭。
+            if (CurrentStage != 1)
+                ShowMissionUI();
+            return;
+        }
+
+        if (roomManager == null)
             return;
 
         // 复用地图通过 RoomManager 设置逃脱出生点及出口。
@@ -501,6 +516,7 @@ public class GameManager : MonoBehaviour
                 switch (GameFlowData.CurrentStage)
                 {
                     case 4:
+                    case 7:
                     case 9:
                         ShowRescue();
                         break;
