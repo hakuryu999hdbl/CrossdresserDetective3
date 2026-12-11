@@ -460,6 +460,9 @@ public class PlayerController : MonoBehaviour
             frameEvent.SetSisterClothes_2();
         else
             frameEvent.SetSisterClothes_1();
+
+        if (enabled && !isInCutscene)
+            EquipSisterMissionWeapons();
     }
 
 
@@ -828,6 +831,34 @@ public class PlayerController : MonoBehaviour
     [Header("剧情临时服装")]
     public bool isUsingStoryClothes;//如果我处于剧情关卡中，每次换装换武器，不会记录
 
+    private int? sisterGrenadesBeforeCutscene;
+
+    private void EquipSisterMissionWeapons()
+    {
+        isUsingStoryClothes = true;
+        meleeType = 0;
+        pistolType = 3;
+        rifleType = 0;
+        throwType = 1;
+        meleeSlot = 0;
+        rangedSlot = -1;
+        Slot = 0;
+
+        if (sisterGrenadesBeforeCutscene.HasValue)
+        {
+            throwCount = sisterGrenadesBeforeCutscene.Value;
+            sisterGrenadesBeforeCutscene = null;
+            UIManager.instance.RefreshThrowUI(throwCount);
+        }
+        else
+        {
+            ResetThrowCount();
+        }
+
+        RefreshPlayerSkin();
+        RefreshCurrentWeaponState(false);
+    }
+
     public void SetStoryUnarmed()
     {
         // 剧情装备仅作用于当前玩家，后续切换武器也不能覆盖原存档。
@@ -891,14 +922,19 @@ public class PlayerController : MonoBehaviour
         skirtIndex = data.skirtIndex;
         stockingsIndex = data.stockingsIndex;
 
-        meleeType = data.meleeType;
-        pistolType = data.pistolType;
-        rifleType = data.rifleType;
-        throwType = data.throwType; ResetThrowCount();//投掷品对应数量
+        // 姐姐的关卡装备由 SetSisterMode 初始化，避免启动顺序把它覆盖掉。
+        if (!isSisterMode)
+        {
+            meleeType = data.meleeType;
+            pistolType = data.pistolType;
+            rifleType = data.rifleType;
+            throwType = data.throwType;
+            ResetThrowCount();
 
-        meleeSlot = data.meleeSlot;
-        rangedSlot = data.rangedSlot;
-        Slot = data.Slot;
+            meleeSlot = data.meleeSlot;
+            rangedSlot = data.rangedSlot;
+            Slot = data.Slot;
+        }
 
 
         // 根据已经读取出来的装备重新计算派生外观
@@ -1467,6 +1503,13 @@ public class PlayerController : MonoBehaviour
 
 
         // 防止普通动画脚本持续覆盖Timeline动画
+        if (isSisterMode)
+        {
+            if (throwType == 1)
+                sisterGrenadesBeforeCutscene = throwCount;
+            SetStoryUnarmed();
+        }
+
         playerAnimation.EnterCutsceneIdle();
         //playerAnimation.enabled = false;
     }
@@ -1475,6 +1518,12 @@ public class PlayerController : MonoBehaviour
     {
         //正式离开
         isInCutscene = false;
+
+        if (isSisterMode)
+        {
+            EndCutscenePistolShot();
+            EquipSisterMissionWeapons();
+        }
 
         //恢复相机
         Camera.SetActive(true);
@@ -2361,14 +2410,26 @@ public class PlayerController : MonoBehaviour
     }//弹壳飞舞
     private Collider2D cutsceneShotTarget;
     private bool cutsceneShotIgnoresScenery;
+    private bool cutsceneFreeShotPending;
     private (int pistolType, int attackType)? cutsceneShotEquipment;
 
     public void PlayCutscenePistolShot(Collider2D target, bool ignoreScenery = false)
     {
+        BeginCutscenePistolShot(target, ignoreScenery, false);
+    }
+
+    public void PlayCutsceneGlockShot()
+    {
+        BeginCutscenePistolShot(null, false, true);
+    }
+
+    private void BeginCutscenePistolShot(Collider2D target, bool ignoreScenery, bool visualOnly)
+    {
         cutsceneShotTarget = target;
         cutsceneShotIgnoresScenery = ignoreScenery;
-        cutsceneShotEquipment = (pistolType, attackType);
-        pistolType = 1;
+        cutsceneFreeShotPending = visualOnly;
+        cutsceneShotEquipment ??= (pistolType, attackType);
+        pistolType = visualOnly ? 3 : 1;
         attackType = -1;
         RefreshPlayerSkin();
 
@@ -2383,6 +2444,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         cutsceneShotTarget = null;
+        cutsceneFreeShotPending = false;
         (pistolType, attackType) = cutsceneShotEquipment.Value;
         cutsceneShotEquipment = null;
         RefreshPlayerSkin();
@@ -2398,9 +2460,11 @@ public class PlayerController : MonoBehaviour
 
         bool isCutsceneShot = cutsceneShotEquipment.HasValue;
         Collider2D target = cutsceneShotTarget;
-        if (isCutsceneShot && target == null)
+        bool visualOnly = cutsceneFreeShotPending;
+        if (isCutsceneShot && target == null && !visualOnly)
             return;
         cutsceneShotTarget = null;
+        cutsceneFreeShotPending = false;
 
         if (isCrouch && !isCutsceneShot)
         {
@@ -2425,7 +2489,7 @@ public class PlayerController : MonoBehaviour
         // 准头误差
         float randomAngle = UnityEngine.Random.Range(-spreadAngle, spreadAngle);
         dir = Quaternion.Euler(0f, 0f, randomAngle) * dir;
-        if (isCutsceneShot)
+        if (isCutsceneShot && target != null)
         {
             Physics2D.SyncTransforms();
             dir = (Vector2)(target.bounds.center - spawnPos);
@@ -2446,7 +2510,9 @@ public class PlayerController : MonoBehaviour
         if (attack != null)
         {
             attack.owner = GetComponent<Character>();
-            if (isCutsceneShot)
+            if (visualOnly)
+                attack.gameObject.SetActive(false);
+            else if (isCutsceneShot)
                 attack.ExclusiveTarget = target.GetComponentInParent<IDamageable>();
         }
 

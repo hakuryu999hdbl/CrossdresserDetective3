@@ -412,6 +412,8 @@ public class GameManager : MonoBehaviour
             }
             else
             {
+                if (CurrentStage == 3)
+                    UIManager.instance.blackScreen.SetOpaque();
                 ShowMissionUI();
             }
             return;
