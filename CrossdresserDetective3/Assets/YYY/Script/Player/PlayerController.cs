@@ -2360,11 +2360,13 @@ public class PlayerController : MonoBehaviour
         }
     }//弹壳飞舞
     private Collider2D cutsceneShotTarget;
+    private bool cutsceneShotIgnoresScenery;
     private (int pistolType, int attackType)? cutsceneShotEquipment;
 
-    public void PlayCutscenePistolShot(Collider2D target)
+    public void PlayCutscenePistolShot(Collider2D target, bool ignoreScenery = false)
     {
         cutsceneShotTarget = target;
+        cutsceneShotIgnoresScenery = ignoreScenery;
         cutsceneShotEquipment = (pistolType, attackType);
         pistolType = 1;
         attackType = -1;
@@ -2434,6 +2436,8 @@ public class PlayerController : MonoBehaviour
         if (bulletScript != null)
         {
             bulletScript.Init(dir, bulletSpeed, bulletLifeTime);
+            if (isCutsceneShot && cutsceneShotIgnoresScenery)
+                bulletScript.StoryTarget = target;
         }
 
         //把远程伤害来源告诉子弹

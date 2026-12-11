@@ -406,9 +406,14 @@ public class GameManager : MonoBehaviour
 
         if (CurrentChapter == 4)
         {
-            // 4-1 由第二段过场的 SetMissionUI 信号开启歼灭。
-            if (CurrentStage != 1)
+            if (CurrentStage == 1)
+            {
+                StartCoroutine(PlayChapter041AfterStartup());
+            }
+            else
+            {
                 ShowMissionUI();
+            }
             return;
         }
 
@@ -420,6 +425,20 @@ public class GameManager : MonoBehaviour
             (IsEscapeStage && roomManager.playerSpawnPoints_escape != null))
         {
             ShowMissionUI();
+        }
+    }
+
+    private IEnumerator PlayChapter041AfterStartup()
+    {
+        // 等 UIManager.Start 完成姐姐 Animator 的切换和输入初始化。
+        yield return null;
+        foreach (TimelineTrigger trigger in roomManager.GetComponentsInChildren<TimelineTrigger>())
+        {
+            if (trigger.Chapter == "Chapter_04_1")
+            {
+                trigger.StartChapter041(player);
+                yield break;
+            }
         }
     }
 

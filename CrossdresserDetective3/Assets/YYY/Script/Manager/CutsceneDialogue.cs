@@ -290,6 +290,7 @@ public class CutsceneDialogue : MonoBehaviour
     public GameObject FemaleCadre_B;
     public GameObject YYL_1;
     public GameObject YYL_2;
+    public GameObject OZ_1;
     public GameObject MaleCadre;
     public GameObject Underling;
     public GameObject StreetGirl_A;
@@ -314,6 +315,7 @@ public class CutsceneDialogue : MonoBehaviour
         FemaleCadre_B.SetActive(false);
         YYL_1.SetActive(false);
         YYL_2.SetActive(false);
+        if (OZ_1 != null) OZ_1.SetActive(false);
         MaleCadre.SetActive(false);
         Underling.SetActive(false);
         if (StreetGirl_A != null) StreetGirl_A.SetActive(false);
@@ -411,6 +413,11 @@ public class CutsceneDialogue : MonoBehaviour
             case "Thug_B":
                 if (Thug_B != null) Thug_B.SetActive(true);
                 textLabel.color = new Color32(191, 224, 117, 255);
+                break;
+
+            case "OZ_1":
+                if (OZ_1 != null) OZ_1.SetActive(true);
+                textLabel.color = new Color32(222, 67, 47, 255);
                 break;
 
             case "YYL_1":

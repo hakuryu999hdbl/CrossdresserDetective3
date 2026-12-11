@@ -1243,6 +1243,8 @@ public class EnemyController : MonoBehaviour
             rb.AddTorque(UnityEngine.Random.Range(-180f, 180f));
         }
     }//弹壳飞舞
+    internal Collider2D StoryBulletCover { get; set; }
+
     public void Shoot()
     {
         if (IsSuspended) return;
@@ -1274,6 +1276,14 @@ public class EnemyController : MonoBehaviour
         dir = Quaternion.Euler(0f, 0f, randomAngle) * dir;
 
         Bullet bulletScript = bullet.GetComponent<Bullet>();
+        if (StoryBulletCover != null && bulletScript != null)
+        {
+            Bounds cover = StoryBulletCover.bounds;
+            Vector2 impact = cover.center;
+            impact.y = Mathf.Clamp(spawnPos.y, cover.min.y + 0.1f, cover.max.y - 0.1f);
+            dir = impact - (Vector2)spawnPos;
+            bulletScript.SetStoryCover(StoryBulletCover);
+        }
 
         if (bulletScript != null)
         {
@@ -2187,9 +2197,11 @@ public class EnemyController : MonoBehaviour
     public bool isYYL_1;//姐姐常服
     public bool isFemaleCadre_1;//女干部A
     public bool isFemaleCadre_2;//女干部B
+    public bool isOZ_1;//鬼龙会女会长鬼崎
 
     public bool isThief;//小偷
     public bool isYakuza;//花臂黑帮分子
+    public bool isBodyguard;//西服保镖
     public bool isPolice;//男性警察
     public bool isPassersby;//男性路人
     public bool isMuscleManWorkwear;//肌肉男工装
@@ -2397,27 +2409,27 @@ public class EnemyController : MonoBehaviour
                         FatMan_hairIndex = 1;
                         FatMan_clothesIndex = 1;
 
-                        //兔女郎
+                        //西服女
                         Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 0;
-                        Girl_glovesIndex = Random.Range(0, 3);
+                        Girl_clothesIndex = 6;
+                        Girl_glovesIndex = 1;
                         Girl_shoesIndex = Random.Range(1, 3);
 
 
                         switch (Random.Range(1, 3))
                         {
                             case 1:
-                                Girl_underwearIndex = 5;//玉腿兔女郎
+                                Girl_underwearIndex = 1;//内衣
                                 Girl_stockingsIndex = Random.Range(0, 2);
                                 if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
                                 break;
                             case 2:
-                                Girl_underwearIndex = 4;//裤袜兔女郎                    
+                                Girl_underwearIndex = 2;//内衣裤袜
                                 Girl_stockingsIndex = 2;
                                 break;
                         }
 
-                        Girl_hatIndex = 1;//兔耳朵
+                        Girl_hatIndex = 0;//没有头饰
                         Girl_maskIndex = 0;//不戴面具
 
 
@@ -2527,8 +2539,100 @@ public class EnemyController : MonoBehaviour
                         break;
                 }
                 break;
+            case 4:
+
+                switch (GameFlowData.CurrentStage)
+                {
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+
+                        //鬼龙会打手（无小偷头型）
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Man_hairIndex = Random.Range(0, 2);
+                                break;
+                            case 2:
+                                Man_hairIndex = 3;
+                                break;
+                        }
+                        Man_clothesIndex = 3;
 
 
+                        //工装矮胖男
+                        FatMan_hairIndex = Random.Range(0, 2);
+                        FatMan_clothesIndex = 3;
+
+
+                        //兔女郎
+                        Girl_hairIndex = Random.Range(3, 5);
+                        Girl_clothesIndex = 0;
+                        Girl_glovesIndex = Random.Range(0, 3);
+                        Girl_shoesIndex = Random.Range(1, 3);
+
+
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Girl_underwearIndex = 5;//玉腿兔女郎
+                                Girl_stockingsIndex = Random.Range(0, 2);
+                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
+                                break;
+                            case 2:
+                                Girl_underwearIndex = 4;//裤袜兔女郎                    
+                                Girl_stockingsIndex = 2;
+                                break;
+                        }
+
+                        Girl_hatIndex = 1;//兔耳朵
+                        Girl_maskIndex = 0;//不戴面具
+
+                        break;
+
+                    case 8:
+                    case 9:
+                    case 10:
+
+                        //西服男（无小偷头型）
+                        Man_hairIndex = Random.Range(0, 2);
+                        Man_clothesIndex = 2;
+
+
+                        //工装矮胖男
+                        FatMan_hairIndex = Random.Range(0, 2);
+                        FatMan_clothesIndex = 3;
+
+                        //西服女
+                        Girl_hairIndex = Random.Range(3, 5);
+                        Girl_clothesIndex = 6;
+                        Girl_glovesIndex = 1;
+                        Girl_shoesIndex = Random.Range(1, 3);
+
+
+                        switch (Random.Range(1, 3))
+                        {
+                            case 1:
+                                Girl_underwearIndex = 1;//内衣
+                                Girl_stockingsIndex = Random.Range(0, 2);
+                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
+                                break;
+                            case 2:
+                                Girl_underwearIndex = 2;//内衣裤袜
+                                Girl_stockingsIndex = 2;
+                                break;
+                        }
+
+                        Girl_hatIndex = 0;//没有头饰
+                        Girl_maskIndex = 0;//不戴面具
+
+                        break;
+                }
+                break;
 
 
         }
@@ -2572,6 +2676,11 @@ public class EnemyController : MonoBehaviour
         if (isYakuza)
         {
             frameEvent.Story_Clothes_Man_02();
+            return;
+        }
+        if (isBodyguard)
+        {
+            frameEvent.Story_Clothes_Man_08();
             return;
         }
         if (isPolice)
@@ -2658,7 +2767,11 @@ public class EnemyController : MonoBehaviour
             frameEvent.Story_Clothes_Girl_02();
             return;
         }
-
+        if (isOZ_1)
+        {
+            frameEvent.Story_Clothes_OZ_01();
+            return;
+        }
 
 
 

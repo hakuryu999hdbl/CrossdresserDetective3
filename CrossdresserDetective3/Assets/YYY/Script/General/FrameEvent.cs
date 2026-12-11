@@ -1080,6 +1080,24 @@ public class FrameEvent : MonoBehaviour
 
 
     }//EnemyController初始调用【剧情】男军装
+    public void Story_Clothes_Man_08()
+    {
+
+        //男性西装
+        enemyController.Man_clothesIndex = 2;
+        switch (Random.Range(1, 3))
+        {
+            case 1:
+                enemyController.Man_hairIndex = Random.Range(0, 2);
+                break;
+            case 2:
+                enemyController.Man_hairIndex = 3;
+                break;
+        }
+        enemyController.RefreshPlayerSkin();
+
+
+    }//EnemyController初始调用【剧情】男西装
 
     //我留下了TimeLine途径
     public void Story_Clothes_FatMan_01()
@@ -1275,7 +1293,22 @@ public class FrameEvent : MonoBehaviour
         enemyController.RefreshPlayerSkin();
     }//EnemyController初始调用【剧情】女干部B
 
+    public void Story_Clothes_OZ_01()
+    {
+        enemyController.Girl_hairIndex = 2;
+        enemyController.Girl_clothesIndex = 4;
+        enemyController.Girl_glovesIndex = 1;
+        enemyController.Girl_shoesIndex = 2;
 
+
+        enemyController.Girl_underwearIndex = 0;
+        enemyController.Girl_stockingsIndex = 0;
+
+        enemyController.Girl_hatIndex = 0;//没有头饰
+        enemyController.Girl_maskIndex = 0;//眼罩
+
+        enemyController.RefreshPlayerSkin();
+    }//EnemyController初始调用【剧情】鬼龙会女会长鬼崎
 
     #endregion
 

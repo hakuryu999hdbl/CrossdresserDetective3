@@ -59,11 +59,30 @@ public class Bullet : MonoBehaviour
     [Header("延后销毁")]
     public float destroyDelay = 0.03f;
     private bool isDestroying;
+    private Collider2D storyCover;
+    internal Collider2D StoryTarget { get; set; }
+
+    internal void SetStoryCover(Collider2D cover)
+    {
+        storyCover = cover;
+        if (Attack != null)
+            Attack.SetActive(false);
+    }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (isDestroying) return;
 
+
+        if (StoryTarget != null && collision != StoryTarget)
+            return;
+
+        if (storyCover != null)
+        {
+            if (collision == storyCover)
+                HitWall();
+            return;
+        }
 
         int hitLayerBit = 1 << collision.gameObject.layer;
         bool hitObstacle = (hitLayerBit & obstacleLayer) != 0;
@@ -82,10 +101,7 @@ public class Bullet : MonoBehaviour
                 if (hitObstacle && Attack != null)
                     Attack.SetActive(false);
 
-                GameObject spark = Instantiate(SparkEffect,transform.position, Quaternion.identity);
-                Destroy(spark, 1f);
-
-                StartCoroutine(DestroyDelay());
+                HitWall();
             }
 
             return;
@@ -100,6 +116,13 @@ public class Bullet : MonoBehaviour
 
             return;
         }
+    }
+
+    private void HitWall()
+    {
+        if (SparkEffect != null)
+            Destroy(Instantiate(SparkEffect, transform.position, Quaternion.identity), 1f);
+        StartCoroutine(DestroyDelay());
     }
 
     IEnumerator DestroyDelay()
