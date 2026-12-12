@@ -187,11 +187,16 @@ public sealed class ShallowWaterSplashes : MonoBehaviour
         float x = Mathf.Clamp(capsule.center.x + side * offset, waterBounds.min.x, waterBounds.max.x);
         float tilt = Mathf.Lerp(4f, 15f, (float)particleRandom.NextDouble());
         float drift = Mathf.Clamp(deltaX * 0.75f, -0.33f, 0.33f);
+        Color tint = water.color;
+        // Lift dark tints so spray stays visible against the water.
+        float highlight = 2f - Mathf.Clamp01(tint.maxColorComponent);
+        Color splash = new Color32(205, 234, 239, (byte)(burst ? 185 : 145));
+        splash *= new Color(tint.r * highlight, tint.g * highlight, tint.b * highlight, tint.a);
         var spray = new ParticleSystem.EmitParams
         {
             position = new Vector3(x, surface + height * 0.42f, waterBounds.center.z),
             velocity = new Vector3(drift + side * 0.32f, burst ? 0.36f : 0.22f, 0),
-            startColor = new Color32(205, 234, 239, (byte)(burst ? 185 : 145)),
+            startColor = splash,
             startSize3D = new Vector3(width, height, 1),
             rotation = -side * tilt,
             startLifetime = burst ? 0.30f : 0.27f

@@ -220,7 +220,7 @@ public class GameManager : MonoBehaviour
                     case 5:
                     case 6:
                     case 7:
-                        LoadMap(ConstructionSite_2);
+                        LoadMap(JapaneseHotel_2);
                         break;
 
                     case 8:
@@ -372,7 +372,7 @@ public class GameManager : MonoBehaviour
         (CurrentChapter == 1 && CurrentStage == 1) ||
         (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
         (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10)) ||
-        (CurrentChapter == 4 && CurrentStage == 5);
+        (CurrentChapter == 4 && CurrentStage == 6);
 
     public static bool IsDirectRescueStage =>
         CurrentStage == 9 && (CurrentChapter == 2 || CurrentChapter == 3);
@@ -408,6 +408,9 @@ public class GameManager : MonoBehaviour
         {
             if (CurrentStage == 1)
             {
+                // Director_04_1 在歼灭任务根节点下，过场开始前需要先启用该节点。
+                if (roomManager != null && roomManager.eliminateRoot != null)
+                    roomManager.eliminateRoot.SetActive(true);
                 StartCoroutine(PlayChapter041AfterStartup());
             }
             else
@@ -434,14 +437,19 @@ public class GameManager : MonoBehaviour
     {
         // 等 UIManager.Start 完成姐姐 Animator 的切换和输入初始化。
         yield return null;
-        foreach (TimelineTrigger trigger in roomManager.GetComponentsInChildren<TimelineTrigger>())
+        if (roomManager != null)
         {
-            if (trigger.Chapter == "Chapter_04_1")
+            foreach (TimelineTrigger trigger in roomManager.GetComponentsInChildren<TimelineTrigger>())
             {
-                trigger.StartChapter041(player);
-                yield break;
+                if (trigger.Chapter == "Chapter_04_1")
+                {
+                    trigger.StartChapter041(player);
+                    yield break;
+                }
             }
         }
+
+        ShowMissionUI();
     }
 
     public void ShowMissionUI()
@@ -550,7 +558,7 @@ public class GameManager : MonoBehaviour
                         ShowRescue();
                         break;
                     case 3:
-                    case 6:
+                    case 5:
                     case 8:
                         ShowClue();
                         break;
