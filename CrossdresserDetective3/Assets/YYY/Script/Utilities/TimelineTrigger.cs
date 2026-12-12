@@ -68,6 +68,7 @@ public class TimelineTrigger : MonoBehaviour
     [SerializeField] private GameObject chapter041ExitDoor;
     [SerializeField] private GameObject chapter043Chairwoman;
     [SerializeField] private Animator chapter043Door;
+    [SerializeField] private Transform chapter043ChairwomanNextPosition;
 
     private Transform chapter04PlayerParent;
     private bool chapter04PlayerSimulated;
@@ -343,7 +344,15 @@ public class TimelineTrigger : MonoBehaviour
         director.gameObject.SetActive(false);
         chapter043Door.Play("Close", 0, 1f);
         chapter043Door.Update(0f);
-        chapter043Chairwoman.SetActive(false);
+        Vector3 nextPosition = chapter043ChairwomanNextPosition.position;
+        Enemy_1 chairwoman = chapter043Chairwoman.GetComponent<Enemy_1>();
+        DisableChapter033ActorGameplay(chairwoman);
+        chairwoman.transform.position = nextPosition;
+        chairwoman.GetComponent<Rigidbody2D>().position = nextPosition;
+        chapter043Chairwoman.SetActive(true);
+        chairwoman.frameEvent.ShowSkeleton();
+        SetStoryActorGrounded(chairwoman.anim);
+        chairwoman.SetEnemy_Idle();
         cutscenePlayer.transform.position = chapter04ExitPosition;
         cutscenePlayer.rb.position = chapter04ExitPosition;
         cutscenePlayer.rb.simulated = chapter04PlayerSimulated;
