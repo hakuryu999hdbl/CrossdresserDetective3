@@ -372,7 +372,7 @@ public class GameManager : MonoBehaviour
         (CurrentChapter == 1 && CurrentStage == 1) ||
         (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
         (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10)) ||
-        (CurrentChapter == 4 && CurrentStage == 6);
+        (CurrentChapter == 4 && CurrentStage == 7);
 
     public static bool IsDirectRescueStage =>
         CurrentStage == 9 && (CurrentChapter == 2 || CurrentChapter == 3);
@@ -553,7 +553,7 @@ public class GameManager : MonoBehaviour
                 switch (GameFlowData.CurrentStage)
                 {
                     case 4:
-                    case 7:
+                    case 6:
                     case 9:
                         ShowRescue();
                         break;
