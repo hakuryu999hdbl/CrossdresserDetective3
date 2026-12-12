@@ -293,6 +293,7 @@ public class CutsceneDialogue : MonoBehaviour
     public GameObject OZ_1;
     public GameObject MaleCadre;
     public GameObject Underling;
+    public GameObject Executioner;
     public GameObject StreetGirl_A;
     public GameObject StreetGirl_B;
     public GameObject Chikan_A;
@@ -318,6 +319,7 @@ public class CutsceneDialogue : MonoBehaviour
         if (OZ_1 != null) OZ_1.SetActive(false);
         MaleCadre.SetActive(false);
         Underling.SetActive(false);
+        if (Executioner != null) Executioner.SetActive(false);
         if (StreetGirl_A != null) StreetGirl_A.SetActive(false);
         if (StreetGirl_B != null) StreetGirl_B.SetActive(false);
         if (Chikan_A != null) Chikan_A.SetActive(false);
@@ -437,6 +439,11 @@ public class CutsceneDialogue : MonoBehaviour
             case "Underling":
                 Underling.SetActive(true);
                 textLabel.color = new Color32(255, 184, 107, 255); // 暖橙色
+                break;
+
+            case "Executioner":
+                if (Executioner != null) Executioner.SetActive(true);
+                textLabel.color = new Color32(153, 185, 204, 255);
                 break;
 
             case "MaleCadre":

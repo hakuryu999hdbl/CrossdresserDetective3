@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
@@ -69,12 +69,16 @@ public class TimelineTrigger : MonoBehaviour
     [SerializeField] private GameObject chapter043Chairwoman;
     [SerializeField] private Animator chapter043Door;
     [SerializeField] private Transform chapter043ChairwomanNextPosition;
+    [SerializeField] private Enemy_1 chapter044Chairwoman;
+    [SerializeField] private Enemy_1 chapter044Executioner;
+    [SerializeField] private Enemy_1 chapter044Captive;
 
     private Transform chapter04PlayerParent;
     private bool chapter04PlayerSimulated;
     private Vector3 chapter04ExitPosition;
     private Enemy_2 chapter041EscortActor;
     private Enemy_2 chapter041GuardActor;
+    private Vector3 chapter041GuardGameplayPosition;
 
     private void Awake()
     {
@@ -129,6 +133,12 @@ public class TimelineTrigger : MonoBehaviour
             other.GetComponentInParent<PlayerController>();
 
         if (enteredPlayer == null)
+            return;
+
+        if (Chapter == "Chapter_04_4" &&
+            (GameFlowData.CurrentChapter != 4 || GameFlowData.CurrentStage != 2 ||
+             GameFlowData.CurrentMissionType != GameFlowData.MissionType.Eliminate ||
+             enteredPlayer.isInCutscene || enteredPlayer.isDead || !chapter043Chairwoman.activeInHierarchy))
             return;
 
         if (Chapter == "Chapter_03_4" && (enteredPlayer.isInCutscene || enteredPlayer.isDead))
@@ -282,6 +292,8 @@ public class TimelineTrigger : MonoBehaviour
             PrepareChapter042();
         if (Chapter == "Chapter_04_3")
             PrepareChapter043();
+        if (Chapter == "Chapter_04_4")
+            PrepareChapter044();
 
         director.time = 0;
         director.Play();
@@ -293,8 +305,83 @@ public class TimelineTrigger : MonoBehaviour
             Chapter != "Chapter_02_5" && Chapter != "Chapter_02_6" &&
             Chapter != "Chapter_02_7" && Chapter != "Chapter_03_1" && Chapter != "Chapter_03_2" &&
             Chapter != "Chapter_03_3" && Chapter != "Chapter_03_4" &&
-            Chapter != "Chapter_04_1" && Chapter != "Chapter_04_2" && Chapter != "Chapter_04_3")
+            Chapter != "Chapter_04_1" && Chapter != "Chapter_04_2" &&
+            Chapter != "Chapter_04_3" && Chapter != "Chapter_04_4")
             SetInit();
+    }
+
+    private void PrepareChapter044()
+    {
+        UIManager.instance.blackScreen.SetOpaque();
+        UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
+        chapter04PlayerParent = player.transform.parent;
+        chapter04PlayerSimulated = player.rb.simulated;
+        chapter04ExitPosition = player.transform.position;
+        player.rb.simulated = false;
+        player.transform.SetParent(PlayerSlot.transform, false);
+        player.transform.localPosition = Vector3.zero;
+        player.transform.localRotation = Quaternion.identity;
+        SetPlayer_FaceRight();
+        player.frameEvent.ShowSkeleton();
+        SetPlayerAnim_Idle();
+
+        chapter043Chairwoman.SetActive(false);
+        chapter044Chairwoman.isOZ_1 = true;
+        PrepareChapter041Actor(chapter044Chairwoman, false);
+        chapter044Chairwoman.frameEvent.ShowSkeleton();
+        chapter044Chairwoman.SetEnemy_Idle();
+    }
+
+    public void Chapter044Catch()
+    {
+        player.frameEvent.ApplyYakuzaPistolSkin();
+        player.playerAnimation.anim.Play("Story_Man_CatchGirl_1", 0, 0f);
+    }
+
+    public void Chapter044ChairwomanWalk()
+    {
+        chapter044Chairwoman.SetEnemy_Walk();
+    }
+
+    public void Chapter044ChairwomanStop()
+    {
+        chapter044Chairwoman.SetEnemy_Idle();
+    }
+
+    public void Chapter044Bridge()
+    {
+        SetPlayer_Hide();
+        player.RefreshPlayerSkin();
+        chapter044Chairwoman.gameObject.SetActive(false);
+        PrepareChapter041Actor(chapter044Executioner, true);
+        chapter044Executioner.frameEvent.ShowSkeleton();
+        chapter044Executioner.SetEnemy_Idle();
+    }
+
+    public void Chapter044BondageIdle()
+    {
+        PrepareChapter041Actor(chapter044Captive, true);
+        chapter044Captive.frameEvent.ShowSkeleton();
+        chapter044Captive.anim.Play("Story_Bondage_Idle", 0, 0f);
+    }
+
+    private void RestoreChapter044(PlayerController cutscenePlayer)
+    {
+        cutscenePlayer.transform.SetParent(chapter04PlayerParent);
+        cutscenePlayer.transform.position = chapter04ExitPosition;
+        cutscenePlayer.rb.position = chapter04ExitPosition;
+        cutscenePlayer.rb.simulated = chapter04PlayerSimulated;
+        cutscenePlayer.playerAnimation.gameObject.SetActive(true);
+        cutscenePlayer.RefreshPlayerSkin();
+        cutscenePlayer.frameEvent.ShowSkeleton();
+        chapter044Chairwoman.gameObject.SetActive(false);
+        chapter044Executioner.gameObject.SetActive(false);
+        chapter044Captive.gameObject.SetActive(false);
+        chapter043Chairwoman.SetActive(true);
+        director.gameObject.SetActive(false);
+        UIManager.instance.cutsceneDialogue.HideImmediately();
+        UIManager.instance.blackScreen.SetFadeOut();
+        ResetTrigger();
     }
 
     private void PrepareChapter043()
@@ -451,6 +538,8 @@ public class TimelineTrigger : MonoBehaviour
         body.simulated = true;
         PrepareChapter041Actor(chapter041EscortActor, true);
         PrepareChapter041Actor(chapter041GuardActor, false);
+        chapter041GuardGameplayPosition = chapter041Guard.transform.localPosition;
+        chapter041Guard.transform.localPosition = chapter041GuardGameplayPosition + Vector3.down * 0.14f;
 
         // 与 PlayerSlot 轨道末帧对齐，跳过过场时也从左侧楼梯接管。
         chapter04ExitPosition = PlayerSlot.transform.parent.TransformPoint(new Vector3(-9.57f, -1.33f, 0f));
@@ -546,6 +635,7 @@ public class TimelineTrigger : MonoBehaviour
         chapter041GuardActor.StoryBulletCover = null;
         chapter041GuardActor.isCrouch = false;
         chapter041GuardActor.anim.Rebind();
+        chapter041Guard.transform.localPosition = chapter041GuardGameplayPosition;
         chapter041GuardActor.isAreaSpawnedEnemy = false;
         chapter041GuardActor.GetComponent<Rigidbody2D>().simulated = true;
         chapter041GuardActor.RevealAsHostile();
@@ -897,6 +987,8 @@ public class TimelineTrigger : MonoBehaviour
             RestoreChapter042(cutscenePlayer);
         if (Chapter == "Chapter_04_3")
             RestoreChapter043(cutscenePlayer);
+        if (Chapter == "Chapter_04_4")
+            RestoreChapter044(cutscenePlayer);
 
         cutscenePlayer.ExitCutscene();
 
@@ -915,6 +1007,13 @@ public class TimelineTrigger : MonoBehaviour
     {
         if (director == null || endsWithWin)
             return;
+
+        if (Chapter == "Chapter_04_4")
+        {
+            UIManager.instance.blackScreen.SetOpaque();
+            SetWin();
+            return;
+        }
 
         if (Chapter == "Chapter_04_1" || Chapter == "Chapter_04_2" || Chapter == "Chapter_04_3")
         {
@@ -1397,6 +1496,9 @@ public class TimelineTrigger : MonoBehaviour
             UIManager.instance.cutsceneDialogue.HideImmediately();
             chapter034Captive.GetComponent<RescueTarget>().CompleteCutsceneRescue();
         }
+
+        if (Chapter == "Chapter_04_4")
+            UIManager.instance.cutsceneDialogue.HideImmediately();
 
         UIManager.instance.UnregisterTimeline(this);
         GameManager.instance.PlayerCutsceneWin();

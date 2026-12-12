@@ -249,6 +249,17 @@ public class FrameEvent : MonoBehaviour
         targetSkin.AddSkin(skin);
     }
 
+    public void ApplyYakuzaPistolSkin()
+    {
+        var skeleton = skeletonAnimation.Skeleton;
+        var storySkin = new Skin("Yakuza pistol cutscene");
+        if (skeleton.Skin != null)
+            storySkin.AddSkin(skeleton.Skin);
+        AddSkinSafe(storySkin, "Man/Clothes/Man_Clothes_color3");
+        AddSkinSafe(storySkin, "Weapon/Pistol/Weapon_Pistol_color1");
+        skeleton.SetSkin(storySkin);
+    }
+
     #region  渐变进入 渐变消失
 
     public void FadeIn(float duration = 0.5f)

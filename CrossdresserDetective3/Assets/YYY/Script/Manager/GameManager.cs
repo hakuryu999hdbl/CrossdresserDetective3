@@ -784,6 +784,9 @@ public class GameManager : MonoBehaviour
         switch (GameFlowData.CurrentMissionType)
         {
             case GameFlowData.MissionType.Eliminate:
+                // 4-2 由谈判后的 04_4 过场结算。
+                if (CurrentChapter == 4 && CurrentStage == 2)
+                    break;
                 PlayerEscapeWin();
                 break;
 
