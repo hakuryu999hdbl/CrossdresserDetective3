@@ -16,6 +16,7 @@ public class TimelineTrigger : MonoBehaviour
     private bool endsWithWin;
     private PlayerController player;
     private Collider2D triggerCollider;
+    private bool finishingSkip;
     private Transform chapter023PlayerParent;
     private bool chapter023PlayerSimulated;
     private Renderer chapter023PlayerRenderer;
@@ -100,6 +101,7 @@ public class TimelineTrigger : MonoBehaviour
 
     private void OnDisable()
     {
+        finishingSkip = false;
         if (director != null)
             director.stopped -= OnTimelineStopped;
 
@@ -839,6 +841,8 @@ public class TimelineTrigger : MonoBehaviour
 
     private void OnTimelineStopped(PlayableDirector stoppedDirector)
     {
+        bool skipped = finishingSkip;
+        finishingSkip = false;
         // ========== 新增：注销 ==========
         if (UIManager.instance != null)
             UIManager.instance.UnregisterTimeline(this);
@@ -860,6 +864,9 @@ public class TimelineTrigger : MonoBehaviour
             // 失败结局不恢复玩家控制
             player = null;
         }
+
+        if (skipped && UIManager.instance != null && UIManager.instance.blackScreen != null)
+            UIManager.instance.blackScreen.ClearImmediately();
     }
 
     private void RestorePlayer()
@@ -1005,7 +1012,7 @@ public class TimelineTrigger : MonoBehaviour
 
     public void SkipTimeline()
     {
-        if (director == null || endsWithWin)
+        if (director == null || endsWithWin || finishingSkip)
             return;
 
         if (Chapter == "Chapter_04_4")
@@ -1021,6 +1028,10 @@ public class TimelineTrigger : MonoBehaviour
             director.Stop();
             return;
         }
+
+        // 播放首帧就按 K 时，先让通知轨道记录起点，否则首次跳转前的信号会被略过。
+        if (director.time == 0d)
+            director.Evaluate();
 
         TimelineAsset timeline = director.playableAsset as TimelineAsset;
         double nextPoint = double.PositiveInfinity;
@@ -1049,27 +1060,25 @@ public class TimelineTrigger : MonoBehaviour
                 FindWinSignal(track, ref winTime);
         }
 
-        try
+        if (double.IsPositiveInfinity(winTime))
         {
-            if (!double.IsPositiveInfinity(winTime))
-            {
-                director.time = winTime;
-                director.Evaluate();
-                if (Chapter == "Chapter_03_4")
-                    RestorePlayer();
-                SetWin();
-                return;
-            }
-
-            // 在图停止前取到最后的走位，避免 Evaluate 先触发结束回调。
-            director.time = System.Math.Max(0d, director.duration - 0.000001d);
+            // 和分段跳过一样，保留播放图，让 Timeline 在正常播放更新中
+            // 按顺序派发剩余 Signal。立即 Stop 会丢失这些通知。
+            finishingSkip = true;
+            director.time = System.Math.Max(director.time, director.duration - 1d / 60d);
             director.Evaluate();
             if (Chapter == "Chapter_03_1" && player != null)
                 chapter031ExitPosition = PlayerSlot.transform.position;
+            return;
+        }
 
-            director.Stop();
-            if (!endsWithGameOver)
+        try
+        {
+            director.time = winTime;
+            director.Evaluate();
+            if (Chapter == "Chapter_03_4")
                 RestorePlayer();
+            SetWin();
         }
         finally
         {
