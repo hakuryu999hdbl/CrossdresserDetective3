@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class JumpStrikeSkillState : EnemyBaseState
 {
@@ -17,34 +17,19 @@ public class JumpStrikeSkillState : EnemyBaseState
 
     public override void EnterState(EnemyController enemy)
     {
-        if (enemy.attackList.Count > 0)
-        {
-            enemy.targetPoint = enemy.attackList[0];
-        }
-        else
-        {
-            enemy.targetPoint = null;
-        }//追寻攻击状态下的目标
-
         enemy5 = enemy as Enemy_5;
 
-        if (enemy5 == null)
+        if (enemy5 == null || enemy.targetPoint == null)
         {
             enemy.TransitionToState(enemy.patrolState);
             return;
         }
 
-
-      
         enemy5.jumpStrikeStartPosition = enemy.transform.position;
         enemy.FaceToPosition(enemy.targetPoint.position);  // 进入跳跃攻击时朝向目标
 
-
         enemy.checkArea.SetJumpStrikeSkillColor();//设置视野范围显示
 
-        //enemy.StopMove();
-
-        // 和 ChargeSkillState 一样，修改 animState
         enemy.animState = 4;
 
         phase = Phase.Jump;
@@ -63,62 +48,35 @@ public class JumpStrikeSkillState : EnemyBaseState
         if (enemy.isDead)
             return;
 
-        //if (enemy.isHurt)
-        //{
-        //    CancelSkill(enemy);
-        //    return;
-        //}
-
-        switch (phase)
-        {
-            case Phase.Jump:
-                //enemy.StopMove();
-                break;
-
-            case Phase.Aim:
-                UpdateAim(enemy);
-                break;
-
-            case Phase.Fall:
-                //enemy.StopMove();
-                break;
-
-            case Phase.Attack:
-                //enemy.StopMove();
-                break;
-        }
+        if (phase == Phase.Aim)
+            UpdateAim(enemy);
     }
 
     private void UpdateAim(EnemyController enemy)
     {
-        //enemy.StopMove();
-
+        if (!TryUpdateAimPosition(enemy)) return;
         timer -= Time.deltaTime;
-
-        if (enemy.targetPoint != null)
-        {
-            enemy5.jumpStrikeTargetPos =
-                (Vector2)enemy.targetPoint.position +
-                enemy5.landingOffset;
-
-            if (enemy5.jumpAimTarget != null)
-            {
-                enemy5.jumpAimTarget.position =
-                    enemy5.jumpStrikeTargetPos;
-            }
-        }
-
         if (timer <= 0f)
-        {
             LockTargetAndFall(enemy);
+    }
+
+    private bool TryUpdateAimPosition(EnemyController enemy)
+    {
+        if (enemy.targetPoint == null || !enemy.targetPoint.gameObject.activeInHierarchy)
+        {
+            enemy.TransitionToState(enemy.patrolState);
+            return false;
         }
+
+        enemy5.jumpStrikeTargetPos = (Vector2)enemy.targetPoint.position + enemy5.landingOffset;
+        if (enemy5.jumpAimTarget != null)
+            enemy5.jumpAimTarget.position = enemy5.jumpStrikeTargetPos;
+        return true;
     }
 
     private void LockTargetAndFall(EnemyController enemy)
     {
         phase = Phase.Fall;
-
-
 
         if (enemy5.jumpAimTarget != null)
             enemy5.jumpAimTarget.gameObject.SetActive(false);
@@ -126,11 +84,9 @@ public class JumpStrikeSkillState : EnemyBaseState
         enemy.transform.position =
             enemy5.jumpStrikeTargetPos;
 
-
         // 落地出现时朝向玩家
         if (enemy.targetPoint != null)
             enemy.FaceToPosition(enemy.targetPoint.position);
-
 
         enemy.anim.SetInteger("skillState", 3);
 
@@ -139,29 +95,14 @@ public class JumpStrikeSkillState : EnemyBaseState
 
     public void StartAim(EnemyController enemy)
     {
-        if (enemy.IsSuspended) return;
+        if (enemy5 == null || !enemy5.IsJumpStrikeActive || phase != Phase.Jump) return;
+        if (!TryUpdateAimPosition(enemy)) return;
 
-
-        if (enemy5 == null)
-            enemy5 = enemy as Enemy_5;
-
-        if (enemy5 == null)
-            return;
-
-        enemy5.isJumpStrikeUntargetable = true;//进入无敌状态
-
-        if (enemy.targetPoint != null)
-        {
-
-            enemy5.jumpAimTarget.position =
-                enemy5.jumpStrikeTargetPos;
-        }
-
+        enemy5.isJumpStrikeUntargetable = true;
         phase = Phase.Aim;
         timer = enemy5.jumpAimTime;
-
-        enemy5.jumpAimTarget.gameObject.SetActive(true);
-
+        if (enemy5.jumpAimTarget != null)
+            enemy5.jumpAimTarget.gameObject.SetActive(true);
         enemy.anim.SetInteger("skillState", 2);
 
         enemy.frameEvent.HideSkeleton();//进入透明状态
@@ -171,10 +112,8 @@ public class JumpStrikeSkillState : EnemyBaseState
 
     public void StartAttack(EnemyController enemy)
     {
-        if (enemy.IsSuspended) return;
+        if (enemy5 == null || !enemy5.IsJumpStrikeActive || phase != Phase.Fall) return;
         phase = Phase.Attack;
-
-        //enemy.StopMove();
 
         enemy.anim.SetInteger("skillState", 4);
 
@@ -183,54 +122,8 @@ public class JumpStrikeSkillState : EnemyBaseState
 
     public void EndSkill(EnemyController enemy)
     {
-        if (enemy.IsSuspended) return;
-        if (enemy5 == null)
-            enemy5 = enemy as Enemy_5;
-
-        if (enemy5 == null)
-            return;
-
-        enemy5.isJumpStrikeUntargetable = false;//离开无敌状态
-
-
-
-        if (enemy5.jumpAimTarget != null)
-            enemy5.jumpAimTarget.gameObject.SetActive(false);
-
-        if (enemy5.jumpStrikeCollider != null)
-            enemy5.jumpStrikeCollider.SetActive(false);
-
-
-
-        enemy.anim.SetInteger("skillState", 0);
-
-        if (enemy.isDead)
-            return;
-
-        if (enemy.attackList.Count > 0)
-            enemy5.TryEnterJumpStrikeOrAttack();//随机是否进入再度技能状态
-        else
-            enemy.TransitionToState(enemy.patrolState);
-    }
-
-    private void CancelSkill(EnemyController enemy)
-    {
-        if (enemy5 != null)
-        {
-            if (enemy5.jumpAimTarget != null)
-                enemy5.jumpAimTarget.gameObject.SetActive(false);
-
-            if (enemy5.jumpStrikeCollider != null)
-                enemy5.jumpStrikeCollider.SetActive(false);
-
-
-        }
-
-        enemy5.isJumpStrikeUntargetable = false;//离开无敌状态
-
-
-        enemy.anim.SetInteger("skillState", 0);
-        enemy.TransitionToState(enemy.hitState);
+        if (enemy5 == null || !enemy5.IsJumpStrikeActive || phase != Phase.Attack) return;
+        enemy5.EnterBattleState();
     }
 
     public override void ExitState(EnemyController enemy)

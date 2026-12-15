@@ -221,6 +221,8 @@ public class GameManager : MonoBehaviour
                     case 6:
                     case 7:
                         LoadMap(JapaneseHotel_2);
+                        skyboxSample.Night();//晚上关卡单独指定
+                        Light_Night.SetActive(true);//夜间灯光
                         break;
 
                     case 8:

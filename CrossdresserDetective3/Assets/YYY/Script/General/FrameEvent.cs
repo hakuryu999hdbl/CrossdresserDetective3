@@ -717,8 +717,7 @@ public class FrameEvent : MonoBehaviour
     //特殊大范围攻击
     public void JumpStrikeHit()
     {
-        if (enemyController != null && enemyController.IsSuspended) return;
-        if (enemyController is Enemy_5 enemy5)
+        if (enemyController is Enemy_5 enemy5 && enemy5.IsJumpStrikeActive)
         {
             if (enemy5.jumpStrikeCollider != null)
             {
