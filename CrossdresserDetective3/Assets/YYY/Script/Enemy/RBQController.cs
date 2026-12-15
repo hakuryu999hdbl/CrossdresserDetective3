@@ -340,6 +340,12 @@ public class RBQController : MonoBehaviour
         switch (currentAnimationType)
         {
 
+            case -100:
+                anim.Play("Girl_Bondage_Idle", 0, 0f);//女性站立拘束
+                break;
+
+
+
             case -1:
                 anim.Play("Man_AbuseGirl_1", 0, 0f);//女性吊缚后入
                 break;
