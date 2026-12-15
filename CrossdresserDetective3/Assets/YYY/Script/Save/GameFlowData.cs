@@ -29,8 +29,25 @@ public static class GameFlowData
         !IsMapPreview && !GameManager.IsEscapeStage && !GameManager.IsDirectRescueStage &&
         !(CurrentChapter == 1 && CurrentStage == 2);
 
+    public enum SetupSource { Menu, CG }
+    public static SetupSource MissionSetupSource { get; private set; }
+
+    public static void LoadGallerySetup()
+    {
+        MissionSetupSource = SetupSource.CG;
+        SceneManager.LoadScene(SetupScene);
+    }
+
+    public static void FinishMissionSetup()
+    {
+        bool fromGallery = MissionSetupSource == SetupSource.CG;
+        MissionSetupSource = SetupSource.Menu;
+        SceneManager.LoadScene(fromGallery ? "CG" : LevelScene);
+    }
+
     public static void LoadMissionEntry()
     {
+        MissionSetupSource = SetupSource.Menu;
         SceneManager.LoadScene(RequiresMissionSetup ? SetupScene : LevelScene);
     }
 

@@ -75,6 +75,7 @@ public class PlayerController : MonoBehaviour
 
 
     private bool isMissionSetupPreview;
+    private bool IsGalleryPreview => isMissionSetupPreview && GameFlowData.MissionSetupSource == GameFlowData.SetupSource.CG;
     void Start()
     {
         character = GetComponent<Character>();
@@ -107,6 +108,11 @@ public class PlayerController : MonoBehaviour
      
 
         ReadCurrentGame();//初始读取
+        if (IsGalleryPreview)
+        {
+            UI_anim.SetInteger("attackType", attackType);
+            UI_anim.Play("UI_Bondage_Idle", 0, 0f);
+        }
 
         OnReloadAnimationEnd();//再初始化子弹数量和UI
 
@@ -577,10 +583,10 @@ public class PlayerController : MonoBehaviour
             FatMan_hairIndex,
             FatMan_clothesIndex,
 
-            meleeType,
-            pistolType,
-            rifleType,
-            throwType
+            IsGalleryPreview ? 0 : meleeType,
+            IsGalleryPreview ? 0 : pistolType,
+            IsGalleryPreview ? 0 : rifleType,
+            IsGalleryPreview ? 0 : throwType
       );
 
 
@@ -810,22 +816,13 @@ public class PlayerController : MonoBehaviour
     }//换装产生的冲突位置集中解决
     private void RefreshAccessoryState()
     {
-        bool isBlackGarterStockings = stockingsIndex == 1;
+        beltIndex = GetBeltIndex(stockingsIndex, pantiesIndex);
+    }
 
-        bool hasNormalPanties =
-            pantiesIndex != 0 &&
-            pantiesIndex != 3 &&
-            pantiesIndex != 10 &&
-            pantiesIndex != 11;
-
-        if (isBlackGarterStockings && hasNormalPanties)
-        {
-            beltIndex = 1;
-        }
-        else
-        {
-            beltIndex = 0;
-        }
+    public static int GetBeltIndex(int stockingsIndex, int pantiesIndex)
+    {
+        return stockingsIndex == 1 && pantiesIndex != 0 && pantiesIndex != 3 &&
+            pantiesIndex != 10 && pantiesIndex != 11 ? 1 : 0;
     }//吊带单独处理
 
     [Header("剧情临时服装")]
@@ -2283,6 +2280,13 @@ public class PlayerController : MonoBehaviour
 
     private void RefreshCurrentWeaponState(bool playSwitchSound)
     {
+        // 换装也会刷新装备。只改变预览姿势，保留存档里的武器和槽位。
+        if (IsGalleryPreview)
+        {
+            attackType = 10;
+            return;
+        }
+
         if (Slot == 0)
         {
 

@@ -714,6 +714,25 @@ public class MenuManager : MonoBehaviour
     {
 
 
+        // 从标题直接进入鉴赏时，未选档就使用最近保存的存档。
+        if (string.IsNullOrEmpty(GameFlowData.CurrentPlayer) || !SaveManager.Exists(GameFlowData.CurrentPlayer))
+        {
+            GameFlowData.CurrentPlayer = null;
+            string latestTime = null;
+            foreach (var slot in new[] { Save_1, Save_2, Save_3 })
+            {
+                if (!SaveManager.Exists(slot.slotName))
+                    continue;
+
+                string time = SaveManager.LoadGame(slot.slotName).saveTime;
+                if (GameFlowData.CurrentPlayer == null || string.CompareOrdinal(time, latestTime) > 0)
+                {
+                    latestTime = time;
+                    GameFlowData.CurrentPlayer = slot.slotName;
+                }
+            }
+        }
+
         GameFlowData.returnPath = "cg";
 
         blackScreen.SetFadeIn();// 黑幕淡入

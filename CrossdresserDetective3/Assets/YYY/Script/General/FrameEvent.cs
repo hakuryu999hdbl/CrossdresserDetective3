@@ -1401,6 +1401,11 @@ public class FrameEvent : MonoBehaviour
         rBQController.skirtIndex = 0;
         rBQController.pantiesIndex = 0;
 
+        SetGalleryGirlSkin();
+    }
+
+    public void SetGalleryGirlSkin()
+    {
         rBQController.Girl_hairIndex = 1;
         rBQController.Girl_clothesIndex = 1;
         rBQController.Girl_glovesIndex = 1;
@@ -1414,7 +1419,7 @@ public class FrameEvent : MonoBehaviour
         rBQController.Girl_maskIndex = 0;
 
 
-    }  //【CG鉴赏】战败玩家只穿着黑丝丝袜手套/姐姐穿着原版服装
+    }  //【CG鉴赏】姐姐穿着原版服装
     public void SetDeadBondage_RandomEnemy() 
     {
 

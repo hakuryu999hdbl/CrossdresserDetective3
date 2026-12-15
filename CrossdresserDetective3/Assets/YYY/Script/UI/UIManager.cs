@@ -74,6 +74,8 @@ public class UIManager : MonoBehaviour
             playerController.SetSisterMode(true);
         }
 
+        if (IsGallerySetup) return;
+
         // ===== 游戏开始时初始化武器UI =====
         RefreshWeaponSlotUI(playerController);
         RefreshWeaponChoose(playerController);
@@ -179,27 +181,52 @@ public class UIManager : MonoBehaviour
     [Header("任务开始随机骚话")]
     public List<GameObject> startTalkList = new List<GameObject>();
 
+    [Header("CG 换装")]
+    [SerializeField] private List<GameObject> galleryTalkList = new List<GameObject>();
+    [SerializeField] private GameObject setupWeaponDisplay;
+    [SerializeField] private Button setupWeaponButton;
+    [SerializeField] private Button setupOutfitButton;
+    [SerializeField] private Button setupConfirmButton;
+
+    private bool IsGallerySetup => isSetUp && GameFlowData.MissionSetupSource == GameFlowData.SetupSource.CG;
+
     public void RandomStartTalk()
     {
-        if (startTalkList == null || startTalkList.Count == 0)
-            return;
+        foreach (var line in startTalkList)
+            if (line != null) line.SetActive(false);
+        foreach (var line in galleryTalkList)
+            if (line != null) line.SetActive(false);
 
-        // 先全部隐藏
-        foreach (GameObject obj in startTalkList)
-        {
-            if (obj != null)
-                obj.SetActive(false);
-        }
-
-        // 随机一个
-        int index = Random.Range(0, startTalkList.Count);
-
-        if (startTalkList[index] != null)
-            startTalkList[index].SetActive(true);
+        var lines = IsGallerySetup ? galleryTalkList : startTalkList;
+        if (lines.Count > 0)
+            lines[Random.Range(0, lines.Count)]?.SetActive(true);
     }
 
+    private void ConfigureGallerySetup()
+    {
+        var label = setupConfirmButton.GetComponentInChildren<Language>(true);
+        label.J = "確認";
+        label.C_1 = "确认";
+        label.C_2 = "確認";
+        label.E = "Confirm";
+        label.K = "확인";
+        if (label.isActiveAndEnabled)
+            label.Refresh();
 
-    void PlayBGM() 
+        setupWeaponDisplay.SetActive(false);
+        setupWeaponButton.gameObject.SetActive(false);
+        SetUpFirstSelected = setupOutfitButton.gameObject;
+
+        // 原来的显式导航会指向隐藏的装备按钮。
+        var outfitNavigation = setupOutfitButton.navigation;
+        outfitNavigation.selectOnUp = setupConfirmButton;
+        setupOutfitButton.navigation = outfitNavigation;
+        var confirmNavigation = setupConfirmButton.navigation;
+        confirmNavigation.selectOnDown = setupOutfitButton;
+        setupConfirmButton.navigation = confirmNavigation;
+    }
+
+    void PlayBGM()
     {
         GameManager.instance.roomManager?.PlayBGM();//开启房间专属BGM端口
     }
@@ -241,6 +268,8 @@ public class UIManager : MonoBehaviour
         CurrentOpen = 0;
 
         SetUpMenu.SetActive(true);
+        if (IsGallerySetup)
+            ConfigureGallerySetup();
         RefreshSetupNewBadges();
 
         playerController.DisableGameplayInput();  // 打开 UI 输入、设置默认选中，关闭玩家中的游戏设置
@@ -391,7 +420,7 @@ public class UIManager : MonoBehaviour
         yield return new WaitForSecondsRealtime(1f);
 
         GameFlowData.suppressNextSelectSound = true;
-        SceneManager.LoadScene(GameFlowData.LevelScene);
+        GameFlowData.FinishMissionSetup();
     }
 
     #region 服装菜单

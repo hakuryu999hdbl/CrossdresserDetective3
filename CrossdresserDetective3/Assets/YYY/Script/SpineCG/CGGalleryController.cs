@@ -10,6 +10,7 @@ public class CGGalleryController : MonoBehaviour
     public GameObject galleryUI;
     public Image largePreviewImage;
     public GameObject playButton;
+    [SerializeField] private GameObject outfitButton;
     [SerializeField] private Button pageButton;
     [SerializeField] private Text pageLabel;
 
@@ -59,6 +60,8 @@ public class CGGalleryController : MonoBehaviour
     private void Start()
     {
 
+        outfitButton.SetActive(!string.IsNullOrEmpty(GameFlowData.CurrentPlayer) &&
+            SaveManager.Exists(GameFlowData.CurrentPlayer));
         RefreshGallerySlots();
 
         //刚进入场景时没有任何CG被选中
@@ -115,16 +118,20 @@ public class CGGalleryController : MonoBehaviour
     private void RestoreGallerySelection(string cgId)
     {
         var unlockedIds = GlobalSaveManager.Load().unlockedCGIds;
+        var target = System.Array.Find(slots, slot => slot != null && slot.cgId == cgId);
+        if (target == null)
+            return;
+
         int unlockedIndex = 0;
         foreach (CGGallerySlot slot in slots)
         {
-            if (slot == null || slot.playbackType != CGGallerySlot.CGPlaybackType.Spine ||
+            if (slot == null || slot.playbackType != target.playbackType ||
                 !unlockedIds.Contains(slot.cgId))
                 continue;
 
             if (slot.cgId == cgId)
             {
-                if (!isCG)
+                if (isCG != (target.playbackType == CGGallerySlot.CGPlaybackType.Spine))
                     CG_EndResult();
 
                 currentPage = unlockedIndex / SlotsPerPage;
@@ -379,6 +386,23 @@ public class CGGalleryController : MonoBehaviour
         SceneManager.LoadScene("Spine");
     }
 
+
+    public void OpenOutfitSetup()
+    {
+        if (isPlayingCG || IsInvoking() || string.IsNullOrEmpty(GameFlowData.CurrentPlayer) ||
+            !SaveManager.Exists(GameFlowData.CurrentPlayer))
+            return;
+
+        blackScreen.SetFadeIn();
+        Invoke(nameof(StartOutfitSetup), 1f);
+    }
+
+    private void StartOutfitSetup()
+    {
+        GameFlowData.GalleryReplaySelectionId = currentSelectedSlot?.cgId;
+        GameFlowData.returnPath = "cg";
+        GameFlowData.LoadGallerySetup();
+    }
 
     public void BackToMenu()
     {

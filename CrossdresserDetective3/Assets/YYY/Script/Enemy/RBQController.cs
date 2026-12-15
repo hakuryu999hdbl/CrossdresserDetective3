@@ -504,13 +504,30 @@ public class RBQController : MonoBehaviour
     public void PlayGalleryCG(int animationType)
     {
 
-        //不同的CG对应RBQ衣服也不一样
-        //这一层是先设置衣服，到了下一层设置捆绑的绳子还是锁链
+        frameEvent.SetDeadBondage_RandomEnemy();
+        //frameEvent.SetDeadBondage_Bondage();//旧版固定服装
+        //RefreshPlayerSkin();//固定服装覆盖随机外观后，需要重新应用到 Spine 皮肤。
+        frameEvent.SetGalleryGirlSkin();
 
-       
-        frameEvent.SetDeadBondage_RandomEnemy();//设置随机男和西装女
-        frameEvent.SetDeadBondage_Bondage();//设置了嫣赤裸和绫穿着正装的状态
-        RefreshPlayerSkin();//固定服装覆盖随机外观后，需要重新应用到 Spine 皮肤。
+        string slot = GameFlowData.CurrentPlayer;
+        SaveData data;
+        if (!string.IsNullOrEmpty(slot) && SaveManager.Exists(slot))
+            data = SaveManager.LoadGame(slot);
+        else
+        {
+            data = new SaveData();
+            data.InitDefaultEquip();
+        }
+
+        hairIndex = hatIndex = maskIndex = 0;
+        clothesIndex = data.clothesIndex;
+        glovesIndex = data.glovesIndex;
+        pantiesIndex = data.pantiesIndex;
+        shoesIndex = data.shoesIndex;
+        skirtIndex = data.skirtIndex;
+        stockingsIndex = data.stockingsIndex;
+        beltIndex = PlayerController.GetBeltIndex(stockingsIndex, pantiesIndex);
+        RefreshPlayerSkin();
 
 
 
