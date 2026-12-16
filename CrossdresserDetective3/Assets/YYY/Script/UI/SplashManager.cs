@@ -11,6 +11,11 @@ public class SplashManager : MonoBehaviour
     public AudioClip NEKOUJI;
 
 
+    void PlayLogoSound(AudioClip clip)
+    {
+        audioS.PlayOneShot(clip);
+    }
+
     void PlayFTgirl()
     {
         audioS.PlayOneShot(FTgirl);
