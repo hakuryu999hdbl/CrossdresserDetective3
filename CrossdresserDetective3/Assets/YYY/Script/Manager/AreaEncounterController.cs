@@ -9,6 +9,8 @@ public class AreaEncounterController : MonoBehaviour
     public Transform[] spawnPoints;   // 生成点数组
     [Tooltip("生成 NPC 并关闭视野。增援使用 Enemy Prefabs 和 Spawn Points 各自的第一项。")]
     public bool spawnAsNpc;
+    [SerializeField] private float spawnHeightAdjustment;
+    [SerializeField, Range(0f, 1f)] private float spawnSpread = 1f;
 
     [Tooltip("在生成角色的 FOVHolder 位置附加监视器，暴露前作为监视者巡逻。")]
     public bool attachMonitor;
@@ -123,7 +125,8 @@ public class AreaEncounterController : MonoBehaviour
             Transform spawnPoint = spawnPoints[randomIndex];
 
             Vector2 offset = Random.insideUnitCircle.normalized * Random.Range(0.5f, 1.5f);
-            Vector3 spawnPosition = GetSpawnPosition(spawnPoint, offset.x);
+            Vector3 spawnPosition = GetSpawnPosition(spawnPoint, offset.x * spawnSpread);
+            spawnPosition.y += spawnHeightAdjustment;
 
             GameObject enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
             aliveEnemies.Add(enemy);

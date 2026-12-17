@@ -23,7 +23,8 @@ public static class GameFlowData
     public const string SetupScene = "MissionSetup";
     public const string LevelScene = "Level";
 
-    public static bool IsMapPreview => CurrentChapter == 4;
+    public static bool IsMapPreview =>
+        CurrentChapter == 4 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 3 || CurrentStage == 7);
 
     public static bool RequiresMissionSetup =>
         !IsMapPreview && !GameManager.IsEscapeStage && !GameManager.IsDirectRescueStage &&
