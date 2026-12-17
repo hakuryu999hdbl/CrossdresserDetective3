@@ -83,6 +83,10 @@ public class TimelineTrigger : MonoBehaviour
     private Vector3 chapter046ChairwomanPosition;
     private Vector3 chapter041GuardGameplayPosition;
 
+    [SerializeField] private GameObject chapter047Chairwoman;
+    [SerializeField] private Enemy_1 chapter047Aya;
+    [SerializeField] private Enemy_1 chapter047Liuli;
+
     private void Awake()
     {
         triggerCollider = GetComponent<Collider2D>();
@@ -154,6 +158,12 @@ public class TimelineTrigger : MonoBehaviour
         if (Chapter == "Chapter_04_6" &&
             (GameFlowData.CurrentChapter != 4 || GameFlowData.CurrentStage != 7 ||
              GameFlowData.CurrentMissionType != GameFlowData.MissionType.Escape ||
+             enteredPlayer.isInCutscene || enteredPlayer.isDead || GameManager.instance.PlayerWin))
+            return;
+
+        if (Chapter == "Chapter_04_7" &&
+            (GameFlowData.CurrentChapter != 4 || GameFlowData.CurrentStage != 8 ||
+             GameFlowData.CurrentMissionType != GameFlowData.MissionType.Investigate ||
              enteredPlayer.isInCutscene || enteredPlayer.isDead || GameManager.instance.PlayerWin))
             return;
 
@@ -314,6 +324,8 @@ public class TimelineTrigger : MonoBehaviour
             PrepareChapter045();
         if (Chapter == "Chapter_04_6")
             PrepareChapter046();
+        if (Chapter == "Chapter_04_7")
+            PrepareChapter047();
 
         director.time = 0;
         director.Play();
@@ -327,8 +339,64 @@ public class TimelineTrigger : MonoBehaviour
             Chapter != "Chapter_03_3" && Chapter != "Chapter_03_4" &&
             Chapter != "Chapter_04_1" && Chapter != "Chapter_04_2" &&
             Chapter != "Chapter_04_3" && Chapter != "Chapter_04_4" &&
-            Chapter != "Chapter_04_5" && Chapter != "Chapter_04_6")
+            Chapter != "Chapter_04_5" && Chapter != "Chapter_04_6" && Chapter != "Chapter_04_7")
             SetInit();
+    }
+
+    private void PrepareChapter047()
+    {
+        UIManager.instance.blackScreen.SetOpaque();
+        UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
+        chapter04PlayerSimulated = player.rb.simulated;
+        player.rb.simulated = false;
+        SetPlayer_Hide();
+
+        PrepareChapter041Actor(chapter047Aya, true);
+        chapter047Aya.frameEvent.ShowSkeleton();
+        chapter047Aya.SetEnemy_Idle();
+        PrepareChapter041Actor(chapter047Liuli, true);
+        chapter047Liuli.frameEvent.HideSkeleton();
+
+        Enemy_1 chairwoman = chapter047Chairwoman.GetComponent<Enemy_1>();
+        PrepareChapter041Actor(chairwoman, true);
+        chairwoman.frameEvent.ShowSkeleton();
+        chairwoman.anim.Play("Story_Bondage_Idle", 0, 0f);
+        chairwoman.anim.Update(0f);
+    }
+
+    public void Chapter047Enter()
+    {
+        chapter047Liuli.SetEnemy_Walk();
+        chapter047Liuli.frameEvent.ShowSkeleton();
+    }
+
+    public void Chapter047FaceOff()
+    {
+        chapter047Liuli.SetEnemy_Idle();
+        SetChapter033Facing(chapter047Aya, false);
+    }
+
+    public void Chapter047Walk()
+    {
+        chapter047Aya.SetEnemy_Walk();
+    }
+
+    public void Chapter047Stop()
+    {
+        chapter047Aya.SetEnemy_Idle();
+    }
+
+    private void RestoreChapter047(PlayerController cutscenePlayer)
+    {
+        director.gameObject.SetActive(false);
+        chapter047Aya.gameObject.SetActive(false);
+        chapter047Chairwoman.SetActive(false);
+        chapter047Liuli.gameObject.SetActive(false);
+        cutscenePlayer.rb.simulated = chapter04PlayerSimulated;
+        cutscenePlayer.playerAnimation.gameObject.SetActive(true);
+        cutscenePlayer.frameEvent.ShowSkeleton();
+        UIManager.instance.cutsceneDialogue.HideImmediately();
+        UIManager.instance.blackScreen.SetFadeOut();
     }
 
     private void PrepareChapter046()
@@ -1121,6 +1189,8 @@ public class TimelineTrigger : MonoBehaviour
             RestoreChapter045(cutscenePlayer);
         if (Chapter == "Chapter_04_6")
             RestoreChapter046(cutscenePlayer);
+        if (Chapter == "Chapter_04_7")
+            RestoreChapter047(cutscenePlayer);
 
         cutscenePlayer.ExitCutscene();
 
@@ -1144,6 +1214,16 @@ public class TimelineTrigger : MonoBehaviour
         {
             UIManager.instance.blackScreen.SetOpaque();
             SetWin();
+            return;
+        }
+
+        if (Chapter == "Chapter_04_7")
+        {
+            UIManager.instance.blackScreen.SetOpaque();
+            // Sample the closed side door even when skipping during the entrance.
+            director.time = director.duration - 1d / 60d;
+            director.Evaluate();
+            director.Stop();
             return;
         }
 
