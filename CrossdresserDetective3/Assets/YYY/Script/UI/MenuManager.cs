@@ -73,6 +73,9 @@ public class MenuManager : MonoBehaviour
             case "chapter_4":
                 OpenChapter_Number(4);
                 break;
+            case "chapter_5":
+                OpenChapter_Number(5);
+                break;
         }
 
 
@@ -157,6 +160,10 @@ public class MenuManager : MonoBehaviour
                 break;
             case -4:
                 CloseChapter_Number(4);
+                AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Select);
+                break;
+            case -5:
+                CloseChapter_Number(5);
                 AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Select);
                 break;
 
@@ -941,6 +948,9 @@ public class MenuManager : MonoBehaviour
     public GameObject Chapter_4_Menu;
     public GameObject Chapter_4_FirstSelected;
     public GameObject Chapter_4_Button;
+    public GameObject Chapter_5_Menu;
+    public GameObject Chapter_5_FirstSelected;
+    public GameObject Chapter_5_Button;
 
     public GameObject ChapterLocked;//章节未解锁
 
@@ -1002,6 +1012,17 @@ public class MenuManager : MonoBehaviour
 
                 break;
             case 5:
+                ChapterMenu.SetActive(false);
+                Chapter_5_Menu.SetActive(true);
+
+                GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
+
+                EventSystem.current.SetSelectedGameObject(null);
+                EventSystem.current.SetSelectedGameObject(Chapter_5_FirstSelected);
+
+                CurrentOpen = -5;
+
+                break;
             case 6:
                 ShowChapterLocked();
                 break;
@@ -1064,6 +1085,19 @@ public class MenuManager : MonoBehaviour
                 CurrentOpen = 2;
 
                 break;
+            case 5:
+                ChapterMenu.SetActive(true);
+                Chapter_5_Menu.SetActive(false);
+
+                GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
+
+                Chapter_5_FirstSelected = EventSystem.current.currentSelectedGameObject ?? Chapter_5_FirstSelected;//记录上一次你选中的位置
+                EventSystem.current.SetSelectedGameObject(null);
+                EventSystem.current.SetSelectedGameObject(Chapter_5_Button);
+
+                CurrentOpen = 2;
+
+                break;
         }
     }
 
@@ -1097,6 +1131,7 @@ public class MenuManager : MonoBehaviour
     public StageButtonUI[] chapter3Buttons;
 
     public StageButtonUI[] chapter4Buttons;
+    public StageButtonUI[] chapter5Buttons;
 
     private SaveData currentData;
 
@@ -1114,6 +1149,7 @@ public class MenuManager : MonoBehaviour
         RefreshChapterButtons(2, chapter2Buttons);
         RefreshChapterButtons(3, chapter3Buttons);
         RefreshChapterButtons(4, chapter4Buttons);
+        RefreshChapterButtons(5, chapter5Buttons);
 
         for (int chapter = 1; chapter <= currentData.chapterCount; chapter++)
             RefreshChapterStars(chapter, currentData);
@@ -1133,8 +1169,8 @@ public class MenuManager : MonoBehaviour
 
             int star = currentData.stageStars[index];
 
-            // 第四章的地图预览允许直接选择所有关卡。
-            buttons[i].SetStageState(chapter == 4 ? Mathf.Max(0, star) : star);
+            // 第四、五章测试时允许直接选择所有关卡。
+            buttons[i].SetStageState((chapter == 4 || chapter == 5) ? Mathf.Max(0, star) : star);
         }
     }
 

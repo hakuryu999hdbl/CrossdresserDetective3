@@ -54,6 +54,7 @@ public class UIManager : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(null);
             Invoke(nameof(PlayBGM), 0.5f);
             if (GameFlowData.RequiresMissionSetup || GameFlowData.IsMapPreview ||
+                (GameFlowData.CurrentChapter == 5 && GameManager.IsEscapeStage) ||
                 (GameFlowData.CurrentChapter == 3 && (GameManager.IsEscapeStage || GameManager.IsDirectRescueStage)))
             {
                 anim.Play("Show", 0, 0f);
@@ -154,6 +155,9 @@ public class UIManager : MonoBehaviour
 
             case 4:
                 GameFlowData.returnPath = "chapter_4";
+                break;
+            case 5:
+                GameFlowData.returnPath = "chapter_5";
                 break;
         }
 

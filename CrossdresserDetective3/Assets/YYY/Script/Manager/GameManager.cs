@@ -47,6 +47,22 @@ public class GameManager : MonoBehaviour
     public GameObject Office_1;
     public GameObject ConstructionSite_1, ConstructionSite_2, ConstructionSite_3;
     public GameObject JapaneseHotel_1, JapaneseHotel_2;
+    public GameObject Ship_1, Ship_2, Ship_3;
+
+    private static (int Ship, MissionType Mode) ShipStage => CurrentStage switch
+    {
+        1  => (1, MissionType.Escape),
+        2  => (1, MissionType.Investigate),
+        3  => (1, MissionType.Rescue),
+        4  => (2, MissionType.Investigate),
+        5  => (2, MissionType.Escape),
+        6  => (2, MissionType.Rescue),
+        7  => (3, MissionType.Escape),
+        8  => (3, MissionType.Investigate),
+        9  => (3, MissionType.Rescue),
+        10 => (1, MissionType.Eliminate),
+        _ => throw new ArgumentOutOfRangeException(nameof(CurrentStage))
+    };
 
     private void Start()
     {
@@ -232,6 +248,15 @@ public class GameManager : MonoBehaviour
                         break;
                 }       
                 break;
+            case 5:
+                LoadMap(ShipStage.Ship switch
+                {
+                    1 => Ship_1,
+                    2 => Ship_2,
+                    3 => Ship_3,
+                    _ => throw new InvalidOperationException()
+                });
+                break;
         }
 
 
@@ -309,6 +334,14 @@ public class GameManager : MonoBehaviour
         //    yield break;
         //}
 
+        if (CurrentChapter == 5 && CurrentStage == 10)
+        {
+            Time.timeScale = 1f;
+            GameFlowData.returnPath = "chapter_5";
+            SceneManager.LoadScene("Menu");
+            yield break;
+        }
+
         GameFlowData.CurrentStage++;
 
         // 每章10关
@@ -374,7 +407,8 @@ public class GameManager : MonoBehaviour
         (CurrentChapter == 1 && CurrentStage == 1) ||
         (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
         (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10)) ||
-        (CurrentChapter == 4 && CurrentStage == 7);
+        (CurrentChapter == 4 && CurrentStage == 7) ||
+        (CurrentChapter == 5 && ShipStage.Mode == MissionType.Escape);
 
     public static bool IsDirectRescueStage =>
         CurrentStage == 9 && (CurrentChapter == 2 || CurrentChapter == 3);
@@ -388,7 +422,8 @@ public class GameManager : MonoBehaviour
         (CurrentChapter == 1 && (CurrentStage == 2 || CurrentStage == 9)) ||
         (CurrentChapter == 2 && (CurrentStage == 6 || CurrentStage == 7)) ||
         (CurrentChapter == 3 && (CurrentStage == 6 || CurrentStage == 7)) ||
-        (CurrentChapter == 4 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10));
+        (CurrentChapter == 4 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
+        (CurrentChapter == 5 && ShipStage.Mode == MissionType.Eliminate);
 
     private bool directRescueInitialized;
     private bool mapLoaded;
@@ -428,7 +463,7 @@ public class GameManager : MonoBehaviour
             return;
 
         // 复用地图通过 RoomManager 设置逃脱出生点及出口。
-        if (RequiresMissionSetup || IsDirectRescueStage ||
+        if (CurrentChapter == 5 || RequiresMissionSetup || IsDirectRescueStage ||
             (IsEscapeStage && roomManager.playerSpawnPoints_escape != null))
         {
             ShowMissionUI();
@@ -479,6 +514,12 @@ public class GameManager : MonoBehaviour
         //由于点击【下一关】不回到主菜单出发记录，所以GameManager还是需要身上保留关卡地图任务字典
         switch (GameFlowData.CurrentChapter)
         {
+            case 5:
+                if (ShipStage.Mode == MissionType.Investigate)
+                    ShowClue();
+                else if (ShipStage.Mode == MissionType.Rescue)
+                    ShowRescue();
+                break;
             case 1:
                 switch (GameFlowData.CurrentStage)
                 {
