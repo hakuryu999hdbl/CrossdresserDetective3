@@ -2586,6 +2586,7 @@ public class UIManager : MonoBehaviour
     private const float CaptivityDegreesPerSecond = 135f;
     private static readonly float[] CaptivityTargetWidths = { 92f, 64f, 42f };
     [SerializeField, Min(0f)] private float captivityQteHeight = 1.35f;
+    private Camera captivityCamera;
     private int captivityEscapesCompleted;
     private float captivityProgress;
     private float captivityNeedleAngle;
@@ -2606,24 +2607,30 @@ public class UIManager : MonoBehaviour
         captivityNeedleAngle = Mathf.Repeat(captivityTargetAngle - 155f, 360f);
     }
 
+    private Vector2 GetCaptivityQteAnchor()
+    {
+        // 解缚镜头跟随玩家。投影偏到画面边缘时，让整组提示回到中上方，避开右下角按键。
+        Vector2 fallback = new Vector2(0.5f, 0.6f);
+        if (captivityCamera == null || !captivityCamera.isActiveAndEnabled)
+            return fallback;
+
+        Vector3 viewport = captivityCamera.WorldToViewportPoint(
+            DeadBody.transform.position + Vector3.up * captivityQteHeight);
+        Vector2 anchor = Rect.NormalizedToPoint(captivityCamera.rect, viewport);
+        Rect centerArea = new Rect(0.25f, 0.25f, 0.5f, 0.5f);
+        return viewport.z > 0f && centerArea.Contains(anchor) ? anchor : fallback;
+    }
+
     private void OnGUI()
     {
         if (Event.current.type != EventType.Repaint || !CanAttemptCaptivityEscape ||
             captivityEscapesCompleted >= CaptivityTargetWidths.Length)
             return;
 
-        Camera worldCamera = Camera.main;
-        if (worldCamera == null)
-            return;
-
-        Vector3 anchor = worldCamera.WorldToScreenPoint(
-            DeadBody.transform.position + Vector3.up * captivityQteHeight);
-        if (anchor.z <= 0f)
-            return;
-
+        Vector2 anchor = GetCaptivityQteAnchor();
         float scale = Mathf.Min(Screen.width / 1600f, Screen.height / 900f);
-        float x = Mathf.Clamp(anchor.x / scale, 166f, Screen.width / scale - 166f);
-        float y = Mathf.Clamp((Screen.height - anchor.y) / scale, 160f, Screen.height / scale - 12f);
+        float x = anchor.x * Screen.width / scale;
+        float y = (1f - anchor.y) * Screen.height / scale;
         Vector2 center = new Vector2(x, y - 86f);
         Matrix4x4 previousMatrix = GUI.matrix;
         Color previousColor = GUI.color;
@@ -2919,6 +2926,9 @@ public class UIManager : MonoBehaviour
         DeadBody.transform.position = playerController.transform.position;
         DeadBody.gameObject.SetActive(true);
         DeadBody.PlayCaptivityAnimation(playerController);
+
+        // 关卡里的过场相机也可能带有 MainCamera 标签，直接使用玩家镜头。
+        captivityCamera = playerController.Camera != null ? playerController.Camera.GetComponent<Camera>() : null;
 
         blackScreen.SetFadeOut();
         yield return new WaitForSeconds(1f);

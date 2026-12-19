@@ -943,7 +943,7 @@ public class FrameEvent : MonoBehaviour
         playerController.beltIndex = 0;
         playerController.clothesIndex = 3;
         playerController.glovesIndex = 3;
-        playerController.pantiesIndex = 0;
+        playerController.pantiesIndex = 3;
         playerController.shoesIndex = 3;
         playerController.skirtIndex = 0;
         playerController.stockingsIndex = 3;

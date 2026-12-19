@@ -396,7 +396,7 @@ public class TimelineTrigger : MonoBehaviour
         staff.anim.SetInteger("state", 1);
         staff.anim.Play("Walk", 0, 0f);
         staff.glovesIndex = 3;
-        staff.pantiesIndex = 0;
+        staff.pantiesIndex = 3;
         staff.RefreshPlayerSkin();
     }
 
