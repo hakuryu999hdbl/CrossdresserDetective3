@@ -87,6 +87,14 @@ public class TimelineTrigger : MonoBehaviour
     [SerializeField] private Enemy_1 chapter047Aya;
     [SerializeField] private Enemy_1 chapter047Liuli;
 
+    [Header("05_1 邮轮入口")]
+    [SerializeField] private Enemy_1 chapter051PierStaff;
+    [SerializeField] private Enemy_1 chapter051ParkingStaff;
+    [SerializeField] private Animator chapter051Door;
+    private Transform chapter051PlayerParent;
+    private bool chapter051PlayerSimulated;
+    private Vector3 chapter051ParkingPosition;
+
     private void Awake()
     {
         triggerCollider = GetComponent<Collider2D>();
@@ -117,7 +125,7 @@ public class TimelineTrigger : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (Chapter == "Chapter_04_1")
+        if (Chapter == "Chapter_04_1" || Chapter == "Chapter_05_1")
             return;
 
         if (Chapter == "Chapter_04_2" &&
@@ -179,10 +187,15 @@ public class TimelineTrigger : MonoBehaviour
         BeginTimeline(enteredPlayer);
     }
 
-    public void StartChapter041(PlayerController enteredPlayer)
+    public bool TryStartOpening(PlayerController enteredPlayer)
     {
-        if (IsChapter041Stage && !alreadyTriggered)
-            BeginTimeline(enteredPlayer);
+        bool isOpening = (Chapter == "Chapter_04_1" && IsChapter041Stage) ||
+            (Chapter == "Chapter_05_1" && GameFlowData.CurrentChapter == 5 && GameFlowData.CurrentStage == 1);
+        if (!isOpening || alreadyTriggered || director == null)
+            return false;
+
+        BeginTimeline(enteredPlayer);
+        return true;
     }
 
     private static bool IsChapter041Stage =>
@@ -334,6 +347,8 @@ public class TimelineTrigger : MonoBehaviour
             PrepareChapter047();
         if (Chapter == "Chapter_04_8")
             PrepareChapter048();
+        if (Chapter == "Chapter_05_1")
+            PrepareChapter051();
 
         director.time = 0;
         director.Play();
@@ -348,8 +363,159 @@ public class TimelineTrigger : MonoBehaviour
             Chapter != "Chapter_04_1" && Chapter != "Chapter_04_2" &&
             Chapter != "Chapter_04_3" && Chapter != "Chapter_04_4" &&
             Chapter != "Chapter_04_5" && Chapter != "Chapter_04_6" &&
-            Chapter != "Chapter_04_7" && Chapter != "Chapter_04_8")
+            Chapter != "Chapter_04_7" && Chapter != "Chapter_04_8" && Chapter != "Chapter_05_1")
             SetInit();
+    }
+
+    private void PrepareChapter051()
+    {
+        UIManager.instance.blackScreen.SetOpaque();
+        UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
+        chapter051PlayerParent = player.transform.parent;
+        chapter051PlayerSimulated = player.rb.simulated;
+        player.rb.simulated = false;
+        player.transform.SetParent(PlayerSlot.transform, false);
+        player.transform.localPosition = Vector3.zero;
+        player.transform.localRotation = Quaternion.identity;
+        SetPlayer_FaceRight();
+        SetPlayerAnim_Idle();
+
+        // 两名员工由激活轨控制。在首次 Awake 前关掉巡逻、视野和敌人登记。
+        DisableChapter033ActorGameplay(chapter051PierStaff);
+        DisableChapter033ActorGameplay(chapter051ParkingStaff);
+        chapter051ParkingPosition = chapter051ParkingStaff.transform.position;
+        chapter051ParkingStaff.canCallReinforcements = false;
+        chapter051ParkingStaff.deadAlertPrefab = null;
+        chapter051ParkingStaff.dropItemList.Clear();
+    }
+
+    private static void WalkChapter051Staff(Enemy_1 staff, bool faceRight)
+    {
+        PrepareChapter033Actor(staff, faceRight);
+        // YYY 的控制器只有普通 Walk，state 保持为 1 才不会自动切回 Idle。
+        staff.anim.SetInteger("state", 1);
+        staff.anim.Play("Walk", 0, 0f);
+        staff.glovesIndex = 3;
+        staff.pantiesIndex = 0;
+        staff.RefreshPlayerSkin();
+    }
+
+    public void Chapter051PierWalk()
+    {
+        WalkChapter051Staff(chapter051PierStaff, true);
+        // 从两名门卫身前经过，避免随机 Z 值把员工遮住。
+        chapter051PierStaff.anim.GetComponent<Renderer>().sortingOrder = 1;
+    }
+
+    public void Chapter051ParkingWalk()
+    {
+        WalkChapter051Staff(chapter051ParkingStaff, false);
+        // 停车场的车身在 Front 20，员工从近侧绕到车尾。
+        Renderer visual = chapter051ParkingStaff.anim.GetComponent<Renderer>();
+        visual.sortingLayerName = "Front";
+        visual.sortingOrder = 21;
+    }
+
+    public void Chapter051LookBack()
+    {
+        SetChapter051StaffBehindCar();
+        chapter051ParkingStaff.anim.SetInteger("state", 0);
+        chapter051ParkingStaff.anim.Play("Normal_TurnIn", 0, 0f);
+    }
+
+    private void SetChapter051StaffBehindCar()
+    {
+        Renderer visual = chapter051ParkingStaff.anim.GetComponent<Renderer>();
+        visual.sortingLayerName = "NPC";
+        visual.sortingOrder = 0;
+    }
+
+    public void Chapter051TurnRight()
+    {
+        SetChapter033Facing(chapter051ParkingStaff, true);
+        chapter051ParkingStaff.anim.SetInteger("state", 1);
+        chapter051ParkingStaff.anim.Play("Normal_TurnOut", 0, 0f);
+    }
+
+    public void Chapter051Shoot()
+    {
+        UIManager.instance.blackScreen.SetOpaque();
+        UIManager.instance.cutsceneDialogue.HideImmediately();
+        SetPlayer_FaceLeft();
+        SetPlayerAnim_Idle();
+        // 听音器还在垃圾桶旁，车尾超出了这名员工的 3D 语音范围。
+        chapter051ParkingStaff.frameEvent_Audio.voiceAudioS.spatialBlend = 0f;
+        // 只在射击期间启用受击体。用致命一击直达死亡动画，避免额外的暗杀提示和音效。
+        chapter051ParkingStaff.rb.bodyType = RigidbodyType2D.Kinematic;
+        chapter051ParkingStaff.rb.simulated = true;
+        chapter051ParkingStaff.character.currentHealth = 1;
+        player.PlayCutscenePistolShot(chapter051ParkingStaff.coll, ignoreScenery: true);
+    }
+
+    public void Chapter051Hit()
+    {
+        player.EndCutscenePistolShot();
+        // 正常由子弹命中，低帧率漏碰撞时仍在黑幕内播放倒地动画和自带的叫声。
+        if (!chapter051ParkingStaff.isDead)
+            chapter051ParkingStaff.OnDie();
+        chapter051ParkingStaff.rb.simulated = false;
+    }
+
+    public void Chapter051Disguise()
+    {
+        ApplyChapter051Disguise(player);
+        SetPlayer_FaceRight();
+        SetPlayerAnim_Crouch();
+    }
+
+    private void ApplyChapter051Disguise(PlayerController yan)
+    {
+        Enemy_1 staff = chapter051ParkingStaff;
+        if (!staff.isDead)
+        {
+            // 提前跳过时静默落到最后一帧，不补播枪声和死亡事件。
+            PrepareChapter033Actor(staff, true);
+            SetChapter051StaffBehindCar();
+            staff.isDead = true;
+            staff.gameObject.layer = LayerMask.NameToLayer("Environment");
+        }
+
+        staff.rb.simulated = false;
+        staff.character.enabled = false;
+        staff.character.currentHealth = 0;
+        staff.character.isDead = true;
+        staff.beltIndex = staff.clothesIndex = staff.glovesIndex = staff.pantiesIndex = 0;
+        staff.shoesIndex = staff.skirtIndex = staff.stockingsIndex = staff.hatIndex = staff.maskIndex = 0;
+        staff.RefreshPlayerSkin();
+        int deadLayer = staff.anim.GetLayerIndex("Dead Layer");
+        staff.anim.SetBool("dead", true);
+        staff.anim.SetLayerWeight(deadLayer, 1f);
+        staff.anim.Play("Dead", deadLayer, 1f);
+        staff.anim.Update(0f);
+        yan.frameEvent.SetPlayer_Clothes_01();
+    }
+
+    private void RestoreChapter051(PlayerController yan)
+    {
+        yan.EndCutscenePistolShot();
+        yan.transform.SetParent(chapter051PlayerParent);
+        director.gameObject.SetActive(false);
+        chapter051PierStaff.gameObject.SetActive(false);
+        chapter051Door.SetBool("isOpen", false);
+        chapter051Door.Play("Close_Side", 0, 1f);
+        chapter051Door.Update(0f);
+
+        ApplyChapter051Disguise(yan);
+        chapter051ParkingStaff.transform.position = chapter051ParkingPosition;
+        // 与 PlayerSlot 在车尾的末帧一致，跳过时也从倒地员工身边接管。
+        Vector3 exit = chapter051ParkingPosition + new Vector3(-1.15f, -0.12f, 0f);
+        yan.transform.position = exit;
+        yan.rb.position = exit;
+        yan.rb.simulated = chapter051PlayerSimulated;
+        SetPlayer_FaceRight();
+        SetPlayerAnim_Idle();
+        UIManager.instance.cutsceneDialogue.HideImmediately();
+        UIManager.instance.blackScreen.SetFadeOut();
     }
 
     private void PrepareChapter048()
@@ -1231,6 +1397,8 @@ public class TimelineTrigger : MonoBehaviour
             RestoreChapter047(cutscenePlayer);
         if (Chapter == "Chapter_04_8")
             RestoreChapter048(cutscenePlayer);
+        if (Chapter == "Chapter_05_1")
+            RestoreChapter051(cutscenePlayer);
 
         cutscenePlayer.ExitCutscene();
 
@@ -1268,7 +1436,7 @@ public class TimelineTrigger : MonoBehaviour
         }
 
         if (Chapter == "Chapter_04_1" || Chapter == "Chapter_04_2" ||
-            Chapter == "Chapter_04_3" || Chapter == "Chapter_04_8")
+            Chapter == "Chapter_04_3" || Chapter == "Chapter_04_8" || Chapter == "Chapter_05_1")
         {
             UIManager.instance.blackScreen.SetOpaque();
             director.Stop();

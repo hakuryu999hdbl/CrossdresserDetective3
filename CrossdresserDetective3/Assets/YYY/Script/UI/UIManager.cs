@@ -59,7 +59,8 @@ public class UIManager : MonoBehaviour
             {
                 anim.Play("Show", 0, 0f);
                 UI_CameraChangeMiddle();
-                if (GameFlowData.CurrentChapter == 3 && GameFlowData.CurrentStage == 1)
+                if ((GameFlowData.CurrentChapter == 3 || GameFlowData.CurrentChapter == 5) &&
+                    GameFlowData.CurrentStage == 1)
                     blackScreen.SetOpaque();
                 else
                     blackScreen.SetFadeOut();

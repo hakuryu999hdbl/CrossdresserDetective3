@@ -960,10 +960,13 @@ public class RBQController : MonoBehaviour
                         break;
                 }
                 break;
-
-
-
-
+            case 5:
+                // 救援战会将这里的肌肉男外观复制给生成的敌人。
+                Man_hairIndex = Random.Range(0, 2);
+                Man_clothesIndex = EnemyController.MuscleManSuitIndex;
+                FatMan_hairIndex = Random.Range(0, 2);
+                FatMan_clothesIndex = EnemyController.FatManWorkwearIndex;
+                break;
         }
 
         // 兜底伪娘服装(兔女郎)

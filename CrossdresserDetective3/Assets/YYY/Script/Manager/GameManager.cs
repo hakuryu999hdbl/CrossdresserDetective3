@@ -448,7 +448,7 @@ public class GameManager : MonoBehaviour
                 // Director_04_1 在歼灭任务根节点下，过场开始前需要先启用该节点。
                 if (roomManager != null && roomManager.eliminateRoot != null)
                     roomManager.eliminateRoot.SetActive(true);
-                StartCoroutine(PlayChapter041AfterStartup());
+                StartCoroutine(PlayOpeningAfterStartup());
             }
             else
             {
@@ -467,26 +467,29 @@ public class GameManager : MonoBehaviour
             (IsEscapeStage && roomManager.playerSpawnPoints_escape != null))
         {
             ShowMissionUI();
+            // 先启用 escapeRoot 并设置出生点，过场结束时不再重置玩家位置。
+            if (CurrentChapter == 5 && CurrentStage == 1)
+                StartCoroutine(PlayOpeningAfterStartup());
         }
     }
 
-    private IEnumerator PlayChapter041AfterStartup()
+    private IEnumerator PlayOpeningAfterStartup()
     {
-        // 等 UIManager.Start 完成姐姐 Animator 的切换和输入初始化。
+        // 等 Start 完成玩家读档、Animator 和输入初始化。
         yield return null;
         if (roomManager != null)
         {
             foreach (TimelineTrigger trigger in roomManager.GetComponentsInChildren<TimelineTrigger>())
             {
-                if (trigger.Chapter == "Chapter_04_1")
-                {
-                    trigger.StartChapter041(player);
+                if (trigger.TryStartOpening(player))
                     yield break;
-                }
             }
         }
 
-        ShowMissionUI();
+        if (CurrentChapter == 5)
+            UIManager.instance.blackScreen.SetFadeOut();
+        else
+            ShowMissionUI();
     }
 
     public void ShowMissionUI()

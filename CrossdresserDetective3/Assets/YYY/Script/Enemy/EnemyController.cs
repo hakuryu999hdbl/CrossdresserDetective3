@@ -24,6 +24,7 @@ public enum EnemySkin
 
 public class EnemyController : MonoBehaviour
 {
+    internal const int MuscleManSuitIndex = 2;
     internal const int MuscleManWorkwearIndex = 6;
     private const int MuscleManMilitaryIndex = 7;
     internal const int FatManWorkwearIndex = 3;
@@ -2239,6 +2240,29 @@ public class EnemyController : MonoBehaviour
 
 
 
+    private void SetBunnyGirlSkin()
+    {
+        Girl_hairIndex = Random.Range(3, 5);
+        Girl_clothesIndex = 0;
+        Girl_glovesIndex = Random.Range(0, 3);
+        Girl_shoesIndex = Random.Range(1, 3);
+
+        if (Random.Range(1, 3) == 1)
+        {
+            Girl_underwearIndex = 5;//玉腿兔女郎
+            Girl_stockingsIndex = Random.Range(0, 2);
+            if (Girl_stockingsIndex == 1) Girl_shoesIndex = 0;
+        }
+        else
+        {
+            Girl_underwearIndex = 4;//裤袜兔女郎
+            Girl_stockingsIndex = 2;
+        }
+
+        Girl_hatIndex = 1;//兔耳朵
+        Girl_maskIndex = 0;
+    }
+
     public void StageSkin()
     {
         switch (GameFlowData.CurrentChapter)
@@ -2475,28 +2499,7 @@ public class EnemyController : MonoBehaviour
                         FatMan_clothesIndex = 3;
 
 
-                        //兔女郎
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 0;
-                        Girl_glovesIndex = Random.Range(0, 3);
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 5;//玉腿兔女郎
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 4;//裤袜兔女郎                    
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 1;//兔耳朵
-                        Girl_maskIndex = 0;//不戴面具
+                        SetBunnyGirlSkin();
 
                         break;
 
@@ -2513,28 +2516,7 @@ public class EnemyController : MonoBehaviour
                         FatMan_hairIndex = Random.Range(0, 2);
                         FatMan_clothesIndex = 3;
 
-                        //兔女郎
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 0;
-                        Girl_glovesIndex = Random.Range(0, 3);
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 5;//玉腿兔女郎
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 4;//裤袜兔女郎                    
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 1;//兔耳朵
-                        Girl_maskIndex = 0;//不戴面具
+                        SetBunnyGirlSkin();
 
                         break;
                 }
@@ -2569,28 +2551,7 @@ public class EnemyController : MonoBehaviour
                         FatMan_clothesIndex = 3;
 
 
-                        //兔女郎
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 0;
-                        Girl_glovesIndex = Random.Range(0, 3);
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 5;//玉腿兔女郎
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 4;//裤袜兔女郎                    
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 1;//兔耳朵
-                        Girl_maskIndex = 0;//不戴面具
+                        SetBunnyGirlSkin();
 
                         break;
 
@@ -2633,8 +2594,14 @@ public class EnemyController : MonoBehaviour
                         break;
                 }
                 break;
-
-
+            case 5:
+                // 邮轮全章：肌肉男西装、胖男工装、女性兔女郎
+                Man_hairIndex = Random.Range(0, 2);
+                Man_clothesIndex = MuscleManSuitIndex;
+                FatMan_hairIndex = Random.Range(0, 2);
+                FatMan_clothesIndex = FatManWorkwearIndex;
+                SetBunnyGirlSkin();
+                break;
         }
 
 

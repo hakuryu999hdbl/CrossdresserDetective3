@@ -1381,7 +1381,6 @@ GameObject:
   - component: {fileID: 9080325569357124252}
   - component: {fileID: 7494586419825881798}
   - component: {fileID: 7821719584771130106}
-  - component: {fileID: 6940325569357124252}
   - component: {fileID: 2229290332801708197}
   - component: {fileID: 2125107654451597152}
   - component: {fileID: 2008110111692617927}
@@ -1461,43 +1460,6 @@ CapsuleCollider2D:
     serializedVersion: 2
     m_Bits: 1864
   m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.2783003}
-  m_Size: {x: 0.8521088, y: 2.6983829}
-  m_Direction: 0
---- !u!70 &6940325569357124252
-CapsuleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4677499506108583813}
-  m_Enabled: 0
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 8
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 4294967287
-  m_LayerOverridePriority: 1
   m_ForceSendLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -1620,7 +1582,6 @@ MonoBehaviour:
   reinforcementPrefab: {fileID: 0}
   reinforcementSkin: 0
   reinforcementSpawnPoint: {fileID: 0}
-  reinforcementSpawnOffset: {x: 1, y: 0, z: 0}
   stunTime: 2
   hitTimer: 0
   searchTime: 3
@@ -1634,12 +1595,13 @@ MonoBehaviour:
   heldBomb: {fileID: 0}
   dashAttackSpeed: 16
   dashAttackDuration: 0.2
-  dashPushCollider: {fileID: 6940325569357124252}
+  dashPushCollider: {fileID: 0}
   isRangedEnemy: 0
   shootVerticalTolerance: 0.3
   meleeRange: 1.2
   loseTargetYDiff: 1.2
   regainTargetYDiff: 0.8
+  ignoreDeadBodyAlerts: 0
   targetYMode: 1
   bulletPrefab: {fileID: 0}
   firePoint: {fileID: 0}
@@ -1719,16 +1681,22 @@ MonoBehaviour:
   attackType: 0
   isLL_1: 0
   isLL_2: 0
-  isThief: 0
-  isYakuza: 0
-  isPolice: 0
-  isPassersby: 0
-  isFatMan_1: 0
-  isNakedFatMan: 0
-  isNakedMuscleMan: 0
-  isRichMan: 0
+  isYYL_1: 0
   isFemaleCadre_1: 0
   isFemaleCadre_2: 0
+  isOZ_1: 0
+  isThief: 0
+  isYakuza: 0
+  isBodyguard: 0
+  isPolice: 0
+  isPassersby: 0
+  isMuscleManWorkwear: 0
+  isMuscleManMilitary: 0
+  isNakedMuscleMan: 0
+  isFatMan_1: 0
+  isNakedFatMan: 0
+  isFatManWorkwear: 0
+  isRichMan: 0
   rb: {fileID: 7494586419825881798}
   coll: {fileID: 7821719584771130106}
   frameEvent_Audio: {fileID: 4493422545939720696}
