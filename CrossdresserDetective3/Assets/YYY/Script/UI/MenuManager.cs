@@ -978,50 +978,50 @@ public class MenuManager : MonoBehaviour
             case 2:
                 ChapterMenu.SetActive(false);
                 Chapter_2_Menu.SetActive(true);
-
+            
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-
+            
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_2_FirstSelected);
-
+            
                 CurrentOpen = -2;
-
+            
                 break;
             case 3:
                 ChapterMenu.SetActive(false);
                 Chapter_3_Menu.SetActive(true);
-
+            
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-
+            
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_3_FirstSelected);
-
+            
                 CurrentOpen = -3;
-
+            
                 break;
             case 4:
                 ChapterMenu.SetActive(false);
                 Chapter_4_Menu.SetActive(true);
-
+            
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-
+            
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_4_FirstSelected);
-
+            
                 CurrentOpen = -4;
-
+            
                 break;
             case 5:
                 ChapterMenu.SetActive(false);
                 Chapter_5_Menu.SetActive(true);
-
+            
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-
+            
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_5_FirstSelected);
-
+            
                 CurrentOpen = -5;
-
+            
                 break;
             case 6:
                 ShowChapterLocked();
