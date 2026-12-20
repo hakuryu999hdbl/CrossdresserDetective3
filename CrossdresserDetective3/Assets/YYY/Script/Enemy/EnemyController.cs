@@ -110,6 +110,8 @@ public class EnemyController : MonoBehaviour
     [Header("出生后直接追击玩家")]
     public bool chasePlayerOnSpawn = false;
 
+    internal bool SuppressExposureOnDeath { get; set; }
+
     private bool spawnedAsNpc;
     public bool IsNpc =>
         (spawnedAsNpc || this is Enemy_1) && CheckArea != null && !CheckArea.activeSelf;
@@ -2935,7 +2937,7 @@ public class EnemyController : MonoBehaviour
 
         var player = GameManager.instance != null ? GameManager.instance.player : null;
         var suspicion = player != null ? player.GetComponent<PlayerSuspicion>() : null;
-        if (suspicion != null &&
+        if (!SuppressExposureOnDeath && suspicion != null &&
             (suspicion.CombatLocked || GetComponentInChildren<SurveillanceMonitor>(true) != null))
             suspicion.Expose();
 

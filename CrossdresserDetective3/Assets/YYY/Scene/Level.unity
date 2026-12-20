@@ -10607,6 +10607,104 @@ MonoBehaviour:
   E: Go to the Client's Room and Serve Them
   K: "\uC190\uB2D8\uC758 \uBC29\uC73C\uB85C \uAC00\uC11C \uC2DC\uC911\uB4E4\uAE30"
   isTyped: 0
+--- !u!1 &880005230
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 880005233}
+  - component: {fileID: 880005232}
+  - component: {fileID: 880005231}
+  - component: {fileID: 880005234}
+  m_Layer: 5
+  m_Name: CasinoShipText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &880005231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880005230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 30
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 3
+    m_MaxSize: 50
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: Board the Casino Ship Unseen
+--- !u!222 &880005232
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880005230}
+  m_CullTransparentMesh: 1
+--- !u!224 &880005233
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880005230}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1797724988}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -21.000128}
+  m_SizeDelta: {x: 472.8836, y: 39.7598}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &880005234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880005230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d6fa75fc0d88274a92f6c3f9c33ea63, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  J: "\u4EBA\u76EE\u3092\u907F\u3051\u3066\u30AB\u30B8\u30CE\u8239\u306B\u6F5C\u5165"
+  C_1: "\u8EB2\u907F\u89C6\u7EBF\u6F5C\u5165\u8D4C\u8239"
+  C_2: "\u8EB2\u907F\u8996\u7DDA\u6F5B\u5165\u8CED\u8239"
+  E: Board the Casino Ship Unseen
+  K: "\uAC10\uC2DC\uB97C \uD53C\uD574 \uCE74\uC9C0\uB178 \uC120\uBC15\uC5D0 \uC7A0\uC785"
+  isTyped: 0
 --- !u!1 &880089703
 GameObject:
   m_ObjectHideFlags: 0
@@ -20368,6 +20466,7 @@ RectTransform:
   - {fileID: 1581462768}
   - {fileID: 880005213}
   - {fileID: 880005223}
+  - {fileID: 880005233}
   - {fileID: 469049453}
   - {fileID: 44968850}
   m_Father: {fileID: 802608628}
@@ -22059,6 +22158,7 @@ MonoBehaviour:
   eliminateText: {fileID: 469049449}
   superiorOfficeText: {fileID: 880005210}
   clientRoomText: {fileID: 880005220}
+  casinoShipText: {fileID: 880005230}
   BondageUnlockText: {fileID: 44968846}
   bulletRoot: {fileID: 1251707765}
   bulletPrefab_Pistol: {fileID: 2108658677880319258, guid: 40aa62ab83090f84e86c559820720688, type: 3}

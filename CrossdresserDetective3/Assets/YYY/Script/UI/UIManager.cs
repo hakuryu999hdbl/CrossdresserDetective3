@@ -2334,24 +2334,25 @@ public class UIManager : MonoBehaviour
     public GameObject escapeText, eliminateText;
     public GameObject superiorOfficeText;
     public GameObject clientRoomText;
+    public GameObject casinoShipText;
 
     public void SetEscapeObjectiveVisible(bool visible)
     {
-        bool showSuperiorOffice = visible &&
-            GameFlowData.CurrentChapter == 2 &&
-            GameFlowData.CurrentStage == 1 &&
-            superiorOfficeText != null;
+        GameObject objective = (GameFlowData.CurrentChapter, GameFlowData.CurrentStage) switch
+        {
+            (2, 1) => superiorOfficeText,
+            (2, 2) => clientRoomText,
+            (5, 1) => casinoShipText,
+            _ => null
+        };
 
-        bool showClientRoom = visible &&
-            GameFlowData.CurrentChapter == 2 &&
-            GameFlowData.CurrentStage == 2 &&
-            clientRoomText != null;
-
-        escapeText.SetActive(visible && !showSuperiorOffice && !showClientRoom);
+        escapeText.SetActive(visible && objective == null);
         if (superiorOfficeText != null)
-            superiorOfficeText.SetActive(showSuperiorOffice);
+            superiorOfficeText.SetActive(visible && objective == superiorOfficeText);
         if (clientRoomText != null)
-            clientRoomText.SetActive(showClientRoom);
+            clientRoomText.SetActive(visible && objective == clientRoomText);
+        if (casinoShipText != null)
+            casinoShipText.SetActive(visible && objective == casinoShipText);
     }
 
     public GameObject BondageUnlockText;

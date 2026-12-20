@@ -416,7 +416,8 @@ public class GameManager : MonoBehaviour
     // 潜伏操作限制按关卡指定，暴露后解除，与任务类型独立。
     public static bool IsUndercoverStage =>
         (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 9)) ||
-        (CurrentChapter == 3 && CurrentStage == 9);
+        (CurrentChapter == 3 && CurrentStage == 9) ||
+        (CurrentChapter == 5 && CurrentStage == 1);
 
     public static bool IsEliminateStage =>
         (CurrentChapter == 1 && (CurrentStage == 2 || CurrentStage == 9)) ||

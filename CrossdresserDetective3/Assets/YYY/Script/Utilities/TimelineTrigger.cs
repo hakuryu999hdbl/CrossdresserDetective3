@@ -371,6 +371,8 @@ public class TimelineTrigger : MonoBehaviour
     {
         UIManager.instance.blackScreen.SetOpaque();
         UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
+        // 让剧情手枪收起时恢复徒手，跳过过场也不会带入存档武器。
+        player.SetStoryUnarmed();
         chapter051PlayerParent = player.transform.parent;
         chapter051PlayerSimulated = player.rb.simulated;
         player.rb.simulated = false;
@@ -384,6 +386,8 @@ public class TimelineTrigger : MonoBehaviour
         DisableChapter033ActorGameplay(chapter051PierStaff);
         DisableChapter033ActorGameplay(chapter051ParkingStaff);
         chapter051ParkingPosition = chapter051ParkingStaff.transform.position;
+        // 剧情枪击和补播的倒地事件都不能让玩家提前暴露。
+        chapter051ParkingStaff.SuppressExposureOnDeath = true;
         chapter051ParkingStaff.canCallReinforcements = false;
         chapter051ParkingStaff.deadAlertPrefab = null;
         chapter051ParkingStaff.dropItemList.Clear();

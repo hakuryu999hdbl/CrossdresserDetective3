@@ -35,6 +35,10 @@ public class SplashManager : MonoBehaviour
 
     private void Start()
     {
+        // 片头场景没有 AudioManager，直接使用 Logo 音源连接的混音器。
+        if (audioS != null && audioS.outputAudioMixerGroup != null)
+            AudioManager.RestoreVolumes(audioS.outputAudioMixerGroup.audioMixer);
+
         InitLanguageOnce();//根据系统设置语言
     }
 
