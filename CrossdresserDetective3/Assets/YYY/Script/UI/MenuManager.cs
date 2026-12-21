@@ -463,7 +463,7 @@ public class MenuManager : MonoBehaviour
         // CurrentOpen = 1;
 
         SettingMenu.SetActive(true);
-        RefreshKeyboardOnlyMode(GlobalSaveManager.Load().movementInputMode);
+        RefreshKeyboardOnlyMode(MovementInputPreferences.Mode);
         MainMenu.SetActive(false);
 
         GameFlowData.suppressNextSelectSound = true;
@@ -538,7 +538,6 @@ public class MenuManager : MonoBehaviour
     {
         AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Click);
 
-        GlobalSaveManager.SetMovementInputMode(MovementInputMode.KeyboardUntilGamepadUsed);
         PlayerPrefs.DeleteAll();
         PlayerPrefs.Save();
 
@@ -549,10 +548,10 @@ public class MenuManager : MonoBehaviour
 
     public void ToggleKeyboardOnlyMode()
     {
-        MovementInputMode mode = GlobalSaveManager.Load().movementInputMode == MovementInputMode.GamepadEnabled
+        MovementInputMode mode = MovementInputPreferences.Mode == MovementInputMode.GamepadEnabled
             ? MovementInputMode.KeyboardOnly
             : MovementInputMode.GamepadEnabled;
-        GlobalSaveManager.SetMovementInputMode(mode);
+        MovementInputPreferences.Mode = mode;
         RefreshKeyboardOnlyMode(mode);
         AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Click);
     }

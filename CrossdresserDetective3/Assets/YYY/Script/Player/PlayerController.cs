@@ -1561,7 +1561,7 @@ public class PlayerController : MonoBehaviour
     public Vector2 inputDirection;
     private void Awake()
     {
-        movementInputMode = GlobalSaveManager.Load().movementInputMode;
+        movementInputMode = MovementInputPreferences.Mode;
         useGamepadMove = movementInputMode == MovementInputMode.GamepadEnabled;
         inputControl = new PlayerInputControl();
 
@@ -2689,8 +2689,8 @@ public class PlayerController : MonoBehaviour
             useGamepadMove = true;
             if (movementInputMode == MovementInputMode.KeyboardUntilGamepadUsed)
             {
-                GlobalSaveManager.SetMovementInputMode(MovementInputMode.GamepadEnabled);
                 movementInputMode = MovementInputMode.GamepadEnabled;
+                MovementInputPreferences.Mode = movementInputMode;
             }
         }
     }

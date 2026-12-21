@@ -3,18 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-public enum MovementInputMode
-{
-    KeyboardUntilGamepadUsed = 0,
-    GamepadEnabled = 1,
-    KeyboardOnly = 2
-}
-
 [Serializable]
 public class GlobalSaveData
 {
-    public MovementInputMode movementInputMode;
-
     //全局已解锁的CG
     public List<string> unlockedCGIds = new List<string>();
 }
@@ -22,26 +13,7 @@ public class GlobalSaveData
 
 public static class GlobalSaveManager
 {
-    private const string FileName = "GlobalSave.json";
-
-    public static void SetMovementInputMode(MovementInputMode mode)
-    {
-        GlobalSaveData data = Load();
-        if (data.movementInputMode == mode)
-            return;
-
-        data.movementInputMode = mode;
-        Save(data);
-    }
-
-
-    private static string GetPath()
-    {
-        return Path.Combine(
-            Application.persistentDataPath,
-            FileName
-        );
-    }
+    internal static string SavePath => Path.Combine(Application.persistentDataPath, "GlobalSave.json");
 
 
     /// <summary>
@@ -49,7 +21,7 @@ public static class GlobalSaveManager
     /// </summary>
     public static GlobalSaveData Load()
     {
-        string path = GetPath();
+        string path = SavePath;
 
         GlobalSaveData data;
 
@@ -80,7 +52,7 @@ public static class GlobalSaveManager
     private static void Save(GlobalSaveData data)
     {
         string json = JsonUtility.ToJson(data, true);
-        File.WriteAllText(GetPath(), json);
+        File.WriteAllText(SavePath, json);
     }
 
 
@@ -128,7 +100,7 @@ public static class GlobalSaveManager
     /// </summary>
     public static void DeleteGlobalSave()
     {
-        string path = GetPath();
+        string path = SavePath;
 
         if (File.Exists(path))
             File.Delete(path);
