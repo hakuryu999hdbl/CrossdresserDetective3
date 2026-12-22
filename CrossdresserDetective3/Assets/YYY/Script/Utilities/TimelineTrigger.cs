@@ -16,7 +16,9 @@ public class TimelineTrigger : MonoBehaviour
     private bool endsWithWin;
     private PlayerController player;
     private Collider2D triggerCollider;
+    private RescueTarget cutsceneRescueTarget;
     private bool finishingSkip;
+    private Transform chapter016PlayerParent;
     private Transform chapter023PlayerParent;
     private bool chapter023PlayerSimulated;
     private Renderer chapter023PlayerRenderer;
@@ -109,6 +111,10 @@ public class TimelineTrigger : MonoBehaviour
 
         if (director == null)
             director = GetComponent<PlayableDirector>();
+
+        // 01_7 的琉璃由 Timeline 显示，救出目标随关卡触发器一起登记。
+        if (Chapter == "Chapter_01_7" && TryGetComponent(out cutsceneRescueTarget))
+            cutsceneRescueTarget.PrepareForCutscene();
 
         if (Chapter == "Chapter_04_1" && IsChapter041Stage)
             HideChapter041Actors();
@@ -241,6 +247,9 @@ public class TimelineTrigger : MonoBehaviour
         if (UIManager.instance != null)
             UIManager.instance.RegisterTimeline(this);
         // ==========================================
+
+        if (Chapter == "Chapter_01_6")
+            chapter016PlayerParent = player.transform.parent;
 
         if (Chapter == "Chapter_02_3")
         {
@@ -1333,6 +1342,16 @@ public class TimelineTrigger : MonoBehaviour
         PlayerController cutscenePlayer = player;
         player = null;
 
+        if (Chapter == "Chapter_01_6")
+        {
+            // 先脱离 PlayerSlot，再按本关出生点恢复，避免轨道复位时带走玩家。
+            cutscenePlayer.transform.SetParent(chapter016PlayerParent);
+            RoomManager room = GameManager.instance != null ? GameManager.instance.roomManager : null;
+            if (room != null && room.playerSpawnPoints_rescue != null)
+                cutscenePlayer.transform.position = room.playerSpawnPoints_rescue.position;
+            cutscenePlayer.rb.position = cutscenePlayer.transform.position;
+        }
+
         if (Chapter == "Chapter_03_1")
         {
             cutscenePlayer.transform.SetParent(chapter031PlayerParent);
@@ -1970,6 +1989,9 @@ public class TimelineTrigger : MonoBehaviour
 
         if (director != null)
             director.Pause();
+
+        if (cutsceneRescueTarget != null)
+            cutsceneRescueTarget.CompleteCutsceneRescue();
 
         if (Chapter == "Chapter_03_4")
         {

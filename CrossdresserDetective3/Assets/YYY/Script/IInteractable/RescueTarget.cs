@@ -47,7 +47,7 @@ public class RescueTarget : MonoBehaviour, IInteractable
         }
 
         RegisterTarget();//向GameManager登记这是救出任务
-        if (controlledByCutscene && !rbqController.readYYYSkinOnStart)
+        if (controlledByCutscene && (rbqController == null || !rbqController.readYYYSkinOnStart))
             return;
 
         RefreshAnimation();//随机拘束还是凌辱，告知rbqController
