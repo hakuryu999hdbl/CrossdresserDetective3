@@ -1415,9 +1415,11 @@ public class UIManager : MonoBehaviour
 
     public void UnregisterTimeline(TimelineTrigger timeline)
     {
-        if (currentTimeline == timeline)
+        if (timeline != null && currentTimeline == timeline)
         {
             currentTimeline = null;
+            // 分段跳过不会注销。Tutorial 随 UI_All 在恢复操作时一起显示。
+            ShowCutsceneTutorial(timeline.Chapter);
         }
     }
 
@@ -1429,6 +1431,110 @@ public class UIManager : MonoBehaviour
             // 分段跳过后仍在播放。完整结束时由 TimelineTrigger 注销。
         }
     }//跳过过场动画
+
+    [Header("关卡教学提示")]
+    [SerializeField] private GameObject tutorialPanel;
+    [SerializeField] private Language tutorialText;
+    [SerializeField, Min(1f)] private float tutorialDuration = 6f;
+    private float tutorialTimeLeft;
+    private bool guardTutorialShown;
+
+    private void ShowCutsceneTutorial(string chapter)
+    {
+        switch ((GameFlowData.CurrentChapter, GameFlowData.CurrentStage, chapter))
+        {
+            case (1, 1, "Chapter_01_2"):
+                ShowTutorial(
+                    "黒い遮蔽物の陰でしゃがみ、\n敵が離れてから先へ進もう。",
+                    "在黑色的视线遮挡物处下蹲，\n等待敌人离开后继续前进。",
+                    "在黑色的視線遮擋物處蹲下，\n等敵人離開後再繼續前進。",
+                    "Crouch behind black cover.\nWait for enemies to leave\nbefore moving on.",
+                    "검은 엄폐물 뒤에 웅크리세요.\n적이 떠나면 전진하세요.");
+                break;
+            case (1, 2, "Chapter_01_3"):
+                ShowTutorial(
+                    "巡回中の一般の敵は、\n気づかれる前に攻撃すれば\n一撃で暗殺できる。",
+                    "趁巡逻中的普通敌人尚未警觉，\n发动攻击即可将其暗杀。",
+                    "趁巡邏中的普通敵人尚未警覺，\n發動攻擊即可將其暗殺。",
+                    "Strike a patrolling guard\nbefore they spot you to\nkill them in one hit.",
+                    "순찰 중인 일반 적이 눈치채기 전에 공격하면 한 번에 암살할 수 있습니다.");
+                break;
+            case (2, 1, "Chapter_02_1"):
+                ShowTutorial(
+                    "疑惑ゲージが満タンになると\n敵全員が襲ってくる。\n敵の視界を避けて進もう。",
+                    "怀疑值满后会被全体敌人攻击。\n尽量避开敌人的视线前进。",
+                    "懷疑值滿後會被全體敵人攻擊。\n盡量避開敵人的視線前進。",
+                    "Stay out of sight. If the\nsuspicion meter fills, all\nenemies will attack you.",
+                    "의심 게이지가 가득 차면 모든 적이 공격합니다. 적의 시야를 피해 이동하세요.");
+                break;
+            case (4, 1, "Chapter_04_1"):
+                ShowTutorial(
+                    "会長は一定の範囲内で\n追いかけ続けてくる。\n遠距離武器で先に倒そう。",
+                    "女会长会持续追击附近的玩家。\n优先用远程武器击杀她。",
+                    "女會長會持續追擊附近的玩家。\n優先用遠程武器擊殺她。",
+                    "The chairwoman will chase\nyou while you're in range.\nTake her out first with\na ranged weapon.",
+                    "회장은 범위 안에 있는 동안 계속 추격합니다. 원거리 무기로 먼저 처치하세요.");
+                break;
+        }
+    }
+
+    internal void ShowEncounterTutorial()
+    {
+        switch ((GameFlowData.CurrentChapter, GameFlowData.CurrentStage))
+        {
+            case (1, 4):
+                ShowTutorial(
+                    "一部の敵は突進中に\nこちらの攻撃をかわす。",
+                    "特殊类型的敌人在冲锋时\n会躲避你的攻击。",
+                    "特殊類型的敵人在衝鋒時\n會閃避你的攻擊。",
+                    "Some enemies dodge your\nattacks while charging.",
+                    "일부 적은 돌진 중에 공격을 회피합니다.");
+                break;
+            case (1, 7) when !guardTutorialShown:
+                // 两个生成器共用一次提示，重开关卡时随 UIManager 重置。
+                guardTutorialShown = true;
+                ShowTutorial(
+                    "ガードゲージのある敵は、\n重い近接武器や手榴弾で\n暗殺できる。",
+                    "使用重型近战武器或手雷，\n可暗杀带有防御槽的敌人。",
+                    "使用重型近戰武器或手榴彈，\n可暗殺帶有防禦槽的敵人。",
+                    "Use a heavy melee weapon\nor a grenade to assassinate\nenemies with a guard gauge.",
+                    "방어 게이지가 있는 적은 무거운 근접 무기나 수류탄으로 암살할 수 있습니다.");
+                break;
+        }
+    }
+
+    private void ShowTutorial(string japanese, string simplified, string traditional, string english, string korean)
+    {
+        if (isSetUp || isResultShowing || tutorialPanel == null || tutorialText == null)
+            return;
+
+        tutorialPanel.SetActive(false);
+        tutorialText.J = japanese;
+        tutorialText.C_1 = simplified;
+        tutorialText.C_2 = traditional;
+        tutorialText.E = english;
+        tutorialText.K = korean;
+        if (Language.CurrentIndex == 4)
+            tutorialText.GetComponent<Text>().font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        tutorialTimeLeft = tutorialDuration;
+        tutorialPanel.SetActive(true);
+    }
+
+    private void UpdateTutorial()
+    {
+        if (tutorialTimeLeft <= 0f)
+            return;
+
+        // 暂停、过场和转场黑屏不占用阅读时间。
+        if (isResultShowing)
+            tutorialTimeLeft = 0f;
+        else if (tutorialPanel.activeInHierarchy && blackScreen.BlackImage.color.a <= 0f)
+            tutorialTimeLeft -= Time.deltaTime;
+
+        if (tutorialTimeLeft <= 0f)
+            tutorialPanel.SetActive(false);
+    }
 
     [Header("提示")]
     public GameObject text_OutOfPower;
@@ -1924,7 +2030,7 @@ public class UIManager : MonoBehaviour
             (chapter - 1) * data.stagePerChapter
             + (stage - 1);
 
-        int star = CalculateStageStar(); //目前暂时只有生命值权重/虚弱权重判断
+        int star = CalculateStageStar();
 
         // 显示本次通关评价
         RefreshResultStar(star);
@@ -1972,34 +2078,16 @@ public class UIManager : MonoBehaviour
             return 1;
         }
 
-        // 虚弱2以上：强制1星
-        if (playerController.weakness >= 2)
-            return 1;
+        float healthPercent = currentHealth * 100f / maxHealth;
+        int healthStars = healthPercent >= 80f ? 3 : healthPercent >= 50f ? 2 : 1;
+        int weaknessCap = Mathf.Max(1, 3 - playerController.weakness);
+        int stars = Mathf.Min(healthStars, weaknessCap);
 
-        // 虚弱1：最高只能2星
-        if (playerController.weakness == 1)
-        {
-            if (currentHealth > maxHealth * 0.5f)
-                return 2;
+        // 暗杀补星在虚弱限制之后生效，净值为正时只补一星。
+        if (GameManager.instance != null && GameManager.instance.AssassinationBalance > 0)
+            stars = Mathf.Min(stars + 1, 3);
 
-            return 1;
-        }
-
-
-        // 满血：三星
-        if (currentHealth >= maxHealth)
-        {
-            return 3;
-        }
-
-        // 受过伤，但当前生命值高于一半：二星
-        if (currentHealth > maxHealth * 0.5f)
-        {
-            return 2;
-        }
-
-        // 当前生命值等于或低于一半：一星
-        return 1;
+        return stars;
     }
 
     #endregion
@@ -2138,6 +2226,7 @@ public class UIManager : MonoBehaviour
         if (isSetUp)
             return;
 
+        UpdateTutorial();
         HandleCaptivityInput();
 
         // Every level needs these prompts, including levels without a suspicion meter.

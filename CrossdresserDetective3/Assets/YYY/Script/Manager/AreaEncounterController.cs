@@ -7,6 +7,8 @@ public class AreaEncounterController : MonoBehaviour
     [Header("敌人生成")]
     public GameObject[] enemyPrefabs; // 敌人预制体数组
     public Transform[] spawnPoints;   // 生成点数组
+    [Tooltip("实际生成指定的敌人预制体时触发关卡教学提示，留空则不触发。")]
+    [SerializeField] private GameObject tutorialEnemyPrefab;
     [Tooltip("生成 NPC 并关闭视野。增援使用 Enemy Prefabs 和 Spawn Points 各自的第一项。")]
     public bool spawnAsNpc;
     [SerializeField] private float spawnHeightAdjustment;
@@ -154,6 +156,9 @@ public class AreaEncounterController : MonoBehaviour
                 // After exposure, future spawns remain ordinary hostile enemies.
                 if (attachMonitor && !eliminate && !exposed)
                     AttachMonitor(enemyController);
+
+                if (enemyPrefab == tutorialEnemyPrefab && UIManager.instance != null)
+                    UIManager.instance.ShowEncounterTutorial();
             }
 
 

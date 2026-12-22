@@ -63,15 +63,7 @@ public class Bomb :  ThrowableEffectBase, IDamageable
     public void Explotion()//动画帧事件调用，爆炸检测层把对应物体推出
     {
         Vector3 spawnPos = transform.position + new Vector3(0, 2f, 0);
-        Attack blastAttack = Instantiate(Blast, spawnPos, Quaternion.identity).GetComponent<Attack>();
-        if (blastAttack != null)
-            blastAttack.IsExplosion = true;
-        //Instantiate(Blast, transform.position, Quaternion.identity);
-
-
-
-
-
+        Instantiate(Blast, spawnPos, Quaternion.identity);
        // coll.enabled = false;//防止自己被炸到
 
         Collider2D[] aroundObjects = Physics2D.OverlapCircleAll(transform.position, radius, targetLayer);

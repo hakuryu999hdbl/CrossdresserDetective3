@@ -2767,7 +2767,16 @@ public class EnemyController : MonoBehaviour
     public GameObject Effect_Blood;//受伤特效
     private const float NormalBloodEmission = 0.8f;
     private const float KatanaBloodEmission = 2.1f;
-    internal bool KatanaDeathBlood { private get; set; }
+    internal enum KillType { Other, HealthDepleted, Assassination, ExplosionAssassination }
+    private KillType killType;
+    private bool katanaDeathBlood;
+
+    internal void SetKillingBlow(Attack attack, KillType type)
+    {
+        killType = type;
+        katanaDeathBlood = attack.IsPlayerKatanaStrike;
+    }
+
     public GameObject Strike_Effect;//剑光特效
     public GameObject Hit_Effect;//打击特效
 
@@ -2837,10 +2846,7 @@ public class EnemyController : MonoBehaviour
         if (!attack.IsExplosion && (canBackstab || canExecuteDizzy))
         {
             frameEvent_Audio._Attack_largeSword();//暂时先把暗杀声音写在这
-            instantKillSign.SetActive(true);//暗杀标记
-
-
-            KatanaDeathBlood = attack.IsPlayerKatanaStrike;
+            SetKillingBlow(attack, KillType.Assassination);
             OnDie();//背后暗杀
             return;
         }
@@ -2936,6 +2942,9 @@ public class EnemyController : MonoBehaviour
         if (isDead)
             return;
 
+        if (killType == KillType.Assassination || killType == KillType.ExplosionAssassination)
+            instantKillSign.SetActive(true);
+
         // 先登记增援，再结算死亡。
         CallReinforcements();
 
@@ -2946,9 +2955,12 @@ public class EnemyController : MonoBehaviour
             suspicion.Expose();
 
 
-        PlayBloodEffect(KatanaDeathBlood);
-        KatanaDeathBlood = false;
+        PlayBloodEffect(katanaDeathBlood);
+        katanaDeathBlood = false;
 
+        // 剧情演员禁用了敌人逻辑。最后一击要在 SceneEnemyDead 触发胜利结算前计入。
+        if (enabled && killType != KillType.Other)
+            GameManager.instance.RecordEnemyKill(killType);
 
         GameManager.instance.SceneEnemyDead(this);//从GameManager那里划走
 
@@ -3026,6 +3038,7 @@ public class EnemyController : MonoBehaviour
 
         if (!isDead)
         {
+            killType = KillType.ExplosionAssassination;
             OnDie();
             return;
         }

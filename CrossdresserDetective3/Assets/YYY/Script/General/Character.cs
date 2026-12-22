@@ -133,7 +133,9 @@ public class Character : MonoBehaviour, IDamageable
             currentHealth = 0;
 
             if (enemy != null)
-                enemy.KatanaDeathBlood = attacker.IsPlayerKatanaStrike;
+                enemy.SetKillingBlow(attacker, attacker.IsExplosion
+                    ? EnemyController.KillType.ExplosionAssassination
+                    : EnemyController.KillType.HealthDepleted);
 
             //触发死亡
             OnDie?.Invoke();

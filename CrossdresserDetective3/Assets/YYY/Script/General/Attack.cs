@@ -6,7 +6,8 @@ public class Attack : MonoBehaviour
 {
     public Character owner;
     internal bool IsPlayerKatanaStrike { get; private set; }
-    internal bool IsExplosion { get; set; }
+    [SerializeField] private bool isExplosion;
+    internal bool IsExplosion => isExplosion;
     internal IDamageable ExclusiveTarget { get; set; }
     internal int Damage => IsPlayerKatanaStrike ? KatanaDamage : damage;
     internal int HitEffectType => hitEffectOverride ?? hitEffectType;

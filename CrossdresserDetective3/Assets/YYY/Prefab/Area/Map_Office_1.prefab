@@ -5001,6 +5001,11 @@ MonoBehaviour:
   chapter047Chairwoman: {fileID: 0}
   chapter047Aya: {fileID: 0}
   chapter047Liuli: {fileID: 0}
+  chapter051PierStaff: {fileID: 0}
+  chapter051ParkingStaff: {fileID: 0}
+  chapter051Door: {fileID: 0}
+  chapter052BuyerA: {fileID: 0}
+  chapter052BuyerB: {fileID: 0}
   Chapter: Chapter_04_8
   PlayerSlot: {fileID: 5390563345263099057}
 --- !u!114 &7057504933871796114
@@ -5617,6 +5622,10 @@ MonoBehaviour:
   escapeRoot: {fileID: 599083636064680929}
   eliminateRoot: {fileID: 8587390785980810993}
   investigateRoot_2: {fileID: 3084696905261354920}
+  nonEscapeRoot: {fileID: 0}
+  escapeGameOverPoint: {fileID: 0}
+  escapeCaptivityPoint: {fileID: 0}
+  escapeUnlockerPoint: {fileID: 0}
   gameOverPoint: {fileID: 6321729958885063794}
   captivityPoint: {fileID: 7846760655260848319}
   bondageUnlockerPrefab: {fileID: 3401230250248525457, guid: 51e628620bf5c7144b148f1cb809d753, type: 3}
@@ -7034,6 +7043,11 @@ MonoBehaviour:
   chapter047Chairwoman: {fileID: 211123862755629239}
   chapter047Aya: {fileID: 2692208961503220666}
   chapter047Liuli: {fileID: 4541492654309924540}
+  chapter051PierStaff: {fileID: 0}
+  chapter051ParkingStaff: {fileID: 0}
+  chapter051Door: {fileID: 0}
+  chapter052BuyerA: {fileID: 0}
+  chapter052BuyerB: {fileID: 0}
   Chapter: Chapter_04_7
   PlayerSlot: {fileID: 7980973829790611199}
 --- !u!114 &7877036576161983015
@@ -7323,6 +7337,11 @@ MonoBehaviour:
   chapter047Chairwoman: {fileID: 0}
   chapter047Aya: {fileID: 0}
   chapter047Liuli: {fileID: 0}
+  chapter051PierStaff: {fileID: 0}
+  chapter051ParkingStaff: {fileID: 0}
+  chapter051Door: {fileID: 0}
+  chapter052BuyerA: {fileID: 0}
+  chapter052BuyerB: {fileID: 0}
   Chapter: Chapter_02_1
   PlayerSlot: {fileID: 619484421388952834}
 --- !u!114 &400611450250641776
@@ -129137,9 +129156,9 @@ CompositeCollider2D:
     m_ColliderPaths:
     - - X: 650000000
         Y: 650000000
-      - X: -550000000
+      - X: -590000000
         Y: 650000000
-      - X: -550000000
+      - X: -590000000
         Y: -600000000
       - X: 650000000
         Y: -600000000
@@ -129331,8 +129350,8 @@ CompositeCollider2D:
     m_Paths:
     - - {x: 64.99997, y: -60}
       - {x: 64.99997, y: 65}
-      - {x: -55, y: 64.99997}
-      - {x: -54.99997, y: -60}
+      - {x: -59, y: 64.99997}
+      - {x: -58.99997, y: -60}
     - - {x: 46, y: 55.000034}
       - {x: -10, y: 55.000034}
       - {x: -9.99997, y: 61}

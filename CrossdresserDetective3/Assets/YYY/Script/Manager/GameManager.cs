@@ -791,6 +791,23 @@ public class GameManager : MonoBehaviour
     [Header("场景固定敌人")]
     public List<EnemyController> sceneEnemies = new List<EnemyController>();
 
+    // 本关暗杀补星净值，重开或进入下一关时随场景重置。
+    public int AssassinationBalance { get; private set; }
+
+    internal void RecordEnemyKill(EnemyController.KillType killType)
+    {
+        if (PlayerWin || gameOver || (player != null && player.isInCutscene))
+            return;
+
+        AssassinationBalance += killType switch
+        {
+            EnemyController.KillType.ExplosionAssassination => 2,
+            EnemyController.KillType.Assassination => 1,
+            EnemyController.KillType.HealthDepleted => -1,
+            _ => 0
+        };
+    }
+
     public void IsEnemyCreator(AreaEncounterController areaEncounterController)
     {
         if (!enemyCreators.Contains(areaEncounterController))
