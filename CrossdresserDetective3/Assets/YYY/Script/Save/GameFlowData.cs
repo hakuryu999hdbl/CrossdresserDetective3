@@ -27,8 +27,7 @@ public static class GameFlowData
         CurrentChapter == 4 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 3 || CurrentStage == 7);
 
     public static bool RequiresMissionSetup =>
-        !IsMapPreview && !GameManager.IsEscapeStage && !GameManager.IsDirectRescueStage &&
-        !(CurrentChapter == 1 && CurrentStage == 2);
+        !IsMapPreview && !GameManager.IsEscapeStage && !GameManager.IsDirectRescueStage;
 
     public enum SetupSource { Menu, CG }
     public static SetupSource MissionSetupSource { get; private set; }

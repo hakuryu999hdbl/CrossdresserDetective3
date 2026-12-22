@@ -19,6 +19,12 @@ public class RoomManager : MonoBehaviour
 
     public GameObject investigateRoot_2;//一般来说显示，隐藏搜查任务电脑
 
+    [Header("逃脱模式专用布局（可选）")]
+    [SerializeField] private GameObject nonEscapeRoot;
+    [SerializeField] private Transform escapeGameOverPoint;
+    [SerializeField] private Transform escapeCaptivityPoint;
+    [SerializeField] private Transform escapeUnlockerPoint;
+
     [Header("gameOverPoint")]
     public Transform gameOverPoint; // 调教房 / 拷问室
 
@@ -51,6 +57,16 @@ public class RoomManager : MonoBehaviour
 
     public void SetupEscape()
     {
+        // 复用地图时，普通模式的门和失败落点可能位于逃脱路线之外。
+        if (nonEscapeRoot != null)
+            nonEscapeRoot.SetActive(false);
+        if (escapeGameOverPoint != null)
+            gameOverPoint = escapeGameOverPoint;
+        if (escapeCaptivityPoint != null)
+            captivityPoint = escapeCaptivityPoint;
+        if (escapeUnlockerPoint != null)
+            bondageUnlockerPoint = escapeUnlockerPoint;
+
         if (escapeRoot != null)
             escapeRoot.SetActive(true);
 

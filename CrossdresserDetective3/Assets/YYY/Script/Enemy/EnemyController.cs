@@ -2297,7 +2297,11 @@ public class EnemyController : MonoBehaviour
                         Man_hairIndex = Random.Range(0, 2);
                         Man_clothesIndex = 2;
 
-                     
+
+                        //死宅
+                        FatMan_hairIndex = 1;
+                        FatMan_clothesIndex = 1;
+
 
                         //西服女
                         Girl_hairIndex = Random.Range(3, 5);

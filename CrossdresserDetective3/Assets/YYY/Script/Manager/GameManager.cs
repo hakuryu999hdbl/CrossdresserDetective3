@@ -39,7 +39,7 @@ public class GameManager : MonoBehaviour
     [Header("关卡")]
     public GameObject Light_Night;
 
-    public GameObject DetectiveAgency_1, DetectiveAgency_2, DetectiveAgency_3;
+    public GameObject DetectiveAgency_1, DetectiveAgency_2;
     public GameObject Company_1, Company_2, Company_3;
     public GameObject ParkingArea_1;
     public GameObject Outside_1;
@@ -116,10 +116,10 @@ public class GameManager : MonoBehaviour
                         Light_Night.SetActive(true);//夜间灯光
                         break;
                     case 9:
-                        LoadMap(DetectiveAgency_3);
+                        LoadMap(DetectiveAgency_2);
                         break;
                     case 10:
-                        LoadMap(DetectiveAgency_3);
+                        LoadMap(DetectiveAgency_2);
                         skyboxSample.Night();//晚上关卡单独指定
                         Light_Night.SetActive(true);//夜间灯光
                         break;
@@ -142,7 +142,7 @@ public class GameManager : MonoBehaviour
                         break;
 
                     case 3:
-                        LoadMap(DetectiveAgency_3);
+                        LoadMap(DetectiveAgency_2);
                         break;
                     case 4:
                     case 5:
@@ -404,7 +404,7 @@ public class GameManager : MonoBehaviour
     private bool escapeInitialized;
 
     public static bool IsEscapeStage =>
-        (CurrentChapter == 1 && CurrentStage == 1) ||
+        (CurrentChapter == 1 && (CurrentStage == 1 || CurrentStage == 2)) ||
         (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
         (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10)) ||
         (CurrentChapter == 4 && CurrentStage == 7) ||
@@ -420,7 +420,7 @@ public class GameManager : MonoBehaviour
         (CurrentChapter == 5 && CurrentStage == 1);
 
     public static bool IsEliminateStage =>
-        (CurrentChapter == 1 && (CurrentStage == 2 || CurrentStage == 9)) ||
+        (CurrentChapter == 1 && CurrentStage == 9) ||
         (CurrentChapter == 2 && (CurrentStage == 6 || CurrentStage == 7)) ||
         (CurrentChapter == 3 && (CurrentStage == 6 || CurrentStage == 7)) ||
         (CurrentChapter == 4 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||

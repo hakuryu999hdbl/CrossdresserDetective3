@@ -18,7 +18,7 @@ public class TimelineTrigger : MonoBehaviour
     private Collider2D triggerCollider;
     private RescueTarget cutsceneRescueTarget;
     private bool finishingSkip;
-    private Transform chapter016PlayerParent;
+    private Transform chapter01PlayerParent;
     private Transform chapter023PlayerParent;
     private bool chapter023PlayerSimulated;
     private Renderer chapter023PlayerRenderer;
@@ -248,8 +248,8 @@ public class TimelineTrigger : MonoBehaviour
             UIManager.instance.RegisterTimeline(this);
         // ==========================================
 
-        if (Chapter == "Chapter_01_6")
-            chapter016PlayerParent = player.transform.parent;
+        if (Chapter == "Chapter_01_3" || Chapter == "Chapter_01_6")
+            chapter01PlayerParent = player.transform.parent;
 
         if (Chapter == "Chapter_02_3")
         {
@@ -1342,13 +1342,16 @@ public class TimelineTrigger : MonoBehaviour
         PlayerController cutscenePlayer = player;
         player = null;
 
-        if (Chapter == "Chapter_01_6")
+        if (Chapter == "Chapter_01_3" || Chapter == "Chapter_01_6")
         {
-            // 先脱离 PlayerSlot，再按本关出生点恢复，避免轨道复位时带走玩家。
-            cutscenePlayer.transform.SetParent(chapter016PlayerParent);
-            RoomManager room = GameManager.instance != null ? GameManager.instance.roomManager : null;
-            if (room != null && room.playerSpawnPoints_rescue != null)
-                cutscenePlayer.transform.position = room.playerSpawnPoints_rescue.position;
+            // 脱离 PlayerSlot。1-2 保留过场的终点，1-10 回到救出出生点。
+            cutscenePlayer.transform.SetParent(chapter01PlayerParent);
+            if (Chapter == "Chapter_01_6" && GameManager.instance != null)
+            {
+                RoomManager room = GameManager.instance.roomManager;
+                if (room != null && room.playerSpawnPoints_rescue != null)
+                    cutscenePlayer.transform.position = room.playerSpawnPoints_rescue.position;
+            }
             cutscenePlayer.rb.position = cutscenePlayer.transform.position;
         }
 
