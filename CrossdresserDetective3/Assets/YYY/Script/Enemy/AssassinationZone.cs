@@ -140,6 +140,9 @@ public sealed class AssassinationZone : MonoBehaviour
     {
         // 两份 YYY 共用同一个敌人原点和时钟，保留各自的皮肤。
         attacker = SkeletonRenderer.NewSpineGameObject<SkeletonRenderer>(rig.skeletonDataAsset);
+        // Spine 的 Vertex Lit 材质依赖网格法线，运行时新建的渲染器默认不生成法线。
+        attacker.addNormals = playerRig.addNormals;
+        attacker.calculateTangents = playerRig.calculateTangents;
         attacker.name = "Assassination Attacker";
         attacker.gameObject.layer = rig.gameObject.layer;
         attacker.transform.SetParent(rig.transform, false);
