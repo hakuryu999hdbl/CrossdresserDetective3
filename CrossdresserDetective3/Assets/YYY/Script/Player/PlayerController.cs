@@ -127,7 +127,7 @@ public class PlayerController : MonoBehaviour
 
     public void Update()
     {
-        if (isMissionSetupPreview || isInCutscene)
+        if (isMissionSetupPreview || isInCutscene || IsAssassinating)
         {
             inputDirection = Vector2.zero;
             return;
@@ -181,7 +181,7 @@ public class PlayerController : MonoBehaviour
 
     public void FixedUpdate()
     {
-        if (isMissionSetupPreview)
+        if (isMissionSetupPreview || IsAssassinating)
             return;
 
         UpdateDashAttack();
@@ -448,6 +448,7 @@ public class PlayerController : MonoBehaviour
 
     public void SetSisterMode(bool enabled)
     {
+        if (IsAssassinating) assassination.Cancel();
         isSisterMode = enabled;
 
         // 局内角色动画
@@ -596,6 +597,7 @@ public class PlayerController : MonoBehaviour
 
     public void ChangeEquip(GameFlowData.EquipPart part, int index)
     {
+        if (IsAssassinating) return;
 
 
 
@@ -958,6 +960,7 @@ public class PlayerController : MonoBehaviour
 
     public void EnterCapturedState()
     {
+        if (IsAssassinating) return;
 
         UIManager.instance.RemoveBondageUnlocker();//移除开锁器
 
@@ -1042,6 +1045,7 @@ public class PlayerController : MonoBehaviour
 
     public void StartStruggle(EnemyController enemy)
     {
+        if (IsAssassinating) return;
         // 失败后，动画帧事件不能重开本次挣扎。
         if (!isCaptured || isDead || struggleFailed || isStruggling || catchingEnemy != enemy)
             return;
@@ -1145,6 +1149,7 @@ public class PlayerController : MonoBehaviour
 
     public void ChangeSex(int amount)
     {
+        if (IsAssassinating) return;
 
         currentSex = Mathf.Clamp(currentSex + amount, 0, maxSex);
         UIManager.instance.UpdateSexBar(currentSex, maxSex);
@@ -1215,6 +1220,7 @@ public class PlayerController : MonoBehaviour
 
     public void EnterBondageState()
     {
+        if (IsAssassinating) return;
         if (isDead || isCaptured)
             return;
 
@@ -1319,6 +1325,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnTakeDamage(Attack attack)
     {
+        if (IsAssassinating) return;
         //if (isStruggling) return;
         if (isCaptured)
         {
@@ -1407,6 +1414,7 @@ public class PlayerController : MonoBehaviour
 
     public void PlayerDead()
     {
+        if (IsAssassinating) return;
         if (catchingEnemy is Enemy_1)
         {
             UIManager.instance.RemoveBondageUnlocker();//移除开锁器
@@ -1448,6 +1456,7 @@ public class PlayerController : MonoBehaviour
 
     public void EnterCutscene()
     {
+        if (IsAssassinating) assassination.Cancel();
         if (isDead)
             return;
 
@@ -1619,18 +1628,21 @@ public class PlayerController : MonoBehaviour
     }
     private void OnDisable()
     {
+        if (IsAssassinating) assassination.Cancel();
         CancelQueuedActions();
         StopDashAttack();
         inputControl.Disable();
     }
     public void EnableGameplayInput()
     {
+        if (IsAssassinating) return;
         inputControl.Gameplay.Enable();
         inputControl.UI.Disable();
         Sign.SetActive(true);
     }
     public void DisableGameplayInput()
     {
+        if (IsAssassinating) assassination.Cancel();
         CancelQueuedActions();
         inputControl.Gameplay.Disable();
         inputControl.UI.Enable();
@@ -1706,8 +1718,83 @@ public class PlayerController : MonoBehaviour
     private bool UndercoverCombatLocked =>
         TryGetComponent<PlayerSuspicion>(out var suspicion) && suspicion.CombatLocked;
 
+    private AssassinationZone assassination;
+    public bool IsAssassinating => assassination != null;
+
+    // 偷袭命中和双人动作共用身份及关卡限制。命中时玩家已在出招，不能用起手条件拦截。
+    internal bool CanAssassinate()
+    {
+        if (!isActiveAndEnabled || character == null || isMissionSetupPreview || !inputControl.Gameplay.enabled ||
+            Time.timeScale <= 0f || IsAssassinating || isSisterMode || isInCutscene ||
+            isBondage || isCaptured || isStruggling || catchingEnemy != null ||
+            isHurt || isDead || character.isDead || isTeleporting || UndercoverCombatLocked)
+            return false;
+
+        var game = GameManager.instance;
+        var ui = UIManager.instance;
+        return game != null && !game.gameOver && !game.PlayerWin && !game.EnemiesSuspendedForCaptivity &&
+               (ui == null || (!ui.isPaused && !ui.isInCutscene && !ui.isCaptivityShowing && !ui.waitGameOverInput &&
+                   (ui.BondageUnlockText == null || !ui.BondageUnlockText.activeInHierarchy)));
+    }
+
+    // 提示和按键共用同一组条件。按下攻击时重新选取，避免敌人转身后仍能触发。
+    internal AssassinationZone FindAssassinationTarget()
+    {
+        if (!CanAssassinate() || rb == null || physicsCheck == null || isSlide || isAttack ||
+            isDashAttack || isAirKick || wallJump || isWallCling || attackPressed ||
+            HasThrowPriority || !rb.simulated || !physicsCheck.isGround || Mathf.Abs(rb.velocity.y) > 0.5f ||
+            (CurrentElevator != null && CurrentElevator.IsMoving))
+            return null;
+
+        return AssassinationZone.FindNearest(this);
+    }
+
+    internal void BeginAssassination(AssassinationZone zone)
+    {
+        assassination = zone;
+        CancelQueuedActions(); // Disable 会同步触发 Attack.canceled
+        inputDirection = Vector2.zero;
+        inputControl.Gameplay.Disable();
+        character.AssassinationProtected = true;
+        rb.velocity = Vector2.zero;
+        rb.simulated = false;
+        if (Sign != null && Sign.TryGetComponent<Sign>(out var prompt))
+            prompt.ClearInteraction();
+        playerAnimation.EnterCutsceneIdle();
+        frameEvent.AttackArea_1?.SetActive(false);
+        frameEvent.AttackArea_2?.SetActive(false);
+        frameEvent.AttackArea_3?.SetActive(false);
+    }
+
+    internal void ReturnFromAssassination(float x, float facing)
+    {
+        // 按收招时骨盆的世界位置还原玩家。墙、低顶和平台边缘保留原来的安全位置。
+        Vector2 destination = new Vector2(x, transform.position.y);
+        Vector2 center = destination + originalOffset;
+        Vector2 size = originalSize - Vector2.one * 0.06f;
+        if (Physics2D.OverlapCircle(destination + physicsCheck.bottomOffset, physicsCheck.checkRadius, physicsCheck.groundLayer) &&
+            AssassinationZone.CanReturnTo((Vector2)transform.position + originalOffset, center, size))
+        {
+            rb.position = destination;
+            transform.position = new Vector3(destination.x, destination.y, transform.position.z);
+        }
+        Vector3 scale = transform.localScale;
+        scale.x = Mathf.Abs(scale.x) * Mathf.Sign(facing);
+        transform.localScale = scale;
+    }
+
+    internal void EndAssassination()
+    {
+        assassination = null;
+        character.AssassinationProtected = false;
+        rb.simulated = true;
+        if (isActiveAndEnabled && !isDead && !isInCutscene)
+            inputControl.Gameplay.Enable();
+    }
+
     private void OnAttackStarted(InputAction.CallbackContext ctx)
     {
+        if (IsAssassinating) return;
         CheckGamepadInput(ctx);//西输入
 
         if (isInCutscene) { return; }//过场动画锁
@@ -1727,6 +1814,12 @@ public class PlayerController : MonoBehaviour
 
 
         if (HasThrowPriority) return;
+        var zone = FindAssassinationTarget();
+        if (zone != null)
+        {
+            zone.Begin(this);
+            return;
+        }
         attackPressTime = Time.time;
         attackPressed = true;
     }
@@ -1886,6 +1979,7 @@ public class PlayerController : MonoBehaviour
 
     public void Dash()
     {
+        if (IsAssassinating) return;
         if (!isActiveAndEnabled || isDashAttack || !CanDashAttack() || dashAttackDuration <= 0f)
             return;
 
@@ -2132,7 +2226,7 @@ public class PlayerController : MonoBehaviour
 
     private bool CanUseThrowInput()
     {
-        return !isDead && !isBondage && !isCaptured && !isInCutscene &&
+        return !IsAssassinating && !isDead && !isBondage && !isCaptured && !isInCutscene &&
             !isTeleporting && !UndercoverCombatLocked;
     }
 
@@ -2166,6 +2260,7 @@ public class PlayerController : MonoBehaviour
 
     public void ThrowWeapon()
     {
+        if (IsAssassinating) return;
         if (UndercoverCombatLocked) return;
 
         if (throwType == 0) { return; }
@@ -2264,6 +2359,7 @@ public class PlayerController : MonoBehaviour
 
     public void ChangeWeapon()
     {
+        if (IsAssassinating) return;
         if (isBondage || isCaptured) { return; }
 
 
@@ -2460,6 +2556,7 @@ public class PlayerController : MonoBehaviour
 
     public void Shoot()
     {
+        if (IsAssassinating) return;
         if (bulletPrefab == null) return;
 
         bool isCutsceneShot = cutsceneShotEquipment.HasValue;
@@ -2589,6 +2686,7 @@ public class PlayerController : MonoBehaviour
     }
     public void Reload()
     {
+        if (IsAssassinating) return;
         if (HasThrowPriority) return;
         if (isBondage || isCaptured) { return; }
         if (!physicsCheck.isGround) return; // 空中禁止换弹
@@ -2648,6 +2746,7 @@ public class PlayerController : MonoBehaviour
     }
     public void OnCancel(InputAction.CallbackContext ctx)
     {
+        if (IsAssassinating) return;
         //if (UIManager.instance.isPaused)
         //{
         //    UIManager.instance.ClosePause();

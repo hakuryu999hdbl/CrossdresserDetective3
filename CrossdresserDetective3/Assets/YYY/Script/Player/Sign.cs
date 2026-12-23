@@ -60,53 +60,31 @@ public class Sign : MonoBehaviour
         playerInput.Gameplay.Confirm.started -= OnConfirm;
     }
 
-    private bool lastStrugglePrompt;
+    private bool attackPrompt;
 
     private void Update()
     {
-        bool captured = playerController != null && playerController.isCaptured;
-        bool strugglePrompt = ShowStrugglePrompt;
+        bool showAttack = ShowStrugglePrompt || playerController.FindAssassinationTarget() != null;
+        bool showInteraction = canPress && !playerController.isCaptured &&
+                               !playerController.IsAssassinating && !playerController.isCrouch;
 
-        // 普通状态：附近有可交互物才显示
-        // 被抓状态：强制显示攻击/挣扎提示
         if (signRenderer != null)
-        {
-            signRenderer.enabled =
-     strugglePrompt ||
-     (!captured && canPress && !playerController.isCrouch);
-        }
+            signRenderer.enabled = showAttack || showInteraction;
 
-        //禁止状态
-        bool showForbidden =
-    canPress &&
-    !captured &&
-    !playerController.isCrouch &&
-    IsForbiddenTarget();
-
+        bool showForbidden = showInteraction && IsForbiddenTarget();
         if (Forbidden != null)
             Forbidden.SetActive(showForbidden);
-
-
-        // 手机交互按钮只在真正可以交互时显示
         if (Interact_Hide != null)
-        {
-            Interact_Hide.SetActive(
-       canPress &&
-       !captured &&
-       !playerController.isCrouch &&
-       !showForbidden
-   );
-        }
+            Interact_Hide.SetActive(showInteraction && !showForbidden); // 手机交互按钮与攻击按钮彼此独立
 
         if (signSprite != null && playerTrans != null)
         {
             signSprite.transform.localScale = playerTrans.localScale / 2;
         }
 
-        // 抓取状态发生变化时，立刻换提示
-        if (strugglePrompt != lastStrugglePrompt)
+        if (showAttack != attackPrompt)
         {
-            lastStrugglePrompt = strugglePrompt;
+            attackPrompt = showAttack;
 
             RefreshPrompt(InputPromptManager.CurrentDevice);
         }
@@ -131,6 +109,7 @@ public class Sign : MonoBehaviour
 
     private void OnConfirm(InputAction.CallbackContext obj)
     {
+        if (playerController.IsAssassinating) return;
         playerController.CheckGamepadInput(obj);//东输入
 
         // 下蹲时禁止交互
@@ -206,7 +185,7 @@ public class Sign : MonoBehaviour
 
         if (signRenderer != null)
         {
-            signRenderer.enabled = ShowStrugglePrompt;
+            signRenderer.enabled = !playerController.IsAssassinating && (ShowStrugglePrompt || attackPrompt);
         }
 
         if (Interact_Hide != null)
@@ -225,20 +204,19 @@ public class Sign : MonoBehaviour
         if (anim == null)
             return;
 
-        bool captured = ShowStrugglePrompt;
 
         switch (deviceType)
         {
             case 0:
-                anim.Play(captured ? "keyboard_attack" : "keyboard");
+                anim.Play(attackPrompt ? "keyboard_attack" : "keyboard");
                 break;
 
             case 1:
-                anim.Play(captured ? "ps_attack" : "ps");
+                anim.Play(attackPrompt ? "ps_attack" : "ps");
                 break;
 
             case 2:
-                anim.Play(captured ? "xbox_attack" : "xbox");
+                anim.Play(attackPrompt ? "xbox_attack" : "xbox");
                 break;
         }
     }

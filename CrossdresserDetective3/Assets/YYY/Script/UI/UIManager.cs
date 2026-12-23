@@ -110,6 +110,7 @@ public class UIManager : MonoBehaviour
     }
     public void OpenPause()
     {
+        if (playerController != null && playerController.IsAssassinating) return;
         isPaused = true;
         Time.timeScale = 0f;
         PauseMenu.SetActive(true); PauseButton.SetActive(false);
@@ -431,6 +432,7 @@ public class UIManager : MonoBehaviour
     #region 服装菜单
     public void OpenEquipMenu()
     {
+        if (playerController != null && playerController.IsAssassinating) return;
         EquipMenu.SetActive(true);
         ContactMenu.SetActive(false);
 
@@ -470,6 +472,7 @@ public class UIManager : MonoBehaviour
 
     public void OpenWeaponMenu()
     {
+        if (playerController != null && playerController.IsAssassinating) return;
         WeaponMenu.SetActive(true);
         ContactMenu.SetActive(false);
 
@@ -1453,11 +1456,11 @@ public class UIManager : MonoBehaviour
                 break;
             case (1, 2, "Chapter_01_3"):
                 ShowTutorial(
-                    "巡回中の一般の敵は、\n気づかれる前に攻撃すれば\n一撃で暗殺できる。",
-                    "趁巡逻中的普通敌人尚未警觉，\n发动攻击即可将其暗杀。",
-                    "趁巡邏中的普通敵人尚未警覺，\n發動攻擊即可將其暗殺。",
-                    "Strike a patrolling guard\nbefore they spot you to\nkill them in one hit.",
-                    "순찰 중인 일반 적이 눈치채기 전에 공격하면 한 번에 암살할 수 있습니다.");
+                    "巡回中の敵の背後に近づき、\n合図が出たら攻撃ボタンを押して\n暗殺しよう。",
+                    "绕到巡逻敌人的背后，\n看到提示后按攻击键暗杀。",
+                    "繞到巡邏敵人的背後，\n看到提示後按攻擊鍵暗殺。",
+                    "Sneak behind a patrol.\nPress Attack when prompted\nto assassinate the guard.",
+                    "순찰 중인 적의 뒤로 다가가세요.\n표시가 뜨면 공격 버튼을 눌러\n암살하세요.");
                 break;
             case (2, 1, "Chapter_02_1"):
                 ShowTutorial(

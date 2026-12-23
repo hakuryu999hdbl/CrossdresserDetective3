@@ -19,6 +19,25 @@ public class FrameEvent_Audio : MonoBehaviour
 
     }
 
+    internal void PlayAssassinationCue(string cue)
+    {
+        switch (cue)
+        {
+            case nameof(_YYY_attack): _YYY_attack(); break;
+            case nameof(_SE_HighHeels_Run): _SE_HighHeels_Run(); break;
+            case nameof(_SE_Clothes): _SE_Clothes(); break;
+            case nameof(_SE_Whip): _SE_Whip(); break;
+            case nameof(_SE_Tuo): _SE_Tuo(); break;
+            case nameof(_SE_Falldown): _SE_Falldown(); break;
+            case nameof(_Attack_pai): _Attack_pai(); break;
+            case nameof(_Man_die): _Man_die(); break;
+            case nameof(_SE_HighHeels_Walk): _SE_HighHeels_Walk(); break;
+            case nameof(_Girl_die): _Girl_die(); break;
+            case nameof(_YYY_damage): _YYY_damage(); break;
+            case nameof(_YYY_die): _YYY_die(); break;
+        }
+    }
+
     public void PlayClip(AudioClip clip)
     {
         audioS.PlayOneShot(clip);

@@ -20,11 +20,12 @@ public class Character : MonoBehaviour, IDamageable
 
 
     public bool skillInvulnerable; // 技能无敌
+    internal bool AssassinationProtected { get; set; }
     public bool IsInvulnerable
     {
         get
         {
-            return invulnerable || skillInvulnerable;
+            return AssassinationProtected || invulnerable || skillInvulnerable;
         }
     }//只要当中有一个true就能算无敌
     
@@ -74,7 +75,7 @@ public class Character : MonoBehaviour, IDamageable
 
     public void OnTriggerEnter2D(Collider2D other)
     {
-        if (isDead || !other.CompareTag("DieZone"))
+        if (isDead || AssassinationProtected || !other.CompareTag("DieZone"))
             return;
 
         isDead = true;
@@ -115,8 +116,9 @@ public class Character : MonoBehaviour, IDamageable
         if (player != null && player.isCaptured)
             return;
 
+        bool stealthHit = enemy != null && enemy.IsStealthHit(attacker);
         int damage = attacker.Damage;
-        if (currentHealth - damage > 0)
+        if (!stealthHit && currentHealth > damage)
         {
             currentHealth -= damage;
             TriggerInvulnerable();//打开无敌时间
@@ -133,9 +135,17 @@ public class Character : MonoBehaviour, IDamageable
             currentHealth = 0;
 
             if (enemy != null)
-                enemy.SetKillingBlow(attacker, attacker.IsExplosion
+            {
+                var type = attacker.IsExplosion
                     ? EnemyController.KillType.ExplosionAssassination
-                    : EnemyController.KillType.HealthDepleted);
+                    : EnemyController.KillType.HealthDepleted;
+                if (stealthHit)
+                {
+                    type = EnemyController.KillType.Assassination;
+                    enemy.frameEvent_Audio?._Attack_largeSword();
+                }
+                enemy.SetKillingBlow(attacker, type);
+            }
 
             //触发死亡
             OnDie?.Invoke();

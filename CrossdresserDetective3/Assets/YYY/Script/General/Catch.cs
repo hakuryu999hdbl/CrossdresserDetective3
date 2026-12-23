@@ -12,7 +12,7 @@ public class Catch : MonoBehaviour
     {
         if (enemy == null || hasCaught) return;
 
-        if (enemy.isDead || enemy.isCatching || enemy.IsSuspended)
+        if (enemy.isDead || enemy.isCatching || enemy.IsBeingAssassinated || enemy.IsSuspended)
             return;
 
         // 受击中的敌人不能通过残留碰撞体抓人
@@ -29,7 +29,7 @@ public class Catch : MonoBehaviour
         if (player.physicsCheck == null || !player.physicsCheck.isGround)
             return;
 
-        if (player.isDead ||
+        if (player.isDead || player.IsAssassinating ||
             player.isHurt ||
             player.isCaptured ||
             player.isStruggling ||

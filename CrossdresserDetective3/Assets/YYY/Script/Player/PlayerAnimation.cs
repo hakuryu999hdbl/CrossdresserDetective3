@@ -25,7 +25,7 @@ public class PlayerAnimation : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (playerController.isInCutscene)
+        if (playerController.isInCutscene || playerController.IsAssassinating)
             return;//只要位于过场动画中，关闭自由触发
 
 

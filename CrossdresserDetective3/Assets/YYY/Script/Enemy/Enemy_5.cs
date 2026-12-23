@@ -41,6 +41,7 @@ public class Enemy_5 : EnemyController
 
     public override void OnDie()
     {
+        if (IsBeingAssassinated) return;
         // 爆炸可直接触发死亡，跳过正常的状态切换。
         if (!isDead && currentState == jumpStrikeState)
             jumpStrikeState.ExitState(this);

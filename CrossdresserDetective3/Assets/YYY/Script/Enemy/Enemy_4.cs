@@ -54,7 +54,7 @@ public class Enemy_4 : EnemyController
     public override void Update()
     {
         UpdateBlockBreakFeedback();
-        if (IsSuspended) return;
+        if (IsSuspended || IsBeingAssassinated || HoldAssassinationPose) return;
         base.Update();
 
         UpdateBlockRecovery();
@@ -293,6 +293,7 @@ public class Enemy_4 : EnemyController
 
     public override void OnDie()
     {
+        if (IsBeingAssassinated) return;
         if (isDead)
             return;
 
@@ -310,13 +311,25 @@ public class Enemy_4 : EnemyController
     }
 
 
-    public override bool CanBeAssassinated()
+    public override bool CanBeAssassinated(PlayerController player = null)
     {
-        // 防御值没破：即使巡逻也不能暗杀
-        if (currentBlockValue > 0f)
-            return false;
+        if (!base.CanBeAssassinated(player)) return false;
+        if (currentBlockValue <= 0f) return true;
 
-        // 破防以后：遵守普通敌人的暗杀规则
-        return base.CanBeAssassinated();
+        // 保留武士刀对巡逻精英的一击破防，只有满足背后判定时才能直接进入双人动作。
+        return currentState == patrolState && player != null && player.Slot == 0 &&
+               player.attackType == 1 && player.meleeType == 2 &&
+               player.character.currentPower >= player.katanaPowerCost;
+    }
+
+    internal override void OnAssassinationHit(PlayerController player, Vector3 point)
+    {
+        if (currentBlockValue > 0f)
+        {
+            player.character.OnSlide(player.katanaPowerCost);
+            currentBlockValue = 0f;
+            UpdateBlockUI();
+        }
+        base.OnAssassinationHit(player, point);
     }
 }

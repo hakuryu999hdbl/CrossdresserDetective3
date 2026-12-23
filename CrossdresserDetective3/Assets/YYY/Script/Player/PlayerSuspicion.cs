@@ -35,7 +35,7 @@ public class PlayerSuspicion : MonoBehaviour
         if (UIManager.instance != null)
             UIManager.instance.SetUndercoverCombatPrompts(player, CombatLocked);
         if (IsExposed) return;
-        if (player.isDead || player.isInCutscene ||
+        if (player.isDead || player.isInCutscene || player.IsAssassinating ||
             (GameManager.instance != null && (GameManager.instance.gameOver || GameManager.instance.PlayerWin)))
         {
             if (UIManager.instance != null) UIManager.instance.HideSuspicionBar();

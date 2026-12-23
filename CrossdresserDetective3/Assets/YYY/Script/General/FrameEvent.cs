@@ -34,7 +34,9 @@ public class FrameEvent : MonoBehaviour
     void Update()
     {
         // 按 T 随机换装测试
-        if (Keyboard.current.tKey.wasPressedThisFrame)
+        if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame &&
+            (playerController == null || !playerController.IsAssassinating) &&
+            (enemyController == null || (!enemyController.IsBeingAssassinated && !enemyController.HoldAssassinationPose)))
         {
             //RandomTestSkin();
 
@@ -789,7 +791,7 @@ public class FrameEvent : MonoBehaviour
     IEnumerator AttackRoutine(GameObject area, bool isAirKick = false)
     {
         if (area == null) yield break;
-        if (playerController != null && (playerController.isCaptured || area.activeSelf)) yield break;
+        if (playerController != null && (playerController.isCaptured || playerController.IsAssassinating || area.activeSelf)) yield break;
 
 
         // 玩家近战才消耗，敌人不受影响

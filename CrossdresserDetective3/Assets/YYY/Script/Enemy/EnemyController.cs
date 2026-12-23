@@ -204,6 +204,7 @@ public class EnemyController : MonoBehaviour
 
     public virtual void Update()
     {
+        if (IsBeingAssassinated || HoldAssassinationPose) return;
         if (IsSuspended) { HoldSuspendedPosition(); return; }
 
         anim.SetBool("dead", isDead);
@@ -314,6 +315,7 @@ public class EnemyController : MonoBehaviour
 
     public void TransitionToState(EnemyBaseState state)
     {
+        if (IsBeingAssassinated) return;
         if (IsSuspended && state != suspendedState) return;
         StopDash();
         // 只要从巡逻状态离开，之后就变成普通走走停停
@@ -362,6 +364,7 @@ public class EnemyController : MonoBehaviour
 
     public void SuspendForCaptivity()
     {
+        if (IsBeingAssassinated) assassination.Cancel();
         if (isDead || IsSuspended) return;
         IsSuspended = true; // 先锁住所有战斗入口，再执行退出清理。
         if (rb != null) suspendedBodyType = rb.bodyType;
@@ -581,7 +584,7 @@ public class EnemyController : MonoBehaviour
 
         if (player == null ||
             player.isDead ||
-            player.isCaptured)
+            player.isCaptured || player.IsAssassinating)
             yield break;
 
         targetPoint = player.transform;
@@ -611,6 +614,7 @@ public class EnemyController : MonoBehaviour
     [HideInInspector] public EnemyBaseState stateBeforeHit;
     public void Stun(float duration)
     {
+        if (IsBeingAssassinated) return;
         if (IsSuspended) return;
         if (isDead) return;
 
@@ -628,6 +632,7 @@ public class EnemyController : MonoBehaviour
 
     public void Shock(float duration)
     {
+        if (IsBeingAssassinated) return;
         if (IsSuspended) return;
         if (isDead) return;
 
@@ -715,6 +720,7 @@ public class EnemyController : MonoBehaviour
 
     public void AlertByPosition(Vector3 position)
     {
+        if (IsBeingAssassinated) return;
         if (IsSuspended) return;
         if (isDead)
             return;
@@ -789,6 +795,7 @@ public class EnemyController : MonoBehaviour
 
     private void OnDisable()
     {
+        if (IsBeingAssassinated) assassination.Cancel();
         StopDash();
     }
 
@@ -886,7 +893,7 @@ public class EnemyController : MonoBehaviour
         {
             PlayerController player = t.GetComponent<PlayerController>();
 
-            if (player != null && player.isCaptured)
+            if (player != null && (player.isCaptured || player.IsAssassinating))
                 return false;
         }//其他敌人回到巡逻后，即使视野碰到透明玩家，也不会再次进入战斗
 
@@ -991,7 +998,7 @@ public class EnemyController : MonoBehaviour
             {
                 PlayerController player = GameManager.instance.player;
 
-                bool playerAlreadyCaptured = player != null && (player.isCaptured || player.isStruggling);
+                bool playerAlreadyCaptured = player != null && (player.isCaptured || player.IsAssassinating || player.isStruggling);
                 bool canUseCatchAttack = this is Enemy_1 && !disableCatchAttack && player != null;
 
                 // 姐姐不能被抓，优先于拘束和低血量随机抓取。
@@ -1489,11 +1496,12 @@ public class EnemyController : MonoBehaviour
 
     public void StartCatchPlayer(PlayerController player)
     {
+        if (IsBeingAssassinated) return;
         Debug.Log("[丢出帧事件] 已执行", this);
 
         if (IsSuspended) return;
         if (player == null) return;
-        if (player.isSisterMode) return;
+        if (player.isSisterMode || player.IsAssassinating) return;
 
         if (player.physicsCheck == null || !player.physicsCheck.isGround)
             return;
@@ -1796,10 +1804,83 @@ public class EnemyController : MonoBehaviour
         return false;
     }
 
-    public virtual bool CanBeAssassinated()
+    private AssassinationZone assassination;
+    private bool restoreVision;
+    internal bool IsBeingAssassinated => assassination != null;
+    internal bool HoldAssassinationPose { get; private set; }
+
+    public virtual bool CanBeAssassinated(PlayerController player = null)
     {
-        return currentState == patrolState;
-    }//破防后可被暗杀
+        return IsNpc || currentState == patrolState || isDizzy;
+    }
+
+    // 非双人动作的偷袭在实际命中时判定。由 Character 先处理格挡，之后按一次致命伤结算。
+    internal bool IsStealthHit(Attack attack)
+    {
+        if (!isActiveAndEnabled || IsSuspended || isDead || isCatching || IsBeingAssassinated ||
+            attack.IsExplosion || attack.ExclusiveTarget != null || attack.owner == null ||
+            !attack.owner.TryGetComponent<PlayerController>(out var player) || !player.CanAssassinate() ||
+            !CanBeAssassinated())
+            return false;
+
+        // 近战判定框可能穿过薄墙。子弹和飞刀由各自的飞行碰撞决定是否命中。
+        return !attack.transform.IsChildOf(player.transform) ||
+               !AssassinationZone.BlockedByWall(player.transform.position, transform.position);
+    }
+
+    internal bool CanStartAssassination(PlayerController player) =>
+        isActiveAndEnabled && !IsSuspended && !IsBeingAssassinated &&
+        !isDead && !character.isDead && !isCatching && capturedPlayer == null && !hasBomb &&
+        !IgnoreIncomingDamage() && rb.simulated && physicsCheck.isGround &&
+        Mathf.Abs(rb.velocity.y) <= 0.5f && anim.isActiveAndEnabled && CanBeAssassinated(player);
+
+    internal void BeginAssassination(AssassinationZone zone)
+    {
+        assassination = zone;
+        character.AssassinationProtected = true;
+        StopDash();
+        rb.velocity = Vector2.zero;
+        rb.simulated = false;
+        questionSign?.SetActive(false);
+        alarmSign?.SetActive(false);
+        InvulnerableSign?.SetActive(false);
+        catchSign?.SetActive(false);
+        restoreVision = CheckArea != null && CheckArea.activeSelf;
+        if (restoreVision) CheckArea.SetActive(false);
+        ApplyPendingStageSkin();
+    }
+
+    internal virtual void OnAssassinationHit(PlayerController player, Vector3 point)
+    {
+        if (Hit_Effect != null)
+        {
+            Hit_Effect.transform.position = point;
+            Hit_Effect.SetActive(true);
+        }
+        PlayBloodEffect(false, point);
+    }
+
+    internal void EndAssassination(bool completed)
+    {
+        assassination = null;
+        character.AssassinationProtected = false;
+        rb.simulated = true;
+        if (isDead) return;
+        if (!completed)
+        {
+            if (restoreVision && CheckArea != null) CheckArea.SetActive(true);
+            return;
+        }
+
+        // 只从受击者的结束帧走一次原死亡事件，包括击杀统计、增援、掉落和关卡结算。
+        HoldAssassinationPose = true;
+        killType = KillType.Assassination;
+        katanaDeathBlood = false;
+        character.currentHealth = 0;
+        character.isDead = true;
+        character.OnHealthChange?.Invoke(character);
+        character.OnDie?.Invoke();
+    }
 
     #endregion
 
@@ -1929,6 +2010,7 @@ public class EnemyController : MonoBehaviour
 
     public void OnCheckAreaStay(Collider2D collision)
     {
+        if (IsBeingAssassinated) return;
         if (IsSuspended) return;
         //if (!attackList.Contains(collision.transform) && !hasBomb && !isDead && !GameManager.instance.gameOver)
         //{
@@ -2162,7 +2244,7 @@ public class EnemyController : MonoBehaviour
 
     }//更新外观
 
-    public void ReadCurrentGame(PlayerController player)
+    private void ApplyPendingStageSkin()
     {
         // 剧情激活或刚生成的敌人可能还在等待初始皮肤，先完成它，
         // 避免延迟 StageSkin 把刚读取的玩家服装覆盖成兜底兔女郎。
@@ -2171,7 +2253,11 @@ public class EnemyController : MonoBehaviour
             CancelInvoke(nameof(StageSkin));
             StageSkin();
         }
+    }
 
+    public void ReadCurrentGame(PlayerController player)
+    {
+        ApplyPendingStageSkin();
         hatIndex = player.hatIndex;
         hairIndex = player.hairIndex;
         maskIndex = player.maskIndex;
@@ -2783,18 +2869,9 @@ public class EnemyController : MonoBehaviour
     [Header("暗杀标记")]
     public GameObject instantKillSign;
 
-    private bool IsHitFromBehind(Vector3 attackPos)
-    {
-        float enemyFacing = transform.localScale.x >= 0 ? 1f : -1f;
-
-        float dirToAttack = attackPos.x - transform.position.x;
-
-        // 攻击来自敌人背后
-        return Mathf.Sign(dirToAttack) != Mathf.Sign(enemyFacing);
-    }
-
     public void OnTakeDamage(Attack attack)
     {
+        if (IsBeingAssassinated) return;
         if (IsSuspended) return;
 
         if (isCatching)
@@ -2827,45 +2904,7 @@ public class EnemyController : MonoBehaviour
 
         Character attackerCharacter = attack.owner;//一旦受伤，立刻读取Attack的主人
 
-        Vector3 attackSourcePos =
-        attackerCharacter != null
-        ? attackerCharacter.transform.position
-        : attack.transform.position;//如果attack有owner，用owner位置，没有用attack位置
-
-        bool hitFromBehind = IsHitFromBehind(attackSourcePos);//判断伤害来源是不是伤害的主人
-
-        // 只有巡逻状态下，从背后攻击才能暗杀
-        //bool canBackstab = currentState == patrolState;// && hitFromBehind  //暂时近战正面完全偷袭巡逻状态
-        bool canBackstab = IsNpc || CanBeAssassinated();
-
-
-        // 眩晕状态依然可以直接处决
-        bool canExecuteDizzy = isDizzy;
-
-        // 👉 攻击从背后打来 = 直接死  // 👉 眩晕 = 直接死
-        if (!attack.IsExplosion && (canBackstab || canExecuteDizzy))
-        {
-            frameEvent_Audio._Attack_largeSword();//暂时先把暗杀声音写在这
-            SetKillingBlow(attack, KillType.Assassination);
-            OnDie();//背后暗杀
-            return;
-        }
-
         PlayBloodEffect(attack.IsPlayerKatanaStrike);
-
-
-        // 👉 巡逻状态被偷袭 = 直接死
-        //if (currentState == patrolState)
-        //{
-        //    
-        //    OnDie();
-        //    return;
-        //}
-
-
-
-        //一旦受伤立刻把Attack的根物体的character所在物体立为目标（这个是用于近战）
-        //Character attackerCharacter = attack.GetComponentInParent<Character>();
 
         if (attackerCharacter != null)
         {
@@ -2912,11 +2951,11 @@ public class EnemyController : MonoBehaviour
     }
 
 
-    private void PlayBloodEffect(bool isKatanaStrike)
+    private void PlayBloodEffect(bool isKatanaStrike, Vector3? point = null)
     {
         GameObject blood = Instantiate(
             Effect_Blood,
-            transform.position,
+            point ?? transform.position,
             Quaternion.identity
         );
 
@@ -2928,7 +2967,7 @@ public class EnemyController : MonoBehaviour
         }
 
         frameEvent_Audio._Attack_blood();
-        frameEvent.FlashRed();//受伤闪红
+        if (!IsBeingAssassinated) frameEvent.FlashRed();//合体动画闪红会同时染红玩家
         Destroy(blood, 1f); // 1秒后销毁
     }
 
@@ -2939,6 +2978,7 @@ public class EnemyController : MonoBehaviour
 
     public virtual void OnDie()
     {
+        if (IsBeingAssassinated) return;
         if (isDead)
             return;
 
@@ -2955,7 +2995,7 @@ public class EnemyController : MonoBehaviour
             suspicion.Expose();
 
 
-        PlayBloodEffect(katanaDeathBlood);
+        if (!HoldAssassinationPose) PlayBloodEffect(katanaDeathBlood);
         katanaDeathBlood = false;
 
         // 剧情演员禁用了敌人逻辑。最后一击要在 SceneEnemyDead 触发胜利结算前计入。
@@ -2980,6 +3020,8 @@ public class EnemyController : MonoBehaviour
         }
         gameObject.layer = LayerMask.NameToLayer("Environment");
         CheckArea?.SetActive(false);
+        var zone = GetComponentInChildren<AssassinationZone>();
+        if (zone != null) zone.gameObject.SetActive(false);
 
         //防止尸体堵在门前
         //coll.enabled = false;
@@ -3026,6 +3068,7 @@ public class EnemyController : MonoBehaviour
 
     public void OnBlastHit(Vector3 blastPos, float force)
     {
+        if (IsBeingAssassinated) return;
         if (IsSuspended) return;
         if (rb == null) return;
 
@@ -3044,7 +3087,7 @@ public class EnemyController : MonoBehaviour
         }
 
         // 已经是尸体：重新播一次死亡动画
-        anim.Play("Dead", deadLayer, 0f);
+        if (!HoldAssassinationPose) anim.Play("Dead", deadLayer, 0f);
     }
 
 
