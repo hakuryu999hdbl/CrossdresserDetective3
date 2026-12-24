@@ -74007,6 +74007,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2047928943}
+  - component: {fileID: 2047928944}
   m_Layer: 5
   m_Name: Chapter
   m_TagString: Untagged
@@ -74014,6 +74015,30 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
+--- !u!114 &2047928944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2047928942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a639a2edbfc14746b3e1c0334a819283, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  sky: {fileID: 519669484}
+  map: {fileID: 1287440261}
+  ship: {fileID: 1961874346}
+  island: {fileID: 496985078}
+  buildingShader: {fileID: 4800000, guid: bb1dc1b46717434195f0a98ce66b97ee, type: 3}
+  shipShader: {fileID: 4800000, guid: 002956f148d941bca2bd24e7d859322a, type: 3}
+  lightShader: {fileID: 4800000, guid: 192b3c88d65e462192aaa74c30958800, type: 3}
+  ground: {fileID: 1046021288}
+  daylightShader: {fileID: 4800000, guid: 59f03cbc31c144e7ab1201a0080eeac1, type: 3}
+  dayBeacons: 1
+  dayWater: 1
+  dayGulls: 1
 --- !u!224 &2047928943
 RectTransform:
   m_ObjectHideFlags: 0

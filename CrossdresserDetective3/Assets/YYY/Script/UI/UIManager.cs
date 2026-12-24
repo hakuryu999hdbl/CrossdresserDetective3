@@ -1659,7 +1659,7 @@ public class UIManager : MonoBehaviour
         Color color = showRed ? SuspicionRed : SuspicionYellow;
         suspicionFill.color = color;
         suspicionLabel.color = color;
-        suspicionPanel.SetActive(visible);
+        suspicionPanel.SetActive(visible && GameManager.IsUndercoverStage);
     }
 
     public void HideSuspicionBar()

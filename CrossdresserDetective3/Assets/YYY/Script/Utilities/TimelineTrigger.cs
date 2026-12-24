@@ -409,13 +409,8 @@ public class TimelineTrigger : MonoBehaviour
 
         // 两名员工由激活轨控制。在首次 Awake 前关掉巡逻、视野和敌人登记。
         DisableChapter033ActorGameplay(chapter051PierStaff);
-        DisableChapter033ActorGameplay(chapter051ParkingStaff);
+        PrepareCutsceneShotTarget(chapter051ParkingStaff);
         chapter051ParkingPosition = chapter051ParkingStaff.transform.position;
-        // 剧情枪击和补播的倒地事件都不能让玩家提前暴露。
-        chapter051ParkingStaff.SuppressExposureOnDeath = true;
-        chapter051ParkingStaff.canCallReinforcements = false;
-        chapter051ParkingStaff.deadAlertPrefab = null;
-        chapter051ParkingStaff.dropItemList.Clear();
     }
 
     private static void WalkChapter051Staff(Enemy_1 staff, bool faceRight)
@@ -1139,10 +1134,7 @@ public class TimelineTrigger : MonoBehaviour
         player.transform.localRotation = Quaternion.identity;
         SetPlayer_FaceLeft();
 
-        DisableChapter033ActorGameplay(chapter034Underling);
-        Rigidbody2D underlingBody = chapter034Underling.GetComponent<Rigidbody2D>();
-        underlingBody.bodyType = RigidbodyType2D.Kinematic;
-        underlingBody.simulated = true;
+        PrepareCutsceneShotTarget(chapter034Underling);
 
         chapter034LiuliLocalPosition = chapter034Liuli.transform.localPosition;
         chapter034LiuliScale = chapter034Liuli.transform.localScale;
@@ -1164,12 +1156,16 @@ public class TimelineTrigger : MonoBehaviour
 
     public void Chapter034Shoot()
     {
-        player.PlayCutscenePistolShot(chapter034Underling.GetComponent<Collider2D>());
+        // 只在剧情射击时启用受击体，避免暴露后追兵提前打中小弟或挡枪。
+        chapter034Underling.rb.bodyType = RigidbodyType2D.Kinematic;
+        chapter034Underling.rb.simulated = true;
+        player.PlayCutscenePistolShot(chapter034Underling.coll, ignoreScenery: true);
     }
 
     public void Chapter034WalkToCaptive()
     {
         player.EndCutscenePistolShot();
+        chapter034Underling.rb.simulated = false;
         SetPlayer_FaceLeft();
         SetPlayerAnim_Walking();
     }
@@ -1252,6 +1248,16 @@ public class TimelineTrigger : MonoBehaviour
         }
         if (chapter033RoomActive)
             chapter033Liuli.SetEnemy_Run();
+    }
+
+    private static void PrepareCutsceneShotTarget(Enemy_1 actor)
+    {
+        DisableChapter033ActorGameplay(actor);
+        // 剧情枪击只演出倒地，不触发暴露、增援、尸体警报或掉落。
+        actor.SuppressExposureOnDeath = true;
+        actor.canCallReinforcements = false;
+        actor.deadAlertPrefab = null;
+        actor.dropItemList.Clear();
     }
 
     private static void DisableChapter033ActorGameplay(EnemyController actor)
