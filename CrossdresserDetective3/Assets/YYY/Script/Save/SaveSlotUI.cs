@@ -11,6 +11,7 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
     public string slotName; // "CurrentPlayer1", "CurrentPlayer2", "CurrentPlayer3"
 
     public Text nameText, timeText, ChapterText, MoneyText;
+    [SerializeField] private Text difficultyText;
 
     public Image thumbnail;
 
@@ -26,7 +27,7 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
     }//监听自己是当前选中按钮
 
 
-    void Start()
+    private void OnEnable()
     {
         Refresh();
     }
@@ -42,10 +43,7 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
             timeText.text = data.saveTime;
             ChapterText.text = data.GetLatestStageText();
             MoneyText.text = data.Money.ToString();
-
-
-
-
+            difficultyText.text = Language.DifficultyLabel(data.difficulty);
             Sprite savedThumbnail = menuManager.GetSaveThumbnail(data.thumbnailId);
             thumbnail.sprite =
                 savedThumbnail != null
@@ -61,7 +59,9 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
 
             nameText.text = "Unnamed";
             timeText.text = "--------------------";
-
+            ChapterText.text = "";
+            MoneyText.text = "";
+            difficultyText.text = "";
 
             thumbnail.sprite = defaultThumbnail;
 
@@ -72,32 +72,15 @@ public class SaveSlotUI : MonoBehaviour, ISelectHandler
 
     public void OnLoadClicked()
     {
-        if (SaveManager.Exists(slotName))
+        menuManager.CurrentSaveSlotUI = this;
+        if (!SaveManager.Exists(slotName))
         {
-            //点击读取存档
-
-            // 先加载存档数据
-            SaveData data = SaveManager.LoadGame(slotName);
-
-
-            GameFlowData.CurrentPlayer = slotName;//临时储存当前是哪个档
-
-            //打开章节选择菜单
-            menuManager.OpenChapter();
-            menuManager.CurrentSaveSlotUI = this;
-
-        }
-        else
-        {
-            //新建存档
-            //UIManager.instance.SaveNameMenu.SetActive(true);
-            menuManager.CurrentSaveSlotUI = this;
-            menuManager.OnConfirmNameInput();
-
-
+            menuManager.OpenDifficultyMenu(this);
+            return;
         }
 
-
+        GameFlowData.CurrentPlayer = slotName;
+        menuManager.OpenChapter();
     }//点击按钮
 
     public void OnDeleteClicked()

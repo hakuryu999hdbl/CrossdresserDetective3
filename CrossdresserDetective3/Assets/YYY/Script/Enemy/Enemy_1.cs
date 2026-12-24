@@ -197,7 +197,8 @@ public class Enemy_1 : EnemyController
 
     public void SetEnemy_Restore() 
     {
-        checkArea.gameObject.SetActive(true);
+        // 过场期间关闭了视野，恢复为敌人时也要应用当前存档的难度。
+        RevealAsHostile();
 
         //敌人的动画回归
         anim.Play("Idle", 0, 0f);

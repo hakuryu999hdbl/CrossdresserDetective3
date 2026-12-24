@@ -121,6 +121,7 @@ public class EnemyController : MonoBehaviour
         if (isDead) return;
         spawnedAsNpc = false;
         if (CheckArea != null) CheckArea.SetActive(true);
+        character.ApplyDifficulty();
     }
 
     public void ConfigureNpcSpawn(

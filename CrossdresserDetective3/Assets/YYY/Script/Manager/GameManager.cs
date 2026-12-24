@@ -8,14 +8,15 @@ using static GameFlowData;
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
+    public GameDifficulty Difficulty { get; private set; }
 
     public void Awake()
     {
         instance = this;
-
-
-        //player = FindFirstObjectByType<PlayerController>();
-
+        // 每次进入关卡只读一次，后续刷出的敌人也使用同一存档的难度。
+        Difficulty = string.IsNullOrEmpty(CurrentPlayer)
+            ? GameDifficulty.Normal
+            : SaveManager.LoadGame(CurrentPlayer).difficulty;
     }
 
     public PlayerController player;
@@ -325,14 +326,14 @@ public class GameManager : MonoBehaviour
         yield return new WaitForSecondsRealtime(1f);
 
         // Demo限制：通关第一章第10关后，点击下一关进入感谢试玩。
-        //if (GameFlowData.CurrentChapter == 1 && GameFlowData.CurrentStage == 10)
-        //{
-        //    GameFlowData.nextAreaId = "Demo";
-        //    GameFlowData.returnPath = null;
-        //    Time.timeScale = 1f;
-        //    SceneManager.LoadScene("Spine");
-        //    yield break;
-        //}
+        if (GameFlowData.CurrentChapter == 1 && GameFlowData.CurrentStage == 10)
+        {
+            GameFlowData.nextAreaId = "Demo";
+            GameFlowData.returnPath = null;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("Spine");
+            yield break;
+        }
 
         if (CurrentChapter == 5 && CurrentStage == 10)
         {

@@ -281,7 +281,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 8431938359315851039}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 0
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 0
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 0
@@ -1998,7 +2001,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 4297745405413143343}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 1
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 1
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 2
@@ -2271,7 +2277,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 8011051072628128895}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 0
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 0
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 0
@@ -3418,7 +3427,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 4903075416052881871}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 1
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 1
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 2
@@ -3659,6 +3671,28 @@ MonoBehaviour:
   chapter034Underling: {fileID: 0}
   chapter034Liuli: {fileID: 0}
   chapter034Captive: {fileID: 0}
+  chapter041Chairwoman: {fileID: 0}
+  chapter041Underling: {fileID: 0}
+  chapter041Escort: {fileID: 0}
+  chapter041Guard: {fileID: 0}
+  chapter041Boss: {fileID: 0}
+  chapter041LeftCover: {fileID: 0}
+  chapter041RightCover: {fileID: 0}
+  chapter041ExitDoor: {fileID: 0}
+  chapter043Chairwoman: {fileID: 0}
+  chapter043Door: {fileID: 0}
+  chapter043ChairwomanNextPosition: {fileID: 0}
+  chapter044Chairwoman: {fileID: 0}
+  chapter044Executioner: {fileID: 0}
+  chapter044Captive: {fileID: 0}
+  chapter047Chairwoman: {fileID: 0}
+  chapter047Aya: {fileID: 0}
+  chapter047Liuli: {fileID: 0}
+  chapter051PierStaff: {fileID: 0}
+  chapter051ParkingStaff: {fileID: 0}
+  chapter051Door: {fileID: 0}
+  chapter052BuyerA: {fileID: 0}
+  chapter052BuyerB: {fileID: 0}
   Chapter: Chapter_03_2
   PlayerSlot: {fileID: 164033909212008955}
 --- !u!114 &8488685544078478060
@@ -4407,6 +4441,10 @@ MonoBehaviour:
   escapeRoot: {fileID: 6147753934772010937}
   eliminateRoot: {fileID: 0}
   investigateRoot_2: {fileID: 8890361964170342121}
+  nonEscapeRoot: {fileID: 0}
+  escapeGameOverPoint: {fileID: 0}
+  escapeCaptivityPoint: {fileID: 0}
+  escapeUnlockerPoint: {fileID: 0}
   gameOverPoint: {fileID: 4071417836338556567}
   captivityPoint: {fileID: 6655199868485945999}
   bondageUnlockerPrefab: {fileID: 3401230250248525457, guid: 51e628620bf5c7144b148f1cb809d753, type: 3}
@@ -4680,6 +4718,28 @@ MonoBehaviour:
   chapter034Underling: {fileID: 0}
   chapter034Liuli: {fileID: 0}
   chapter034Captive: {fileID: 0}
+  chapter041Chairwoman: {fileID: 0}
+  chapter041Underling: {fileID: 0}
+  chapter041Escort: {fileID: 0}
+  chapter041Guard: {fileID: 0}
+  chapter041Boss: {fileID: 0}
+  chapter041LeftCover: {fileID: 0}
+  chapter041RightCover: {fileID: 0}
+  chapter041ExitDoor: {fileID: 0}
+  chapter043Chairwoman: {fileID: 0}
+  chapter043Door: {fileID: 0}
+  chapter043ChairwomanNextPosition: {fileID: 0}
+  chapter044Chairwoman: {fileID: 0}
+  chapter044Executioner: {fileID: 0}
+  chapter044Captive: {fileID: 0}
+  chapter047Chairwoman: {fileID: 0}
+  chapter047Aya: {fileID: 0}
+  chapter047Liuli: {fileID: 0}
+  chapter051PierStaff: {fileID: 0}
+  chapter051ParkingStaff: {fileID: 0}
+  chapter051Door: {fileID: 0}
+  chapter052BuyerA: {fileID: 0}
+  chapter052BuyerB: {fileID: 0}
   Chapter: Chapter_03_3
   PlayerSlot: {fileID: 8366037694541051921}
 --- !u!114 &4842850123918255330
@@ -5637,7 +5697,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 1504961947974292600}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 0
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 0
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 0
@@ -73843,7 +73906,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 5610547456949353051}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 1
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 1
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 2
@@ -74855,7 +74921,10 @@ MonoBehaviour:
   - {fileID: 6136282591404015471, guid: 0fefbf0bac9642a4a88528b8f7bedb89, type: 3}
   spawnPoints:
   - {fileID: 9200350486815061601}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 1
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 1
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 2
@@ -76912,7 +76981,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 422664373527264343}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 1
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 1
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 2
@@ -78358,7 +78430,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 6406050617889527130}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 0
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 0
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 0
@@ -78458,7 +78533,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 4833840885247685296}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 0
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 0
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 0
@@ -78645,7 +78723,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 8651112884272440225}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 1
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 1
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 2
@@ -86073,7 +86154,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 2795317985224151742}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 0
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 0
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 0
@@ -86942,7 +87026,10 @@ MonoBehaviour:
   - {fileID: 5032745644978493680, guid: 10e4d69402e17f944b6a418050bfe11d, type: 3}
   spawnPoints:
   - {fileID: 2038385215202494023}
+  tutorialEnemyPrefab: {fileID: 0}
   spawnAsNpc: 1
+  spawnHeightAdjustment: 0
+  spawnSpread: 1
   attachMonitor: 1
   monitorPrefab: {fileID: 6685521091184766792, guid: 2425bdff2526413aa4f0ee88e9e2d4da, type: 3}
   reinforcementSkin: 2
@@ -88121,6 +88208,28 @@ MonoBehaviour:
   chapter034Underling: {fileID: 2107275873601958141}
   chapter034Liuli: {fileID: 5967629340417884344}
   chapter034Captive: {fileID: 4286428238801089526}
+  chapter041Chairwoman: {fileID: 0}
+  chapter041Underling: {fileID: 0}
+  chapter041Escort: {fileID: 0}
+  chapter041Guard: {fileID: 0}
+  chapter041Boss: {fileID: 0}
+  chapter041LeftCover: {fileID: 0}
+  chapter041RightCover: {fileID: 0}
+  chapter041ExitDoor: {fileID: 0}
+  chapter043Chairwoman: {fileID: 0}
+  chapter043Door: {fileID: 0}
+  chapter043ChairwomanNextPosition: {fileID: 0}
+  chapter044Chairwoman: {fileID: 0}
+  chapter044Executioner: {fileID: 0}
+  chapter044Captive: {fileID: 0}
+  chapter047Chairwoman: {fileID: 0}
+  chapter047Aya: {fileID: 0}
+  chapter047Liuli: {fileID: 0}
+  chapter051PierStaff: {fileID: 0}
+  chapter051ParkingStaff: {fileID: 0}
+  chapter051Door: {fileID: 0}
+  chapter052BuyerA: {fileID: 0}
+  chapter052BuyerB: {fileID: 0}
   Chapter: Chapter_03_4
   PlayerSlot: {fileID: 4003770321322909173}
 --- !u!114 &6021906459941667868
@@ -88762,6 +88871,10 @@ PrefabInstance:
     - target: {fileID: 870262171893168003, guid: da3911cc188a1514085fec4a909455ec, type: 3}
       propertyPath: m_LocalPosition.y
       value: 14.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7025439126872899404, guid: da3911cc188a1514085fec4a909455ec, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 7126047023348828268, guid: da3911cc188a1514085fec4a909455ec, type: 3}
       propertyPath: m_IsActive

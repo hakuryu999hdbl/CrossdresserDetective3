@@ -40,11 +40,26 @@ public class Character : MonoBehaviour, IDamageable
 
     private void Start()
     {
+        ApplyDifficulty();
         currentHealth = maxHealth;
         currentPower = maxPower;
         //传输Character过去
         OnHealthChange?.Invoke(this);
 
+    }
+
+    internal void ApplyDifficulty()
+    {
+        if (GameManager.instance == null) return;
+
+        GameDifficulty difficulty = GameManager.instance.Difficulty;
+        if ((difficulty == GameDifficulty.Hard && TryGetComponent<PlayerController>(out _)) ||
+            (difficulty == GameDifficulty.Easy && TryGetComponent(out EnemyController enemy) && !enemy.IsNpc))
+        {
+            // 同时限制回血上限，保留原本的无敌、格挡和死亡处理。
+            maxHealth = 1f;
+            currentHealth = Mathf.Min(currentHealth, maxHealth);
+        }
     }
 
     private void Update()

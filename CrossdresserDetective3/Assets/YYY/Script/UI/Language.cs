@@ -38,6 +38,16 @@ public class Language : MonoBehaviour
 
     internal static int CurrentIndex => PlayerPrefs.GetInt("language");
 
+    internal static string DifficultyLabel(GameDifficulty difficulty)
+    {
+        return difficulty switch
+        {
+            GameDifficulty.Easy => ResolveText(CurrentIndex, "難易度：簡単", "难度：简单", "難度：簡單", "Difficulty: Easy", "난이도: 쉬움"),
+            GameDifficulty.Hard => ResolveText(CurrentIndex, "難易度：困難", "难度：困难", "難度：困難", "Difficulty: Hard", "난이도: 어려움"),
+            _ => ResolveText(CurrentIndex, "難易度：普通", "难度：普通", "難度：普通", "Difficulty: Normal", "난이도: 보통")
+        };
+    }
+
     internal static string ResolveText(int index, string japanese, string simplifiedChinese,
         string traditionalChinese, string english, string korean)
     {

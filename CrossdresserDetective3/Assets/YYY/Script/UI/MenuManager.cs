@@ -27,7 +27,7 @@ public class MenuManager : MonoBehaviour
     #region
     [Header("多端输入")]
     public GameObject newGameButton;//开头默认选中
-    private int CurrentOpen;//-3章节三 -2章节二 -1章节一 0主菜单  1设置菜单  2章节菜单  3存档菜单  4社群菜单  5确认删除存档菜单  6赞助者名单
+    private int CurrentOpen;//-3章节三 -2章节二 -1章节一 0主菜单  1设置菜单  2章节菜单  3存档菜单  4社群菜单  5确认删除存档菜单  6赞助者名单  7新建存档难度
 
 
 
@@ -143,6 +143,10 @@ public class MenuManager : MonoBehaviour
                 CloseCreditsMenu();
                 AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Select);
                 break;
+            case 7:
+                CancelDifficulty();
+                AudioManager.Instance.PlayFX(AudioManager.Instance.UI_Select);
+                break;
 
 
 
@@ -224,26 +228,89 @@ public class MenuManager : MonoBehaviour
         return null;
     }
 
-    public void OnConfirmNameInput()
+    [Header("新建存档难度")]
+    [SerializeField] private GameObject difficultyMenu;
+    [SerializeField] private GameObject difficultyOptions;
+    [SerializeField] private GameObject normalDifficultyButton;
+    [SerializeField] private GameObject difficultyConfirmation;
+    [SerializeField] private Text difficultyConfirmationLabel;
+    [SerializeField] private GameObject confirmDifficultyButton;
+
+    private SaveSlotUI pendingNewSlot;
+    private GameDifficulty pendingDifficulty;
+    private GameObject lastDifficultyButton;
+
+    public void OpenDifficultyMenu(SaveSlotUI slot)
     {
-        if (CurrentSaveSlotUI != null)
+        if (CurrentOpen != 3 || SaveManager.Exists(slot.slotName)) return;
+
+        pendingNewSlot = slot;
+        CurrentOpen = 7;
+        SaveMenu.SetActive(false);
+        Prompt.SetActive(false);
+        difficultyConfirmation.SetActive(false);
+        difficultyOptions.SetActive(true);
+        difficultyMenu.SetActive(true);
+        SelectWithoutSound(normalDifficultyButton);
+    }
+
+    public void ChooseDifficulty(int value)
+    {
+        if (pendingNewSlot == null || !difficultyOptions.activeInHierarchy) return;
+
+        pendingDifficulty = (GameDifficulty)value;
+        lastDifficultyButton = EventSystem.current.currentSelectedGameObject;
+        difficultyOptions.SetActive(false);
+        difficultyConfirmationLabel.text = Language.DifficultyLabel(pendingDifficulty);
+        difficultyConfirmation.SetActive(true);
+        SelectWithoutSound(confirmDifficultyButton);
+    }
+
+    public void CancelDifficulty()
+    {
+        if (pendingNewSlot == null) return;
+        if (difficultyConfirmation.activeSelf)
         {
-
-            // 新建存档
-            SaveData newData = new SaveData(CurrentSaveSlotUI.slotName);
-
-            newData.slotName = CurrentSaveSlotUI.slotName;//记住档的名字
-
-            newData.InitStageData();//新建存档的时候就更新一下关卡记录
-            newData.InitDefaultEquip();//新建存档的时候就更新一下默认服装防止裸体
-
-            SaveManager.SaveGame(newData);
-
-            CurrentSaveSlotUI.Refresh();//更新当前存档内容
+            difficultyConfirmation.SetActive(false);
+            difficultyOptions.SetActive(true);
+            SelectWithoutSound(lastDifficultyButton ?? normalDifficultyButton);
+            return;
         }
 
-    }//玩家确定这个存档名称
+        CloseDifficultyMenu();
+    }
 
+    public void ConfirmDifficulty()
+    {
+        if (pendingNewSlot == null || !difficultyConfirmation.activeInHierarchy) return;
+
+        // 确认时再次检查槽位，不能覆盖已经存在的存档。
+        if (!SaveManager.Exists(pendingNewSlot.slotName))
+        {
+            var data = new SaveData(pendingNewSlot.slotName) { difficulty = pendingDifficulty };
+            data.InitStageData();
+            data.InitDefaultEquip();
+            SaveManager.SaveGame(data);
+        }
+
+        CloseDifficultyMenu();
+    }
+
+    private void CloseDifficultyMenu()
+    {
+        difficultyMenu.SetActive(false);
+        SaveMenu.SetActive(true); // SaveSlotUI.OnEnable 刷新存档封面
+        Prompt.SetActive(true);
+        CurrentOpen = 3;
+        SelectWithoutSound(pendingNewSlot.gameObject);
+        pendingNewSlot = null;
+    }
+
+    private static void SelectWithoutSound(GameObject button)
+    {
+        GameFlowData.suppressNextSelectSound = true;
+        EventSystem.current.SetSelectedGameObject(button);
+    }
 
     public void OpenSaveURL()
     {
@@ -974,54 +1041,58 @@ public class MenuManager : MonoBehaviour
                 CurrentOpen = -1;
 
                 break;
+            // case 2:
+            //     ChapterMenu.SetActive(false);
+            //     Chapter_2_Menu.SetActive(true);
+            // 
+            //     GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
+            // 
+            //     EventSystem.current.SetSelectedGameObject(null);
+            //     EventSystem.current.SetSelectedGameObject(Chapter_2_FirstSelected);
+            // 
+            //     CurrentOpen = -2;
+            // 
+            //     break;
+            // case 3:
+            //     ChapterMenu.SetActive(false);
+            //     Chapter_3_Menu.SetActive(true);
+            // 
+            //     GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
+            // 
+            //     EventSystem.current.SetSelectedGameObject(null);
+            //     EventSystem.current.SetSelectedGameObject(Chapter_3_FirstSelected);
+            // 
+            //     CurrentOpen = -3;
+            // 
+            //     break;
+            // case 4:
+            //     ChapterMenu.SetActive(false);
+            //     Chapter_4_Menu.SetActive(true);
+            // 
+            //     GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
+            // 
+            //     EventSystem.current.SetSelectedGameObject(null);
+            //     EventSystem.current.SetSelectedGameObject(Chapter_4_FirstSelected);
+            // 
+            //     CurrentOpen = -4;
+            // 
+            //     break;
+            // case 5:
+            //     ChapterMenu.SetActive(false);
+            //     Chapter_5_Menu.SetActive(true);
+            // 
+            //     GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
+            // 
+            //     EventSystem.current.SetSelectedGameObject(null);
+            //     EventSystem.current.SetSelectedGameObject(Chapter_5_FirstSelected);
+            // 
+            //     CurrentOpen = -5;
+            // 
+            //     break;
             case 2:
-                ChapterMenu.SetActive(false);
-                Chapter_2_Menu.SetActive(true);
-            
-                GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-            
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(Chapter_2_FirstSelected);
-            
-                CurrentOpen = -2;
-            
-                break;
             case 3:
-                ChapterMenu.SetActive(false);
-                Chapter_3_Menu.SetActive(true);
-            
-                GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-            
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(Chapter_3_FirstSelected);
-            
-                CurrentOpen = -3;
-            
-                break;
             case 4:
-                ChapterMenu.SetActive(false);
-                Chapter_4_Menu.SetActive(true);
-            
-                GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-            
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(Chapter_4_FirstSelected);
-            
-                CurrentOpen = -4;
-            
-                break;
             case 5:
-                ChapterMenu.SetActive(false);
-                Chapter_5_Menu.SetActive(true);
-            
-                GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
-            
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(Chapter_5_FirstSelected);
-            
-                CurrentOpen = -5;
-            
-                break;
             case 6:
                 ShowChapterLocked();
                 break;

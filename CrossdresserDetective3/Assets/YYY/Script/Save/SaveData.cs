@@ -2,9 +2,19 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+// 数值会写入存档。旧存档没有 difficulty 字段，默认值 0 即普通。
+public enum GameDifficulty
+{
+    Normal = 0,
+    Easy = 1,
+    Hard = 2
+}
+
+[System.Serializable]
 public class SaveData
 {
     public string slotName = "CurrentPlayer"; //存档名称名字
+    public GameDifficulty difficulty = GameDifficulty.Normal;
     public string saveTime;// 存档时间（字符串）
     public string NextAreaId;//当前区域位置(进入该场景时保存)
 

@@ -1,6 +1,7 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.SceneManagement;
 
 public class SplashManager : MonoBehaviour
@@ -10,28 +11,44 @@ public class SplashManager : MonoBehaviour
     public AudioClip FTgirl;
     public AudioClip NEKOUJI;
 
+    private IDisposable skipInput;
+    private bool isLoadingMenu;
+
+    private void OnEnable()
+    {
+        skipInput = InputSystem.onAnyButtonPress.CallOnce(_ => LoadMenu());
+    }
+
+    private void OnDisable()
+    {
+        skipInput?.Dispose();
+        skipInput = null;
+    }
 
     void PlayLogoSound(AudioClip clip)
     {
-        audioS.PlayOneShot(clip);
+        if (!isLoadingMenu)
+            audioS.PlayOneShot(clip);
     }
 
     void PlayFTgirl()
     {
-        audioS.PlayOneShot(FTgirl);
+        PlayLogoSound(FTgirl);
     }
+
     void PlayNEKOUJI()
     {
-        audioS.PlayOneShot(NEKOUJI);
+        PlayLogoSound(NEKOUJI);
     }
+
     void LoadMenu()
     {
+        if (isLoadingMenu) return;
+
+        isLoadingMenu = true;
+        if (audioS != null) audioS.Stop();
         SceneManager.LoadScene("Menu");
     }
-
-
-
-
 
     private void Start()
     {
