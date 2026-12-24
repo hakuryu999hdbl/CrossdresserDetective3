@@ -1721,11 +1721,11 @@ public class PlayerController : MonoBehaviour
     private AssassinationZone assassination;
     public bool IsAssassinating => assassination != null;
 
-    // 偷袭命中和双人动作共用身份及关卡限制。命中时玩家已在出招，不能用起手条件拦截。
+    // 偷袭命中和双人动作共用状态及关卡限制。命中时玩家已在出招，不能用起手条件拦截。
     internal bool CanAssassinate()
     {
         if (!isActiveAndEnabled || character == null || isMissionSetupPreview || !inputControl.Gameplay.enabled ||
-            Time.timeScale <= 0f || IsAssassinating || isSisterMode || isInCutscene ||
+            Time.timeScale <= 0f || IsAssassinating || isInCutscene ||
             isBondage || isCaptured || isStruggling || catchingEnemy != null ||
             isHurt || isDead || character.isDead || isTeleporting || UndercoverCombatLocked)
             return false;
@@ -1740,7 +1740,8 @@ public class PlayerController : MonoBehaviour
     // 提示和按键共用同一组条件。按下攻击时重新选取，避免敌人转身后仍能触发。
     internal AssassinationZone FindAssassinationTarget()
     {
-        if (!CanAssassinate() || rb == null || physicsCheck == null || isSlide || isAttack ||
+        // 双人动画只支持主角，姐姐用自己的攻击动作在命中时判定暗杀。
+        if (isSisterMode || !CanAssassinate() || rb == null || physicsCheck == null || isSlide || isAttack ||
             isDashAttack || isAirKick || wallJump || isWallCling || attackPressed ||
             HasThrowPriority || !rb.simulated || !physicsCheck.isGround || Mathf.Abs(rb.velocity.y) > 0.5f ||
             (CurrentElevator != null && CurrentElevator.IsMoving))

@@ -623,7 +623,6 @@ public class TimelineTrigger : MonoBehaviour
 
         PrepareChapter041Actor(chapter047Aya, true);
         chapter047Aya.frameEvent.ShowSkeleton();
-        chapter047Aya.SetEnemy_Idle();
         PrepareChapter041Actor(chapter047Liuli, true);
         chapter047Liuli.frameEvent.HideSkeleton();
 
@@ -632,6 +631,12 @@ public class TimelineTrigger : MonoBehaviour
         chairwoman.frameEvent.ShowSkeleton();
         chairwoman.anim.Play("Story_Bondage_Idle", 0, 0f);
         chairwoman.anim.Update(0f);
+    }
+
+    public void Chapter047Phone()
+    {
+        chapter047Aya.anim.Play("Story_Girl_Phone", 0, 0f);
+        chapter047Aya.anim.Update(0f);
     }
 
     public void Chapter047Enter()
@@ -644,6 +649,7 @@ public class TimelineTrigger : MonoBehaviour
     {
         chapter047Liuli.SetEnemy_Idle();
         SetChapter033Facing(chapter047Aya, false);
+        chapter047Aya.SetEnemy_Idle();
     }
 
     public void Chapter047Walk()

@@ -11,7 +11,7 @@ public class CutsceneDialogue : MonoBehaviour
     float textSpeed = 0.01f;
 
     [Header("台词显示结束后保持时间")]
-    public float showTime = 4f;
+    public float showTime = 5f;
 
 
     private List<string> textList = new List<string>();
@@ -264,9 +264,7 @@ public class CutsceneDialogue : MonoBehaviour
         typingCoroutine = null;
 
 
-        // 只是兜底：
-        // 如果后面一直没有新的ShowNext，
-        // 3秒后自己消失
+        // 台词打完后等待 showTime 秒，下一句提前触发时会取消等待。
         hideCoroutine =
             StartCoroutine(
                 HideDelay()
