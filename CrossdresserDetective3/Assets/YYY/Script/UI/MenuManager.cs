@@ -178,7 +178,8 @@ public class MenuManager : MonoBehaviour
     {
         if (CurrentOpen!=3) return;
 
-        if (CurrentSaveSlotUI == null) return;
+        if (CurrentSaveSlotUI == null || EventSystem.current.currentSelectedGameObject != CurrentSaveSlotUI.gameObject)
+            return;
 
         if (!SaveManager.Exists(CurrentSaveSlotUI.slotName))return;
 
@@ -259,7 +260,7 @@ public class MenuManager : MonoBehaviour
         if (pendingNewSlot == null || !difficultyOptions.activeInHierarchy) return;
 
         pendingDifficulty = (GameDifficulty)value;
-        lastDifficultyButton = EventSystem.current.currentSelectedGameObject;
+        lastDifficultyButton = SelectionRecoveryInputModule.SelectionToRemember;
         difficultyOptions.SetActive(false);
         difficultyConfirmationLabel.text = Language.DifficultyLabel(pendingDifficulty);
         difficultyConfirmation.SetActive(true);
@@ -397,7 +398,7 @@ public class MenuManager : MonoBehaviour
 
         GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-        SaveFirstSelected = EventSystem.current.currentSelectedGameObject ?? SaveFirstSelected;//记录上一次你选中的位置
+        SaveFirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? SaveFirstSelected;//记录上一次你选中的位置
         EventSystem.current.SetSelectedGameObject(null);
         EventSystem.current.SetSelectedGameObject(SaveButton);
 
@@ -432,8 +433,7 @@ public class MenuManager : MonoBehaviour
         pendingDeleteSlot = slot;
 
         // 记录确认窗口关闭后，要重新选中的存档槽位
-        DeleteConfirmReturnSelected =
-            EventSystem.current.currentSelectedGameObject;
+        DeleteConfirmReturnSelected = slot.gameObject;
 
         DeleteConfirmMenu.SetActive(true);
 
@@ -572,8 +572,7 @@ public class MenuManager : MonoBehaviour
         // CurrentOpen = 0;
 
 
-        GameObject currentSelected =
-        EventSystem.current.currentSelectedGameObject;
+        GameObject currentSelected = SelectionRecoveryInputModule.SelectionToRemember;
 
         // 只有确实选中了设置菜单中的有效按钮，才记录
         if (currentSelected != null &&
@@ -868,7 +867,7 @@ public class MenuManager : MonoBehaviour
 
         GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-        CreditsFirstSelected = EventSystem.current.currentSelectedGameObject ?? CreditsFirstSelected;//记录上一次你选中的位置
+        CreditsFirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? CreditsFirstSelected;//记录上一次你选中的位置
         EventSystem.current.SetSelectedGameObject(null);
         EventSystem.current.SetSelectedGameObject(CreditsButton);
 
@@ -919,7 +918,7 @@ public class MenuManager : MonoBehaviour
 
         GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-        CommunityFirstSelected = EventSystem.current.currentSelectedGameObject ?? CommunityFirstSelected;//记录上一次你选中的位置
+        CommunityFirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? CommunityFirstSelected;//记录上一次你选中的位置
         EventSystem.current.SetSelectedGameObject(null);
         EventSystem.current.SetSelectedGameObject(CommunityButton);
 
@@ -990,7 +989,7 @@ public class MenuManager : MonoBehaviour
 
         GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-        ChapterFirstSelected = EventSystem.current.currentSelectedGameObject ?? ChapterFirstSelected;//记录上一次你选中的位置
+        ChapterFirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? ChapterFirstSelected;//记录上一次你选中的位置
         EventSystem.current.SetSelectedGameObject(null);
         EventSystem.current.SetSelectedGameObject(ChapterButton);
 
@@ -1105,7 +1104,7 @@ public class MenuManager : MonoBehaviour
 
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-                Chapter_1_FirstSelected = EventSystem.current.currentSelectedGameObject ?? Chapter_1_FirstSelected;//记录上一次你选中的位置
+                Chapter_1_FirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? Chapter_1_FirstSelected;//记录上一次你选中的位置
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_1_Button);
 
@@ -1118,7 +1117,7 @@ public class MenuManager : MonoBehaviour
 
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-                Chapter_2_FirstSelected = EventSystem.current.currentSelectedGameObject ?? Chapter_2_FirstSelected;//记录上一次你选中的位置
+                Chapter_2_FirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? Chapter_2_FirstSelected;//记录上一次你选中的位置
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_2_Button);
 
@@ -1131,7 +1130,7 @@ public class MenuManager : MonoBehaviour
 
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-                Chapter_3_FirstSelected = EventSystem.current.currentSelectedGameObject ?? Chapter_3_FirstSelected;//记录上一次你选中的位置
+                Chapter_3_FirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? Chapter_3_FirstSelected;//记录上一次你选中的位置
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_3_Button);
 
@@ -1144,7 +1143,7 @@ public class MenuManager : MonoBehaviour
 
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-                Chapter_4_FirstSelected = EventSystem.current.currentSelectedGameObject ?? Chapter_4_FirstSelected;//记录上一次你选中的位置
+                Chapter_4_FirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? Chapter_4_FirstSelected;//记录上一次你选中的位置
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_4_Button);
 
@@ -1157,7 +1156,7 @@ public class MenuManager : MonoBehaviour
 
                 GameFlowData.suppressNextSelectSound = true;//吞掉当前选中音
 
-                Chapter_5_FirstSelected = EventSystem.current.currentSelectedGameObject ?? Chapter_5_FirstSelected;//记录上一次你选中的位置
+                Chapter_5_FirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? Chapter_5_FirstSelected;//记录上一次你选中的位置
                 EventSystem.current.SetSelectedGameObject(null);
                 EventSystem.current.SetSelectedGameObject(Chapter_5_Button);
 
