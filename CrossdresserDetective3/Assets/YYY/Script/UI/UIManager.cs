@@ -242,7 +242,7 @@ public class UIManager : MonoBehaviour
     public GameObject ContactMenu;
     public GameObject EquipMenu, WeaponMenu;
     public GameObject MeleeMenu, RangedMenu, ThrowableMenu;
-    public GameObject ClothesMenu, GlovesMenu, SkirtMenu, PantiesMenu, StockingsMenu, ShoesMenu;
+    public GameObject HatMenu, ClothesMenu, GlovesMenu, SkirtMenu, PantiesMenu, StockingsMenu, ShoesMenu;
     [SerializeField] private Font setupNewBadgeFont;
     private readonly Dictionary<ShopItemButton, (GameObject item, GameObject category, GameObject section)>
         setupNewBadges = new Dictionary<ShopItemButton, (GameObject, GameObject, GameObject)>();
@@ -256,6 +256,7 @@ public class UIManager : MonoBehaviour
     public GameObject RangedFirstSelected;
     public GameObject ThrowableFirstSelected;
 
+    public GameObject HatFirstSelected;
     public GameObject ClothesFirstSelected;
     public GameObject GlovesFirstSelected;
     public GameObject SkirtFirstSelected;
@@ -266,7 +267,8 @@ public class UIManager : MonoBehaviour
 
     public bool isSetUp = true;
 
-    private int CurrentOpen;//-7鞋子菜单  -6丝袜菜单  -5内裤菜单 -4裙子菜单  -3手套菜单 -2衣服菜单  -1服装菜单  0整备主菜单  1武器菜单  2近战武器菜单  3远程武器菜单  4投掷武器菜单
+    private const int HatMenuId = -8;
+    private int CurrentOpen;//-8头饰菜单 -7鞋子菜单  -6丝袜菜单  -5内裤菜单 -4裙子菜单  -3手套菜单 -2衣服菜单  -1服装菜单  0整备主菜单  1武器菜单  2近战武器菜单  3远程武器菜单  4投掷武器菜单
 
     private void OpenSetUp()
     {
@@ -308,6 +310,7 @@ public class UIManager : MonoBehaviour
             RegisterSetupNewBadges(MeleeMenu, weaponButtons, nameof(OpenMeleeMenu), weaponBadge);
             RegisterSetupNewBadges(RangedMenu, weaponButtons, nameof(OpenRangedMenu), weaponBadge);
             RegisterSetupNewBadges(ThrowableMenu, weaponButtons, nameof(OpenThrowableMenu), weaponBadge);
+            RegisterSetupNewBadges(HatMenu, equipButtons, nameof(OpenHatMenu), equipBadge);
             RegisterSetupNewBadges(ClothesMenu, equipButtons, nameof(OpenClothesMenu), equipBadge);
             RegisterSetupNewBadges(GlovesMenu, equipButtons, nameof(OpenGlovesMenu), equipBadge);
             RegisterSetupNewBadges(SkirtMenu, equipButtons, nameof(OpenSkirtMenu), equipBadge);
@@ -912,33 +915,35 @@ public class UIManager : MonoBehaviour
 
     #endregion
 
-    #region 衣服菜单
+    #region 头饰和衣服菜单
 
-    public void OpenClothesMenu()
+    public void OpenHatMenu() => OpenOutfitPage(HatMenu, HatFirstSelected, HatMenuId);
+    public void CloseHatMenu() => CloseOutfitPage(HatMenu, ref HatFirstSelected);
+    public void ChangeHat(int index) => playerController.ChangeEquip(GameFlowData.EquipPart.Hat, index);
+
+    public void OpenClothesMenu() => OpenOutfitPage(ClothesMenu, ClothesFirstSelected, -2);
+    public void CloseClothesMenu() => CloseOutfitPage(ClothesMenu, ref ClothesFirstSelected);
+
+    private void OpenOutfitPage(GameObject page, GameObject firstSelected, int menuId)
     {
-        ClothesMenu.SetActive(true);
+        EquipFirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? EquipFirstSelected;
+        page.SetActive(true);
         EquipMenu.SetActive(false);
-
-        CurrentOpen = -2;
+        CurrentOpen = menuId;
 
         GameFlowData.suppressNextSelectSound = true;
-
-        EquipFirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? EquipFirstSelected;
-
         EventSystem.current.SetSelectedGameObject(null);
-        EventSystem.current.SetSelectedGameObject(ClothesFirstSelected);
+        EventSystem.current.SetSelectedGameObject(firstSelected);
     }
 
-    public void CloseClothesMenu()
+    private void CloseOutfitPage(GameObject page, ref GameObject firstSelected)
     {
-        ClothesMenu.SetActive(false);
+        firstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? firstSelected;
+        page.SetActive(false);
         EquipMenu.SetActive(true);
-
         CurrentOpen = -1;
 
         GameFlowData.suppressNextSelectSound = true;
-
-        ClothesFirstSelected = SelectionRecoveryInputModule.SelectionToRemember ?? ClothesFirstSelected;
         EventSystem.current.SetSelectedGameObject(null);
         EventSystem.current.SetSelectedGameObject(EquipFirstSelected);
     }
@@ -1221,6 +1226,9 @@ public class UIManager : MonoBehaviour
                 break;
             case -7:
                 CloseShoesMenu();
+                break;
+            case HatMenuId:
+                CloseHatMenu();
                 break;
         }
 

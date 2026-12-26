@@ -20,7 +20,8 @@ public class EquippedItemMark : MonoBehaviour
         Throw,
 
 
-        RangedNone //远程武器“无”
+        RangedNone, //远程武器“无”
+        Hat
     }
 
     [Header("对应的装备类型")]
@@ -153,6 +154,9 @@ public class EquippedItemMark : MonoBehaviour
     {
         switch (equipType)
         {
+            case EquipType.Hat:
+                return data.hatIndex;
+
             case EquipType.Clothes:
                 return data.clothesIndex;
 

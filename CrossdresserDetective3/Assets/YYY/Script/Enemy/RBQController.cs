@@ -221,9 +221,18 @@ public class RBQController : MonoBehaviour
   
 
 
+    // 第一次激活时，抓取、战败或回放可能先于 Start 应用玩家的外观。
+    private bool stageSkinInitialized;
+
+    private void EnsureStageSkin()
+    {
+        if (!stageSkinInitialized)
+            StageSkin();
+    }
+
     private IEnumerator Start()
     {
-        StageSkin();
+        EnsureStageSkin();
         //RandomSkin();
 
         //frameEvent.SetRBQ_Bondage_1();
@@ -464,8 +473,7 @@ public class RBQController : MonoBehaviour
 
     public void ReadCurrentGame(PlayerController player)
     {
-
-
+        EnsureStageSkin();
         hatIndex = player.hatIndex;
         hairIndex = player.hairIndex;
         maskIndex = player.maskIndex;
@@ -509,6 +517,7 @@ public class RBQController : MonoBehaviour
     #region
     public void PlayGalleryCG(int animationType)
     {
+        EnsureStageSkin();
 
         frameEvent.SetDeadBondage_RandomEnemy();
         //frameEvent.SetDeadBondage_Bondage();//旧版固定服装
@@ -525,7 +534,8 @@ public class RBQController : MonoBehaviour
             data.InitDefaultEquip();
         }
 
-        hairIndex = hatIndex = maskIndex = 0;
+        hairIndex = maskIndex = 0;
+        hatIndex = data.hatIndex;
         clothesIndex = data.clothesIndex;
         glovesIndex = data.glovesIndex;
         pantiesIndex = data.pantiesIndex;
@@ -659,9 +669,7 @@ public class RBQController : MonoBehaviour
 
     public void StageSkin()
     {
-
-
-
+        stageSkinInitialized = true;
         switch (GameFlowData.CurrentChapter)
         {
             case 1:

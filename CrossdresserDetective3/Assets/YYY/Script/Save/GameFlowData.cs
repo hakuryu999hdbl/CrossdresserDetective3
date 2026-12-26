@@ -64,7 +64,8 @@ public static class GameFlowData
         Melee,
         Pistol,
         Rifle,
-        Throw
+        Throw,
+        Hat
     }
 
     public enum MissionType

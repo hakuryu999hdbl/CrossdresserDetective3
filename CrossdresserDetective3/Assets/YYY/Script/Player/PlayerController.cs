@@ -603,9 +603,9 @@ public class PlayerController : MonoBehaviour
 
         switch (part)
         {
-            //case GameFlowData.EquipPart.Belt:
-            //    beltIndex = index;
-            //    break;
+            case GameFlowData.EquipPart.Hat:
+                hatIndex = index;
+                break;
 
             case GameFlowData.EquipPart.Clothes:
                 clothesIndex = index;
@@ -726,10 +726,6 @@ public class PlayerController : MonoBehaviour
         }
 
 
-
-        //hairIndex = 1;
-        //hatIndex = 1;
-        //maskIndex = 1;
 
         ResolveClothesRules(part);
         RefreshAccessoryState();
@@ -890,6 +886,7 @@ public class PlayerController : MonoBehaviour
         SaveData data = SaveManager.LoadGame(GameFlowData.CurrentPlayer);
 
 
+        data.hatIndex = hatIndex;
         data.clothesIndex = clothesIndex;
         data.glovesIndex = glovesIndex;
         data.pantiesIndex = pantiesIndex;
@@ -914,6 +911,7 @@ public class PlayerController : MonoBehaviour
     {
         SaveData data = SaveManager.LoadGame(GameFlowData.CurrentPlayer);
 
+        hatIndex = data.hatIndex;
         clothesIndex = data.clothesIndex;
         glovesIndex = data.glovesIndex;
         pantiesIndex = data.pantiesIndex;

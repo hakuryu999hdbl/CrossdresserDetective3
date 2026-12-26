@@ -58,6 +58,7 @@ public class SaveData
 
 
     //服装
+    public int hatIndex; // 旧存档缺少该字段时为 0（无头饰）
     public int clothesIndex;
     public int glovesIndex;
     public int pantiesIndex;
@@ -150,6 +151,7 @@ public class SaveData
 
     public void InitDefaultEquip()
     {
+        hatIndex = 0;
         clothesIndex = 1;
         glovesIndex = 1;
         pantiesIndex = 1;
