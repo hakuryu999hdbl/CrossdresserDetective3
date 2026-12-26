@@ -542,7 +542,7 @@ public class RBQController : MonoBehaviour
         shoesIndex = data.shoesIndex;
         skirtIndex = data.skirtIndex;
         stockingsIndex = data.stockingsIndex;
-        beltIndex = PlayerController.GetBeltIndex(stockingsIndex, pantiesIndex);
+        beltIndex = OutfitRules.GetBeltIndex(clothesIndex, stockingsIndex, pantiesIndex);
         RefreshPlayerSkin();
 
 

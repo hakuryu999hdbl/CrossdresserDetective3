@@ -522,6 +522,8 @@ public class PlayerController : MonoBehaviour
 
     public void RefreshPlayerSkin()
     {
+        // 剧情帧事件也能直接改衣装，每次刷新都根据最终搭配重算吊带。
+        beltIndex = OutfitRules.GetBeltIndex(clothesIndex, stockingsIndex, pantiesIndex);
 
         frameEvent.ShowCurrentAll(
             beltIndex,
@@ -728,8 +730,6 @@ public class PlayerController : MonoBehaviour
 
 
         ResolveClothesRules(part);
-        RefreshAccessoryState();
-
 
         RefreshPlayerSkin();//换装界面调用
 
@@ -741,87 +741,26 @@ public class PlayerController : MonoBehaviour
 
     private void ResolveClothesRules(GameFlowData.EquipPart changedPart)
     {
-        // =========================
-        // 兔女郎装
-        // =========================
-        if (changedPart == GameFlowData.EquipPart.Clothes && clothesIndex == 3)
-        {
-            // 兔女郎装自动脱裙子
-            skirtIndex = 0;
+        OutfitRules.ResolveTights(ref clothesIndex, ref stockingsIndex, ref pantiesIndex, changedPart);
 
-            // 贞操锁 → 黑色蕾丝内裤
-            if (pantiesIndex == 10 || pantiesIndex == 11)
-            {
-                pantiesIndex = 1;
-            }
-        }
-
-        // 穿裙子 → 脱兔女郎装
-        if (changedPart == GameFlowData.EquipPart.Skirt && skirtIndex != 0)
+        // 兔女郎装和花嫁装占用裙子位置，后选的衣物优先。
+        if (OutfitRules.ReplacesSkirt(clothesIndex) && skirtIndex != 0)
         {
-            if (clothesIndex == 3)
-            {
+            if (changedPart == GameFlowData.EquipPart.Skirt)
                 clothesIndex = 0;
-            }
+            else
+                skirtIndex = 0;
         }
 
-
-        // =========================
-        // 内裤
-        // =========================
-        if (changedPart == GameFlowData.EquipPart.Panties)
+        // 只有兔女郎装与贞操锁互斥。
+        if (clothesIndex == OutfitRules.Bunny && (pantiesIndex == 10 || pantiesIndex == 11))
         {
-            // 玩家主动更换普通内裤/贞操锁
-            // 如果原本穿着裤袜，则脱掉裤袜
-            if (stockingsIndex == 3 && pantiesIndex != 3)
-            {
-                stockingsIndex = 0;
-            }
-
-            // 贞操锁不能和兔女郎装共存
-            if (pantiesIndex == 10 || pantiesIndex == 11)
-            {
-                if (clothesIndex == 3)
-                {
-                    clothesIndex = 0;
-                }
-            }
-        }
-
-
-        // =========================
-        // 丝袜
-        // =========================
-        if (changedPart == GameFlowData.EquipPart.Stockings)
-        {
-            // 穿裤袜
-            if (stockingsIndex == 3)
-            {
-                // 切换成裤袜专用内裤部件
-                pantiesIndex = 3;
-            }
-
-            // 注意：
-            // 普通丝袜之间切换，不再动 pantiesIndex
-            // 黑吊带丝袜 → 白丝袜，也不会莫名脱内裤
-
-            if (stockingsIndex != 3&& pantiesIndex == 3) 
-            {
+            if (changedPart == GameFlowData.EquipPart.Clothes)
                 pantiesIndex = 1;
-            }
-
+            else if (changedPart == GameFlowData.EquipPart.Panties)
+                clothesIndex = 0;
         }
     }//换装产生的冲突位置集中解决
-    private void RefreshAccessoryState()
-    {
-        beltIndex = GetBeltIndex(stockingsIndex, pantiesIndex);
-    }
-
-    public static int GetBeltIndex(int stockingsIndex, int pantiesIndex)
-    {
-        return stockingsIndex == 1 && pantiesIndex != 0 && pantiesIndex != 3 &&
-            pantiesIndex != 10 && pantiesIndex != 11 ? 1 : 0;
-    }//吊带单独处理
 
     [Header("剧情临时服装")]
     public bool isUsingStoryClothes;//如果我处于剧情关卡中，每次换装换武器，不会记录
@@ -933,9 +872,6 @@ public class PlayerController : MonoBehaviour
             Slot = data.Slot;
         }
 
-
-        // 根据已经读取出来的装备重新计算派生外观
-        RefreshAccessoryState();
 
         RefreshPlayerSkin();//初始更新皮肤
 

@@ -42,6 +42,11 @@ public static class SaveManager
         data.InitStageData();
         data.InitPurchasedItemData();
 
+        // 旧档先解决花嫁装与裤袜的冲突，再判断是否需要脱下裙子。
+        OutfitRules.ResolveTights(ref data.clothesIndex, ref data.stockingsIndex, ref data.pantiesIndex);
+        if (OutfitRules.ReplacesSkirt(data.clothesIndex))
+            data.skirtIndex = 0;
+
         return data;
 
     }//读取存档
