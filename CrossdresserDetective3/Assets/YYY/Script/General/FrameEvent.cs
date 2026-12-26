@@ -1322,6 +1322,23 @@ public class FrameEvent : MonoBehaviour
         enemyController.RefreshPlayerSkin();
     }//EnemyController初始调用【剧情】鬼龙会女会长鬼崎
 
+    public void Story_Clothes_FemaleSupervisor()
+    {
+        enemyController.Girl_hairIndex = 3;
+        enemyController.Girl_clothesIndex = 0;
+        enemyController.Girl_glovesIndex = 1;
+        enemyController.Girl_shoesIndex = 2;
+
+
+        enemyController.Girl_underwearIndex = 4;
+        enemyController.Girl_stockingsIndex = 2;
+
+        enemyController.Girl_hatIndex = 1;
+        enemyController.Girl_maskIndex = 1;
+
+        enemyController.RefreshPlayerSkin();
+    }//EnemyController初始调用【剧情】女主管
+
     #endregion
 
 

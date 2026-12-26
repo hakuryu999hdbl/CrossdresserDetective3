@@ -302,6 +302,7 @@ public class CutsceneDialogue : MonoBehaviour
     public GameObject Chikan_D;
     public GameObject Buyer_A;
     public GameObject Buyer_B;
+    public GameObject FemaleSupervisor;
 
     private void SetSpeakerStyle(string speaker)
     {
@@ -330,6 +331,7 @@ public class CutsceneDialogue : MonoBehaviour
         if (Chikan_D != null) Chikan_D.SetActive(false);
         if (Buyer_A != null) Buyer_A.SetActive(false);
         if (Buyer_B != null) Buyer_B.SetActive(false);
+        if (FemaleSupervisor != null) FemaleSupervisor.SetActive(false);
 
         switch (speaker)
         {
@@ -417,6 +419,11 @@ public class CutsceneDialogue : MonoBehaviour
             case "Thug_B":
                 if (Thug_B != null) Thug_B.SetActive(true);
                 textLabel.color = new Color32(191, 224, 117, 255);
+                break;
+
+            case "FemaleSupervisor":
+                if (FemaleSupervisor != null) FemaleSupervisor.SetActive(true);
+                textLabel.color = new Color32(255, 170, 113, 255);
                 break;
 
             case "Buyer_A":

@@ -2288,6 +2288,7 @@ public class EnemyController : MonoBehaviour
     public bool isFemaleCadre_1;//女干部A
     public bool isFemaleCadre_2;//女干部B
     public bool isOZ_1;//鬼龙会女会长鬼崎
+    public bool isFemaleSupervisor;//女主管
 
     public bool isThief;//小偷
     public bool isYakuza;//花臂黑帮分子
@@ -2830,6 +2831,11 @@ public class EnemyController : MonoBehaviour
         if (isOZ_1)
         {
             frameEvent.Story_Clothes_OZ_01();
+            return;
+        }
+        if (isFemaleSupervisor)
+        {
+            frameEvent.Story_Clothes_FemaleSupervisor();
             return;
         }
 

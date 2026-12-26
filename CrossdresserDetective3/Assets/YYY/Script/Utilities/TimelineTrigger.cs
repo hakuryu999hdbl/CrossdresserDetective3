@@ -100,9 +100,15 @@ public class TimelineTrigger : MonoBehaviour
     [Header("05_2 客舱偷听")]
     [SerializeField] private Enemy_1 chapter052BuyerA;
     [SerializeField] private Enemy_1 chapter052BuyerB;
-    private Transform chapter052PlayerParent;
-    private Vector3 chapter052EntryPosition;
-    private bool chapter052PlayerSimulated;
+
+    [Header("05_3 展示厅")]
+    [SerializeField] private Enemy_1 chapter053Supervisor;
+    [SerializeField] private Enemy_1 chapter053Guard;
+    [SerializeField] private Enemy_1 chapter053Captor;
+
+    private Transform shipInvestigationParent;
+    private Vector3 shipInvestigationEntry;
+    private bool shipInvestigationSimulated;
 
     private void Awake()
     {
@@ -164,8 +170,8 @@ public class TimelineTrigger : MonoBehaviour
         if (enteredPlayer == null)
             return;
 
-        if (Chapter == "Chapter_05_2" &&
-            (GameFlowData.CurrentChapter != 5 || GameFlowData.CurrentStage != 2 ||
+        if ((Chapter == "Chapter_05_2" || Chapter == "Chapter_05_3") &&
+            (GameFlowData.CurrentChapter != 5 || GameFlowData.CurrentStage != (Chapter == "Chapter_05_2" ? 2 : 4) ||
              GameFlowData.CurrentMissionType != GameFlowData.MissionType.Investigate ||
              enteredPlayer.isInCutscene || enteredPlayer.isDead || GameManager.instance.PlayerWin))
             return;
@@ -371,8 +377,8 @@ public class TimelineTrigger : MonoBehaviour
             PrepareChapter048();
         if (Chapter == "Chapter_05_1")
             PrepareChapter051();
-        if (Chapter == "Chapter_05_2")
-            PrepareChapter052();
+        if (Chapter == "Chapter_05_2" || Chapter == "Chapter_05_3")
+            PrepareShipInvestigation();
 
         director.time = 0;
         director.Play();
@@ -388,7 +394,7 @@ public class TimelineTrigger : MonoBehaviour
             Chapter != "Chapter_04_3" && Chapter != "Chapter_04_4" &&
             Chapter != "Chapter_04_5" && Chapter != "Chapter_04_6" &&
             Chapter != "Chapter_04_7" && Chapter != "Chapter_04_8" &&
-            Chapter != "Chapter_05_1" && Chapter != "Chapter_05_2")
+            Chapter != "Chapter_05_1" && Chapter != "Chapter_05_2" && Chapter != "Chapter_05_3")
             SetInit();
     }
 
@@ -542,19 +548,29 @@ public class TimelineTrigger : MonoBehaviour
         UIManager.instance.blackScreen.SetFadeOut();
     }
 
-    private void PrepareChapter052()
+    private void PrepareShipInvestigation()
     {
         UIManager.instance.blackScreen.SetOpaque();
         UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
-        chapter052PlayerParent = player.transform.parent;
-        chapter052EntryPosition = player.transform.position;
-        chapter052PlayerSimulated = player.rb.simulated;
+        shipInvestigationParent = player.transform.parent;
+        shipInvestigationEntry = player.transform.position;
+        shipInvestigationSimulated = player.rb.simulated;
         player.rb.simulated = false;
         player.transform.SetParent(PlayerSlot.transform, false);
         player.transform.localPosition = Vector3.zero;
         player.transform.localRotation = Quaternion.identity;
         SetPlayer_FaceLeft();
         SetPlayerAnim_Idle();
+
+        if (Chapter == "Chapter_05_3")
+        {
+            player.frameEvent.ShowSkeleton();
+            // 在激活轨第一次启用演员前关掉 AI、碰撞和战斗登记。
+            DisableChapter033ActorGameplay(chapter053Supervisor);
+            DisableChapter033ActorGameplay(chapter053Guard);
+            DisableChapter033ActorGameplay(chapter053Captor);
+            return;
+        }
 
         // 买家只在过场出现，激活前先关闭 AI、视野和战斗登记。
         PrepareChapter041Actor(chapter052BuyerA, true);
@@ -563,16 +579,43 @@ public class TimelineTrigger : MonoBehaviour
         chapter052BuyerB.SetEnemy_Idle();
     }
 
-    private void RestoreChapter052(PlayerController yan)
+    // 三条激活轨分别在出门时用 Enemy_Walking 信号初始化对应演员。
+    public void Chapter053Enter(Enemy_1 actor)
     {
-        // 自然播完和跳过都回到进舱位置，避免把玩家留在贴墙的动画位置。
-        yan.transform.SetParent(chapter052PlayerParent);
+        PrepareChapter033Actor(actor, actor != chapter053Supervisor);
+        actor.SetEnemy_Walk();
+    }
+
+    public void Chapter053Capture()
+    {
+        // 双人动画由保镖的骨架播放，会读取嫣当前的服装。
+        UIManager.instance.cutsceneDialogue.HideImmediately();
+        SetPlayer_Hide();
+        chapter053Guard.SetEnemy_Idle();
+        chapter053Supervisor.SetEnemy_Idle();
+        chapter053Captor.SetEnemy_CatchYYY();
+    }
+
+    private void RestoreShipInvestigation(PlayerController yan)
+    {
+        yan.transform.SetParent(shipInvestigationParent);
         director.gameObject.SetActive(false);
-        chapter052BuyerA.gameObject.SetActive(false);
-        chapter052BuyerB.gameObject.SetActive(false);
-        yan.transform.position = chapter052EntryPosition;
-        yan.rb.position = chapter052EntryPosition;
-        yan.rb.simulated = chapter052PlayerSimulated;
+        if (Chapter == "Chapter_05_3")
+        {
+            // 正常结算会暂停 Timeline，只有中途停止才需要还原。
+            chapter053Supervisor.gameObject.SetActive(false);
+            chapter053Guard.gameObject.SetActive(false);
+            chapter053Captor.gameObject.SetActive(false);
+            yan.playerAnimation.gameObject.SetActive(true);
+        }
+        else
+        {
+            chapter052BuyerA.gameObject.SetActive(false);
+            chapter052BuyerB.gameObject.SetActive(false);
+        }
+        yan.transform.position = shipInvestigationEntry;
+        yan.rb.position = shipInvestigationEntry;
+        yan.rb.simulated = shipInvestigationSimulated;
         SetPlayer_FaceLeft();
         SetPlayerAnim_Idle();
         UIManager.instance.cutsceneDialogue.HideImmediately();
@@ -1490,8 +1533,8 @@ public class TimelineTrigger : MonoBehaviour
             RestoreChapter048(cutscenePlayer);
         if (Chapter == "Chapter_05_1")
             RestoreChapter051(cutscenePlayer);
-        if (Chapter == "Chapter_05_2")
-            RestoreChapter052(cutscenePlayer);
+        if (Chapter == "Chapter_05_2" || Chapter == "Chapter_05_3")
+            RestoreShipInvestigation(cutscenePlayer);
 
         cutscenePlayer.ExitCutscene();
 
@@ -1510,6 +1553,23 @@ public class TimelineTrigger : MonoBehaviour
     {
         if (director == null || endsWithWin || finishingSkip)
             return;
+
+        if (Chapter == "Chapter_05_3")
+        {
+            UIManager.instance.blackScreen.SetOpaque();
+            // Evaluate 只采样轨道，跳过入场信号时也要准备好结算背景。
+            if (!chapter053Supervisor.gameObject.activeSelf)
+                PrepareChapter033Actor(chapter053Supervisor, false);
+            if (!chapter053Guard.gameObject.activeSelf)
+                PrepareChapter033Actor(chapter053Guard, true);
+            if (!chapter053Captor.gameObject.activeSelf)
+                PrepareChapter033Actor(chapter053Captor, true);
+            director.time = director.duration - 1d / 60d;
+            director.Evaluate();
+            Chapter053Capture();
+            SetWin();
+            return;
+        }
 
         if (Chapter == "Chapter_04_4" || Chapter == "Chapter_04_5" || Chapter == "Chapter_04_6")
         {
@@ -2020,7 +2080,8 @@ public class TimelineTrigger : MonoBehaviour
         if (Chapter == "Chapter_04_5" && player != null)
             player.EndCutscenePistolShot();
 
-        if (Chapter == "Chapter_04_4" || Chapter == "Chapter_04_5" || Chapter == "Chapter_04_6")
+        if (Chapter == "Chapter_04_4" || Chapter == "Chapter_04_5" ||
+            Chapter == "Chapter_04_6" || Chapter == "Chapter_05_3")
             UIManager.instance.cutsceneDialogue.HideImmediately();
 
         UIManager.instance.UnregisterTimeline(this);
