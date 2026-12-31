@@ -224,8 +224,22 @@ public class FrameEvent_Audio : MonoBehaviour
 
     }
 
+    // 机械臂转动，帧事件可随机播放或指定某一段
+    public void _SE_Machine()
+    {
+        switch (Random.Range(1, 5))
+        {
+            case 1: _SE_Machine_1(); break;
+            case 2: _SE_Machine_2(); break;
+            case 3: _SE_Machine_3(); break;
+            case 4: _SE_Machine_4(); break;
+        }
+    }
 
-
+    public void _SE_Machine_1() => audioS.PlayOneShot(AudioManager.SE_Machine_1);
+    public void _SE_Machine_2() => audioS.PlayOneShot(AudioManager.SE_Machine_2);
+    public void _SE_Machine_3() => audioS.PlayOneShot(AudioManager.SE_Machine_3);
+    public void _SE_Machine_4() => audioS.PlayOneShot(AudioManager.SE_Machine_4);
 
     //鞭打声
     public void _SE_Whip()

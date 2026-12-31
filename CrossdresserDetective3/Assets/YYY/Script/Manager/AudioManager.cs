@@ -188,6 +188,7 @@ public class AudioManager : MonoBehaviour
     public AudioClip Girl_gasping_quick1, Girl_gasping_quick2, Girl_gasping_quick3;
 
     public AudioClip SE_Steam_1, SE_Steam_2;
+    public AudioClip SE_Machine_1, SE_Machine_2, SE_Machine_3, SE_Machine_4;
 
     public AudioClip SE_Whip_1, SE_Whip_2, SE_Whip_3;
 

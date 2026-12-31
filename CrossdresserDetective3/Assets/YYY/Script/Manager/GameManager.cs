@@ -380,6 +380,14 @@ public class GameManager : MonoBehaviour
             yield break;
         }
 
+        if (GameFlowData.CurrentChapter == 5 && GameFlowData.CurrentStage == 5)
+        {
+            GameFlowData.nextAreaId = "CG_Clock";
+            GameFlowData.returnPath = null;
+            SceneManager.LoadScene("Spine");
+            yield break;
+        }
+
         LoadMissionEntry();
     }
 

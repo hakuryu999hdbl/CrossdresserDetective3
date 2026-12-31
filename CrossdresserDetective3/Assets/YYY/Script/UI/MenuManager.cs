@@ -1349,6 +1349,12 @@ public class MenuManager : MonoBehaviour
             GameFlowData.returnPath = null;
             StartSpine();
         }
+        else if (nextChapter == 5 && nextStage == 5)
+        {
+            GameFlowData.nextAreaId = "CG_Clock";
+            GameFlowData.returnPath = null;
+            StartSpine();
+        }
         //else if (nextChapter == 1 && nextStage >= 10)
         //{
         //    GameFlowData.nextAreaId = "Demo";

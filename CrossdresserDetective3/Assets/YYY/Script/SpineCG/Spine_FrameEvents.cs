@@ -64,9 +64,10 @@ public class Spine_FrameEvents : MonoBehaviour
                 break;
 
             case "CG_Clock":
-                dialogSystem.animation_number = 6;
+                dialogSystem.animation_number = 5;
                 currentAnimator = CG_Clock;
                 if (GameFlowData.returnPath != "cg") { SaveManager.UpdateThumbnail("CG_Clock"); }//非CG路径才能记录照片
+                GlobalSaveManager.UnlockCG("CG_Clock");//解锁CG
                 break;
             
             //case "CG_Mirror":
