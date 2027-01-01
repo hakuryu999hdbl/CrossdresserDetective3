@@ -110,7 +110,10 @@ public class AttackState : EnemyBaseState
         if (enemy.targetPoint != null)
         {
             if (enemy.targetPoint.CompareTag("Player"))
+            {
+                if (enemy is Enemy_3 fighter && fighter.TryStartApproach()) return;
                 enemy.AttackAction();
+            }
             if (enemy.targetPoint.CompareTag("Bomb"))
                 enemy.SkillAction();
 

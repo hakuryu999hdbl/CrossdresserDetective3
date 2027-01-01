@@ -109,6 +109,10 @@ public class Bullet : MonoBehaviour
 
         if ((hitLayerBit & hitLayer) != 0)
         {
+            // 翻滚期间伤害由 Enemy_3 拒绝，弹体也要继续飞行。
+            if (collision.TryGetComponent(out Enemy_3 fighter) && fighter.TryDodgeBullet(this))
+                return;
+
             if (destroyOnEnemyHit)
             {
                 StartCoroutine(DestroyDelay());

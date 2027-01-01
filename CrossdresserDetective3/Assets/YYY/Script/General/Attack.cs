@@ -55,6 +55,9 @@ public class Attack : MonoBehaviour
         Hit(other.GetComponentInParent<IDamageable>());
     }
 
+    // 弹体已经穿过闪避中的角色，后续 Stay 回调不再对该角色结算。下次启用时一并清空。
+    internal void IgnoreTarget(IDamageable target) => hitTargets.Add(target);
+
     internal void Hit(IDamageable target)
     {
         if (target != null && (ExclusiveTarget == null || target == ExclusiveTarget) && hitTargets.Add(target))

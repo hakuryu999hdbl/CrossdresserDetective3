@@ -629,6 +629,8 @@ public class FrameEvent : MonoBehaviour
     #region  敌人将玩家抓住/投出去
     public void OnCatchPlayer()
     {
+        // 冲锋只借用前摇动作，命中由冲锋的物理检测决定。
+        if (enemyController is Enemy_3 && enemyController.currentState is ChargeGrabState) return;
         if (enemyController != null && enemyController.IsSuspended) return;
         if (enemyController != null)
         {

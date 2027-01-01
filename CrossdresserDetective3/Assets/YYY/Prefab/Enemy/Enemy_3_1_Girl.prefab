@@ -242,14 +242,14 @@ MonoBehaviour:
   magazinePrefab_Rifle: {fileID: 0}
   magazineForceX: 2
   magazineForceY: 4
-  useChargeSkill: 0
-  chargeReadyTime: 1
-  chargeSpeed: 10
-  chargeMaxTime: 1.5
-  chargeRecoveryTime: 0.6
+  useChargeSkill: 1
+  chargeReadyTime: 0.45
+  chargeSpeed: 12
+  chargeMaxTime: 0.55
+  chargeRecoveryTime: 0.8
   chargeCooldown: 5
   chargeMinDistance: 2.5
-  chargeStopDistance: 0.4
+  chargeStopDistance: 0.1
   lastChargeTime: -999
   chargeDir: {x: 0, y: 0}
   chargeTargetX: 0
@@ -325,6 +325,16 @@ MonoBehaviour:
   - {fileID: 3258285025198013476, guid: d6923e437536f2e4498ce7f1cbd1f915, type: 3}
   - {fileID: 7068800493254173811, guid: 161acb4aaba3d4847a711cf6e0ad2e20, type: 3}
   - {fileID: 6848114934452393762, guid: 6a9baacdd0e0a8448b3498040dcb4fb3, type: 3}
+  chargeGrabMaxDistance: 6
+  useDodgeRoll: 1
+  rollApproachRange: 4.5
+  meleeDodgeChance: 0.65
+  bulletDodgeChance: 0.9
+  rollCooldown: 2.6
+  rollSpeed: 8
+  rollDuration: 0.62
+  rollRecoveryTime: 0.12
+  rollCounterRange: 1.6
 --- !u!114 &4876647139028913090
 MonoBehaviour:
   m_ObjectHideFlags: 0

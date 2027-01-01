@@ -34,7 +34,7 @@ public class EnemyController : MonoBehaviour
     public Animator anim;
     public int animState;
 
-    int attackLayer;
+    protected int attackLayer;
     int skillLayer;
     int jumpLayer;
     int deadLayer;
@@ -67,7 +67,7 @@ public class EnemyController : MonoBehaviour
     public float attackRate;//攻击冷却
     public float attackRange, skillRange;//攻击范围
     [SerializeField] private bool disableCatchAttack;
-    float nextAttack = 0;
+    protected float nextAttack = 0;
 
     public List<Transform> attackList = new List<Transform>();
 
@@ -613,9 +613,12 @@ public class EnemyController : MonoBehaviour
     public float stunTime = 2f;
     [HideInInspector] public float hitTimer;
     [HideInInspector] public EnemyBaseState stateBeforeHit;
+    // 闪光弹、电击弹和爆炸会绕过 Character.TakeDamage，翻滚时也要挡住这些直接效果。
+    private bool IsDodging => currentState is DodgeRollState roll && roll.IsDodging;
+
     public void Stun(float duration)
     {
-        if (IsBeingAssassinated) return;
+        if (IsBeingAssassinated || IsDodging) return;
         if (IsSuspended) return;
         if (isDead) return;
 
@@ -633,7 +636,7 @@ public class EnemyController : MonoBehaviour
 
     public void Shock(float duration)
     {
-        if (IsBeingAssassinated) return;
+        if (IsBeingAssassinated || IsDodging) return;
         if (IsSuspended) return;
         if (isDead) return;
 
@@ -769,7 +772,7 @@ public class EnemyController : MonoBehaviour
                (GameManager.instance == null || !GameManager.instance.gameOver);
     }
 
-    private void FixedUpdate()
+    protected virtual void FixedUpdate()
     {
         if (dashTimeRemaining <= 0f)
         {
@@ -794,7 +797,7 @@ public class EnemyController : MonoBehaviour
         dashTimeRemaining -= step;
     }
 
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
         if (IsBeingAssassinated) assassination.Cancel();
         StopDash();
@@ -1495,62 +1498,21 @@ public class EnemyController : MonoBehaviour
         ThrowCapturedPlayer();
     }
 
+    protected bool CanCatchPlayer(PlayerController player)
+    {
+        return !IsBeingAssassinated && !IsSuspended && !isDead && !isDizzy &&
+               currentState != hitState && !isCatching && capturedPlayer == null &&
+               Time.time >= nextCatchTime && player != null && !player.isSisterMode &&
+               !player.IsAssassinating && player.physicsCheck != null && player.physicsCheck.isGround &&
+               !player.isDead && !player.isHurt && !player.isCaptured && !player.isStruggling &&
+               !player.isSlide && !player.isTeleporting && !player.isInCutscene;
+    }
+
     public void StartCatchPlayer(PlayerController player)
     {
-        if (IsBeingAssassinated) return;
-        Debug.Log("[丢出帧事件] 已执行", this);
+        if (!CanCatchPlayer(player)) return;
 
-        if (IsSuspended) return;
-        if (player == null) return;
-        if (player.isSisterMode || player.IsAssassinating) return;
-
-        if (player.physicsCheck == null || !player.physicsCheck.isGround)
-            return;
-
-        if (player.isDead ||
-            player.isHurt ||
-            player.isCaptured ||
-            player.isStruggling ||
-            player.isSlide ||
-            player.isTeleporting ||
-            player.isInCutscene)
-            return;
-
-        if (isDead || IsSuspended || isDizzy || currentState == hitState)
-            return;
-        if (isCatching) return;
-        if (capturedPlayer != null) return;
-        if (Time.time < nextCatchTime) return;
-
-        // Enemy_3 只有抓取前摇正在播放时，才能真正抓住玩家。
-        // 根据截图，前摇状态名是 Catch_Ready_1。
-        //if (this is Enemy_3)
-        //{
-        //    AnimatorStateInfo info =
-        //        anim.GetCurrentAnimatorStateInfo(attackLayer);
-        //
-        //    if (!info.IsName("Catch_Ready_1") ||
-        //        anim.IsInTransition(attackLayer))
-        //    {
-        //        return;
-        //    }
-        //}
-        //
-        //// Enemy_1 只有抓取前摇正在播放时，才能真正抓住玩家。
-        //// 根据截图，前摇状态名是 Catch_Ready_1。
-        //if (this is Enemy_1)
-        //{
-        //    AnimatorStateInfo info =
-        //        anim.GetCurrentAnimatorStateInfo(attackLayer);
-        //
-        //    if (!info.IsName("Catch_Ready_2") ||
-        //        anim.IsInTransition(attackLayer))
-        //    {
-        //        return;
-        //    }
-        //}
-
-        // 必须仍处于各自的抓取前摇，才能建立抓取关系。
+        // 普通抓取仍然只接受各自前摇内的碰撞体事件。
         if (this is Enemy_1 || this is Enemy_3)
         {
             string readyState = this is Enemy_1
@@ -1567,6 +1529,14 @@ public class EnemyController : MonoBehaviour
             }
         }
 
+        CapturePlayer(player);
+        anim.SetTrigger("catchSuccess");
+        Debug.Log($"[抓取成立] {name}，已发送 catchSuccess", this);
+    }
+
+    // 普通抓取和冲锋抓投共用双方绑定及释放逻辑，各自决定命中检测和动画入口。
+    protected void CapturePlayer(PlayerController player)
+    {
         isCatching = true;
         capturedPlayer = player;
         catchStartedAt = Time.time;
@@ -1632,13 +1602,7 @@ public class EnemyController : MonoBehaviour
 
         player.transform.position = transform.position;//玩家的位置拉过去
 
-       character.skillInvulnerable = true;//技能无敌
-
-        //Debug.Log("抓住玩家：" + capturedPlayer.name);
-
-
-        anim.SetTrigger("catchSuccess");
-        Debug.Log($"[抓取成立] {name}，已发送 catchSuccess", this);
+        character.skillInvulnerable = true;//技能无敌
     }
 
 
@@ -3075,7 +3039,7 @@ public class EnemyController : MonoBehaviour
 
     public void OnBlastHit(Vector3 blastPos, float force)
     {
-        if (IsBeingAssassinated) return;
+        if (IsBeingAssassinated || IsDodging) return;
         if (IsSuspended) return;
         if (rb == null) return;
 
