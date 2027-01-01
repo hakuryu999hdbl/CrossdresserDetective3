@@ -50,18 +50,18 @@ public class GameManager : MonoBehaviour
     public GameObject JapaneseHotel_1, JapaneseHotel_2;
     public GameObject Ship_1, Ship_2, Ship_3;
 
-    private static (int Ship, MissionType Mode) ShipStage => CurrentStage switch
+    private static MissionType ShipMission => CurrentStage switch
     {
-        1  => (1, MissionType.Escape),
-        2  => (1, MissionType.Investigate),
-        3  => (1, MissionType.Rescue),
-        4  => (2, MissionType.Investigate),
-        5  => (2, MissionType.Escape),
-        6  => (2, MissionType.Rescue),
-        7  => (3, MissionType.Escape),
-        8  => (3, MissionType.Investigate),
-        9  => (3, MissionType.Rescue),
-        10 => (1, MissionType.Eliminate),
+        1  => MissionType.Escape,
+        2  => MissionType.Investigate,
+        3  => MissionType.Rescue,
+        4  => MissionType.Investigate,
+        5  => MissionType.Escape,
+        6  => MissionType.Rescue,
+        7  => MissionType.Escape,
+        8  => MissionType.Investigate,
+        9  => MissionType.Rescue,
+        10 => MissionType.Eliminate,
         _ => throw new ArgumentOutOfRangeException(nameof(CurrentStage))
     };
 
@@ -250,13 +250,50 @@ public class GameManager : MonoBehaviour
                 }       
                 break;
             case 5:
-                LoadMap(ShipStage.Ship switch
+                // 默认白天。要改成夜晚，在对应关卡的 LoadMap 后加上这两行：
+                // skyboxSample.Night();
+                // Light_Night.SetActive(true);
+                switch (CurrentStage)
                 {
-                    1 => Ship_1,
-                    2 => Ship_2,
-                    3 => Ship_3,
-                    _ => throw new InvalidOperationException()
-                });
+                    case 1:
+                    case 2:
+                    case 3:
+                        LoadMap(Ship_1);
+                        break;
+
+                    case 4:
+                        LoadMap(Ship_2);
+                        break;
+
+                    case 5:
+                        LoadMap(Ship_2);
+                        skyboxSample.Night();//晚上关卡单独指定
+                        Light_Night.SetActive(true);//夜间灯光
+                        break;
+
+                    case 6:
+                        LoadMap(Ship_2);
+                        break;
+
+                    case 7:
+                        LoadMap(Ship_3);
+                        break;
+
+                    case 8:
+                        LoadMap(Ship_3);
+                        break;
+
+                    case 9:
+                        LoadMap(Ship_3);
+                        break;
+
+                    case 10:
+                        LoadMap(Ship_1);
+                        break;
+
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(CurrentStage));
+                }
                 break;
         }
 
@@ -412,12 +449,14 @@ public class GameManager : MonoBehaviour
     public RoomManager roomManager;
     private bool escapeInitialized;
 
+    public static bool HasShipOpening => CurrentChapter == 5 && (CurrentStage == 1 || CurrentStage == 5);
+
     public static bool IsEscapeStage =>
         (CurrentChapter == 1 && (CurrentStage == 1 || CurrentStage == 2)) ||
         (CurrentChapter == 2 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
         (CurrentChapter == 3 && (CurrentStage == 1 || CurrentStage == 10)) ||
         (CurrentChapter == 4 && CurrentStage == 7) ||
-        (CurrentChapter == 5 && ShipStage.Mode == MissionType.Escape);
+        (CurrentChapter == 5 && ShipMission == MissionType.Escape);
 
     public static bool IsDirectRescueStage =>
         CurrentStage == 9 && (CurrentChapter == 2 || CurrentChapter == 3);
@@ -433,7 +472,7 @@ public class GameManager : MonoBehaviour
         (CurrentChapter == 2 && (CurrentStage == 6 || CurrentStage == 7)) ||
         (CurrentChapter == 3 && (CurrentStage == 6 || CurrentStage == 7)) ||
         (CurrentChapter == 4 && (CurrentStage == 1 || CurrentStage == 2 || CurrentStage == 10)) ||
-        (CurrentChapter == 5 && ShipStage.Mode == MissionType.Eliminate);
+        (CurrentChapter == 5 && ShipMission == MissionType.Eliminate);
 
     private bool directRescueInitialized;
     private bool mapLoaded;
@@ -478,7 +517,7 @@ public class GameManager : MonoBehaviour
         {
             ShowMissionUI();
             // 先启用 escapeRoot 并设置出生点，过场结束时不再重置玩家位置。
-            if (CurrentChapter == 5 && CurrentStage == 1)
+            if (HasShipOpening)
                 StartCoroutine(PlayOpeningAfterStartup());
         }
     }
@@ -528,9 +567,9 @@ public class GameManager : MonoBehaviour
         switch (GameFlowData.CurrentChapter)
         {
             case 5:
-                if (ShipStage.Mode == MissionType.Investigate)
+                if (ShipMission == MissionType.Investigate)
                     ShowClue();
-                else if (ShipStage.Mode == MissionType.Rescue)
+                else if (ShipMission == MissionType.Rescue)
                     ShowRescue();
                 break;
             case 1:

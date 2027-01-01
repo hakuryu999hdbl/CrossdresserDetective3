@@ -106,6 +106,16 @@ public class TimelineTrigger : MonoBehaviour
     [SerializeField] private Enemy_1 chapter053Guard;
     [SerializeField] private Enemy_1 chapter053Captor;
 
+    [Header("05_4 拍卖会")]
+    [SerializeField] private Enemy_1 chapter054MC;
+    [SerializeField] private Enemy_1 chapter054BuyerA;
+    [SerializeField] private Enemy_1 chapter054BuyerB;
+    [SerializeField] private Enemy_1 chapter054BuyerC;
+    private bool chapter054PlayerSimulated;
+    private Coroutine chapter054Counter;
+    private Spine.Unity.SkeletonMecanim chapter054Rig;
+    private Spine.Unity.UpdateTiming chapter054Timing;
+
     private Transform shipInvestigationParent;
     private Vector3 shipInvestigationEntry;
     private bool shipInvestigationSimulated;
@@ -144,7 +154,7 @@ public class TimelineTrigger : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (Chapter == "Chapter_04_1" || Chapter == "Chapter_05_1")
+        if (Chapter == "Chapter_04_1" || Chapter == "Chapter_05_1" || Chapter == "Chapter_05_4")
             return;
 
         if (Chapter == "Chapter_04_2" &&
@@ -215,7 +225,8 @@ public class TimelineTrigger : MonoBehaviour
     public bool TryStartOpening(PlayerController enteredPlayer)
     {
         bool isOpening = (Chapter == "Chapter_04_1" && IsChapter041Stage) ||
-            (Chapter == "Chapter_05_1" && GameFlowData.CurrentChapter == 5 && GameFlowData.CurrentStage == 1);
+            (Chapter == "Chapter_05_1" && GameFlowData.CurrentChapter == 5 && GameFlowData.CurrentStage == 1) ||
+            (Chapter == "Chapter_05_4" && GameFlowData.CurrentChapter == 5 && GameFlowData.CurrentStage == 5);
         if (!isOpening || alreadyTriggered || director == null)
             return false;
 
@@ -379,6 +390,8 @@ public class TimelineTrigger : MonoBehaviour
             PrepareChapter051();
         if (Chapter == "Chapter_05_2" || Chapter == "Chapter_05_3")
             PrepareShipInvestigation();
+        if (Chapter == "Chapter_05_4")
+            PrepareChapter054();
 
         director.time = 0;
         director.Play();
@@ -394,7 +407,8 @@ public class TimelineTrigger : MonoBehaviour
             Chapter != "Chapter_04_3" && Chapter != "Chapter_04_4" &&
             Chapter != "Chapter_04_5" && Chapter != "Chapter_04_6" &&
             Chapter != "Chapter_04_7" && Chapter != "Chapter_04_8" &&
-            Chapter != "Chapter_05_1" && Chapter != "Chapter_05_2" && Chapter != "Chapter_05_3")
+            Chapter != "Chapter_05_1" && Chapter != "Chapter_05_2" && Chapter != "Chapter_05_3" &&
+            Chapter != "Chapter_05_4")
             SetInit();
     }
 
@@ -544,6 +558,135 @@ public class TimelineTrigger : MonoBehaviour
         yan.rb.simulated = chapter051PlayerSimulated;
         SetPlayer_FaceRight();
         SetPlayerAnim_Idle();
+        UIManager.instance.cutsceneDialogue.HideImmediately();
+        UIManager.instance.blackScreen.SetFadeOut();
+    }
+
+    private void PrepareChapter054()
+    {
+        UIManager.instance.blackScreen.SetOpaque();
+        UIManager.instance.cutsceneDialogue.LoadDialogue(Chapter);
+        chapter054PlayerSimulated = player.rb.simulated;
+        player.rb.simulated = false;
+        SetPlayer_Hide();
+
+        // 在激活轨播放前关闭 AI、物理和战斗登记。两名保镖的站位只由本段位置轨改动。
+        PrepareAuctionActor(chapter054MC, true);
+        PrepareAuctionActor(chapter054BuyerA, true);
+        PrepareAuctionActor(chapter054BuyerB, true);
+        PrepareAuctionActor(chapter054BuyerC, false);
+    }
+
+    private static void PrepareAuctionActor(Enemy_1 actor, bool faceRight)
+    {
+        PrepareChapter041Actor(actor, faceRight);
+        actor.SetEnemy_Idle();
+    }
+
+    // 与第二座钟的激活轨结束和第 19 句 ShowText 同帧。
+    public void Chapter054Counterattack()
+    {
+        if (player == null || chapter054Counter != null || chapter054Rig != null)
+            return;
+
+        // 客房入镜时由 Enemy_Turn 转向右侧的钟。蹲下结束后，合体动画从朝左的首帧开始。
+        SetChapter033Facing(chapter054BuyerC, false);
+        var rig = chapter054BuyerC.frameEvent.GetComponent<Spine.Unity.SkeletonMecanim>();
+        var clip = rig.Skeleton.Data.FindAnimation("FatMan/FatMan_Assassinated_YYY");
+        if (clip == null)
+        {
+            Debug.LogError("05_4 找不到 FatMan_Assassinated_YYY", this);
+            chapter054BuyerC.gameObject.SetActive(false);
+            ShowChapter054Player(player);
+            return;
+        }
+
+        chapter054BuyerC.ReadCurrentGame(player);
+        chapter054Rig = rig;
+        chapter054Timing = rig.UpdateTiming;
+        chapter054BuyerC.anim.enabled = false;
+        rig.UpdateTiming = Spine.Unity.UpdateTiming.ManualUpdate;
+        chapter054Counter = StartCoroutine(PlayChapter054Counter(clip));
+    }
+
+    private System.Collections.IEnumerator PlayChapter054Counter(Spine.Animation clip)
+    {
+        // 只采样合体动画和音效。不要进入 AssassinationZone 的命中、计分或输入恢复流程。
+        var skeleton = chapter054Rig.Skeleton;
+        var events = new Spine.ExposedList<Spine.Event>();
+        skeleton.SetToSetupPose();
+        double start = director.time;
+        float last = -1f;
+        while (true)
+        {
+            float time = Mathf.Clamp((float)(director.time - start), 0f, clip.Duration);
+            events.Clear();
+            skeleton.Update(last < 0f ? 0f : time - last);
+            clip.Apply(skeleton, last, time, false, events, 1f, Spine.MixBlend.Setup, Spine.MixDirection.In);
+            skeleton.UpdateWorldTransform(last < 0f ? Spine.Skeleton.Physics.Reset : Spine.Skeleton.Physics.Update);
+            foreach (var cue in events)
+            {
+                string key = cue.Data.Name;
+                if (key == "AssassinationHit" || key == "EndAssassination") continue;
+                if (chapter054BuyerC.frameEvent_Audio != null)
+                    chapter054BuyerC.frameEvent_Audio.PlayAssassinationCue(key);
+            }
+
+            if (time >= clip.Duration) break;
+            last = time;
+            yield return null;
+        }
+
+        // 买家保持倒地末帧，隐藏合体骨架中的嫣，再显示真正的玩家。
+        foreach (var slot in skeleton.Slots)
+            if (slot.Data.Name.StartsWith("YYY_", System.StringComparison.Ordinal))
+                slot.Attachment = null;
+        ShowChapter054Player(player);
+        chapter054Counter = null;
+    }
+
+    private void ShowChapter054Player(PlayerController yan)
+    {
+        // PlayerSlot 标记第二座钟旁的收招点，跳过时也从同一位置开始逃脱。
+        Vector3 exit = PlayerSlot.transform.position;
+        // 此时刚体尚未启用，用胶囊的尺寸和偏移计算脚底，不能直接读取 bounds。
+        RaycastHit2D ground = Physics2D.Raycast(exit, Vector2.down, 2f, yan.physicsCheck.groundLayer);
+        if (ground.collider != null && !ground.collider.isTrigger)
+        {
+            float footOffset = (yan.coll.size.y * 0.5f - yan.coll.offset.y) * yan.transform.lossyScale.y;
+            exit.y = ground.point.y + footOffset;
+            yan.physicsCheck.isGround = true;
+        }
+        yan.transform.position = exit;
+        yan.rb.position = exit;
+        yan.rb.velocity = Vector2.zero;
+        SetPlayer_FaceLeft();
+        yan.playerAnimation.gameObject.SetActive(true);
+        yan.frameEvent.ShowSkeleton();
+        // 重新激活 Animator 后恢复着地参数，防止 Any State 切到空中动作。
+        yan.playerAnimation.EnterCutsceneIdle();
+    }
+
+    private void RestoreChapter054(PlayerController yan)
+    {
+        if (chapter054Counter != null)
+        {
+            StopCoroutine(chapter054Counter);
+            chapter054Counter = null;
+        }
+        chapter054MC.gameObject.SetActive(false);
+        chapter054BuyerA.gameObject.SetActive(false);
+        chapter054BuyerB.gameObject.SetActive(false);
+        chapter054BuyerC.gameObject.SetActive(false);
+        if (chapter054Rig != null)
+        {
+            chapter054Rig.UpdateTiming = chapter054Timing;
+            chapter054BuyerC.anim.enabled = true;
+            chapter054Rig = null;
+        }
+        ShowChapter054Player(yan);
+        yan.rb.simulated = chapter054PlayerSimulated;
+        director.gameObject.SetActive(false);
         UIManager.instance.cutsceneDialogue.HideImmediately();
         UIManager.instance.blackScreen.SetFadeOut();
     }
@@ -1535,6 +1678,8 @@ public class TimelineTrigger : MonoBehaviour
             RestoreChapter051(cutscenePlayer);
         if (Chapter == "Chapter_05_2" || Chapter == "Chapter_05_3")
             RestoreShipInvestigation(cutscenePlayer);
+        if (Chapter == "Chapter_05_4")
+            RestoreChapter054(cutscenePlayer);
 
         cutscenePlayer.ExitCutscene();
 
@@ -1590,7 +1735,7 @@ public class TimelineTrigger : MonoBehaviour
 
         if (Chapter == "Chapter_04_1" || Chapter == "Chapter_04_2" ||
             Chapter == "Chapter_04_3" || Chapter == "Chapter_04_8" ||
-            Chapter == "Chapter_05_1" || Chapter == "Chapter_05_2")
+            Chapter == "Chapter_05_1" || Chapter == "Chapter_05_2" || Chapter == "Chapter_05_4")
         {
             UIManager.instance.blackScreen.SetOpaque();
             director.Stop();
