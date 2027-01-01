@@ -10,6 +10,7 @@ public class Spine_FrameEvents : MonoBehaviour
     public Animator CG_Fera;
     public Animator CG_Bomb;
     public Animator CG_Clock;
+    public Animator CG_Mirror;
     public Animator CG_Reunion_1;
 
 
@@ -70,9 +71,15 @@ public class Spine_FrameEvents : MonoBehaviour
                 GlobalSaveManager.UnlockCG("CG_Clock");//解锁CG
                 break;
             
-            //case "CG_Mirror":
-            //    currentAnimator = CG_Mirror;
-            //    break;
+            case GameFlowData.MirrorCG:
+                dialogSystem.animation_number = 6;
+                currentAnimator = CG_Mirror;
+                if (GameFlowData.returnPath != "cg")
+                {
+                    SaveManager.UpdateThumbnail(GameFlowData.MirrorCG);
+                    GlobalSaveManager.UnlockCG(GameFlowData.MirrorCG);
+                }
+                break;
 
         }
 

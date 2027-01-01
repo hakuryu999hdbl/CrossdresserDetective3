@@ -392,40 +392,7 @@ public class GameManager : MonoBehaviour
         // 加载之前才恢复正常时间
         Time.timeScale = 1f;
 
-        // 2-2 开头先播放剧情 CG，结束后由 DialogSystem 进入 Level。
-        if (GameFlowData.CurrentChapter == 2 && GameFlowData.CurrentStage == 2)
-        {
-            GameFlowData.nextAreaId = "CG_Fera";
-            GameFlowData.returnPath = null;
-            SceneManager.LoadScene("Spine");
-            yield break;
-        }
-
-        if (GameFlowData.CurrentChapter == 2 && GameFlowData.CurrentStage == 10)
-        {
-            GameFlowData.nextAreaId = "CG_Reunion_1";
-            GameFlowData.returnPath = null;
-            SceneManager.LoadScene("Spine");
-            yield break;
-        }
-
-        if (GameFlowData.CurrentChapter == 3 && GameFlowData.CurrentStage == 9)
-        {
-            GameFlowData.nextAreaId = "CG_Bomb";
-            GameFlowData.returnPath = null;
-            SceneManager.LoadScene("Spine");
-            yield break;
-        }
-
-        if (GameFlowData.CurrentChapter == 5 && GameFlowData.CurrentStage == 5)
-        {
-            GameFlowData.nextAreaId = "CG_Clock";
-            GameFlowData.returnPath = null;
-            SceneManager.LoadScene("Spine");
-            yield break;
-        }
-
-        LoadMissionEntry();
+        GameFlowData.LoadStageStart();
     }
 
     #endregion

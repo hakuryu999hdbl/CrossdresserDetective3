@@ -81,6 +81,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(3, Resources.Load<TextAsset>("TXT_Japanese/J_CG_03"));
                 textAssets.Add(4, Resources.Load<TextAsset>("TXT_Japanese/J_CG_04"));
                 textAssets.Add(5, Resources.Load<TextAsset>("TXT_Japanese/J_CG_05"));
+                textAssets.Add(6, Resources.Load<TextAsset>("TXT_Japanese/J_CG_06"));
 
                 break;
             case 1:
@@ -92,6 +93,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(3, Resources.Load<TextAsset>("TXT_Simplified_Chinese/C1_CG_03"));
                 textAssets.Add(4, Resources.Load<TextAsset>("TXT_Simplified_Chinese/C1_CG_04"));
                 textAssets.Add(5, Resources.Load<TextAsset>("TXT_Simplified_Chinese/C1_CG_05"));
+                textAssets.Add(6, Resources.Load<TextAsset>("TXT_Simplified_Chinese/C1_CG_06"));
 
                 break;
             case 2:
@@ -103,6 +105,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(3, Resources.Load<TextAsset>("TXT_Traditional_Chinese/C2_CG_03"));
                 textAssets.Add(4, Resources.Load<TextAsset>("TXT_Traditional_Chinese/C2_CG_04"));
                 textAssets.Add(5, Resources.Load<TextAsset>("TXT_Traditional_Chinese/C2_CG_05"));
+                textAssets.Add(6, Resources.Load<TextAsset>("TXT_Traditional_Chinese/C2_CG_06"));
 
                 break;
             case 3:
@@ -114,6 +117,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(3, Resources.Load<TextAsset>("TXT_English/E_CG_03"));
                 textAssets.Add(4, Resources.Load<TextAsset>("TXT_English/E_CG_04"));
                 textAssets.Add(5, Resources.Load<TextAsset>("TXT_English/E_CG_05"));
+                textAssets.Add(6, Resources.Load<TextAsset>("TXT_English/E_CG_06"));
                 break;
             case 4:
                 //剧情开头
@@ -124,6 +128,7 @@ public class DialogSystem : MonoBehaviour
                 textAssets.Add(3, Resources.Load<TextAsset>("TXT_Korean/K_CG_03"));
                 textAssets.Add(4, Resources.Load<TextAsset>("TXT_Korean/K_CG_04"));
                 textAssets.Add(5, Resources.Load<TextAsset>("TXT_Korean/K_CG_05"));
+                textAssets.Add(6, Resources.Load<TextAsset>("TXT_Korean/K_CG_06"));
                 break;
         }
 
@@ -200,6 +205,7 @@ public class DialogSystem : MonoBehaviour
     public GameObject Underling;
     public GameObject Buyer_A;
     public GameObject Buyer_B;
+    public GameObject Owner;
 
     IEnumerator SetTextUI()
     {
@@ -224,6 +230,7 @@ public class DialogSystem : MonoBehaviour
         Underling.SetActive(false);
         Buyer_A.SetActive(false);
         Buyer_B.SetActive(false);
+        Owner.SetActive(false);
 
         switch (line)
         {
@@ -274,6 +281,13 @@ public class DialogSystem : MonoBehaviour
                 BlackNameboard.SetActive(true);
                 Buyer_B.SetActive(true);
                 textLabel.color = new Color32(131, 225, 231, 255);
+                index++;
+                break;
+
+            case "Owner":
+                BlackNameboard.SetActive(true);
+                Owner.SetActive(true);
+                textLabel.color = new Color32(255, 176, 128, 255);
                 index++;
                 break;
 
@@ -355,7 +369,8 @@ public class DialogSystem : MonoBehaviour
             else if (GameFlowData.nextAreaId == "CG_Fera" ||
                      GameFlowData.nextAreaId == "CG_Reunion_1" ||
                      GameFlowData.nextAreaId == "CG_Bomb" ||
-                     GameFlowData.nextAreaId == "CG_Clock")
+                     GameFlowData.nextAreaId == "CG_Clock" ||
+                     GameFlowData.nextAreaId == GameFlowData.MirrorCG)
             {
                 GameFlowData.LoadMissionEntry();
             }

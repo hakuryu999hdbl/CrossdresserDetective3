@@ -20,6 +20,7 @@ public static class GameFlowData
     public static bool suppressNextSelectSound = false;//二级菜单按钮选中声音吞掉
     public static bool suppressNextClickSound = false;//商店购买声音吞掉
 
+    public const string MirrorCG = "CG_Mirror";
     public const string SetupScene = "MissionSetup";
     public const string LevelScene = "Level";
 
@@ -43,6 +44,27 @@ public static class GameFlowData
         bool fromGallery = MissionSetupSource == SetupSource.CG;
         MissionSetupSource = SetupSource.Menu;
         SceneManager.LoadScene(fromGallery ? "CG" : LevelScene);
+    }
+
+    // 选关和通关后进入下一关共用此入口。重试、看完剧情时直接调用 LoadMissionEntry。
+    public static void LoadStageStart()
+    {
+        returnPath = null;
+        nextAreaId = (CurrentChapter, CurrentStage) switch
+        {
+            (1, 1) => "Introduce",
+            (2, 2) => "CG_Fera",
+            (2, 10) => "CG_Reunion_1",
+            (3, 9) => "CG_Bomb",
+            (5, 5) => "CG_Clock",
+            (5, 7) => MirrorCG,
+            _ => null
+        };
+
+        if (nextAreaId != null)
+            SceneManager.LoadScene("Spine");
+        else
+            LoadMissionEntry();
     }
 
     public static void LoadMissionEntry()

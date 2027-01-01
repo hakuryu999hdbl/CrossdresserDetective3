@@ -825,11 +825,6 @@ public class MenuManager : MonoBehaviour
 
     }//跳转Spine场景（开头就是Spine动画章节）
 
-    private void StartSpine()
-    {
-        SceneManager.LoadScene("Spine");
-    }
-
     #endregion
 
 
@@ -1325,46 +1320,7 @@ public class MenuManager : MonoBehaviour
 
         Debug.Log("进入：章节" + nextChapter + "关卡" + nextStage);
 
-        //特殊情况的主线需要单独先进入AVG
-        // Demo限制：第一章只开放1~10关
-        if (nextChapter == 1 && nextStage == 1)
-        {
-            GameFlowData.nextAreaId = "Introduce";
-            StartSpine();
-        }
-        else if (nextChapter == 2 && nextStage == 2)
-        {
-            GameFlowData.nextAreaId = "CG_Fera";
-            StartSpine();
-        }
-        else if (nextChapter == 2 && nextStage == 10)
-        {
-            GameFlowData.nextAreaId = "CG_Reunion_1";
-            GameFlowData.returnPath = null;
-            StartSpine();
-        }
-        else if (nextChapter == 3 && nextStage == 9)
-        {
-            GameFlowData.nextAreaId = "CG_Bomb";
-            GameFlowData.returnPath = null;
-            StartSpine();
-        }
-        else if (nextChapter == 5 && nextStage == 5)
-        {
-            GameFlowData.nextAreaId = "CG_Clock";
-            GameFlowData.returnPath = null;
-            StartSpine();
-        }
-        //else if (nextChapter == 1 && nextStage >= 10)
-        //{
-        //    GameFlowData.nextAreaId = "Demo";
-        //    StartSpine();
-        //}
-        else
-        {
-            GameFlowData.LoadMissionEntry();
-        }
-
+        GameFlowData.LoadStageStart();
     }
 
 
