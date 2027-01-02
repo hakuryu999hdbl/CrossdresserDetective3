@@ -825,7 +825,7 @@ public class FrameEvent : MonoBehaviour
 
         area.SetActive(true);
         // Enemy_3 的贴身踢击在第 0.5 秒才开判定。双方静止时刚体可能已经休眠，收不到 TriggerStay。
-        if (enemyController is Enemy_3) enemyController.rb.WakeUp();
+        if (enemyController is Enemy_3 || enemyController is Enemy_6) enemyController.rb.WakeUp();
 
         yield return new WaitForSeconds(0.2f);
 

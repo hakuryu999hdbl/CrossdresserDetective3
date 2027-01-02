@@ -931,7 +931,7 @@ public class PlayerController : MonoBehaviour
         frameEvent_Audio._Voice_StopLoop();//打断循环呻吟
         frameEvent_Audio._Voice_Mute();//再次触发的时候循环声也屏蔽
 
-        if (catchingEnemy is Enemy_1)
+        if (catchingEnemy != null && catchingEnemy.UsesStruggleGrab)
         {
             //被抓的时候就需要升级虚弱，最大不超过3
             weakness = Mathf.Min(weakness + 1, 3);
@@ -1349,7 +1349,7 @@ public class PlayerController : MonoBehaviour
     public void PlayerDead()
     {
         if (IsAssassinating) return;
-        if (catchingEnemy is Enemy_1)
+        if (catchingEnemy != null && catchingEnemy.UsesStruggleGrab)
         {
             UIManager.instance.RemoveBondageUnlocker();//移除开锁器
         }

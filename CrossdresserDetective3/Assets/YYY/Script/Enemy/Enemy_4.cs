@@ -60,6 +60,9 @@ public class Enemy_4 : EnemyController
         UpdateBlockRecovery();
     }
 
+    // 由正在执行的技能接管朝向和动作时，仍然消耗同一条格挡槽。
+    protected virtual bool MaintainGuardAction => false;
+
     public override bool TryHandleIncomingAttack(Attack attack)
     {
         if (IsSuspended) return true;
@@ -80,7 +83,7 @@ public class Enemy_4 : EnemyController
    
 
         // 新增：格挡之前先记录攻击者
-        AcquireAttackerAsTarget(attack);
+        if (!MaintainGuardAction) AcquireAttackerAsTarget(attack);
 
         bool hadBlock = currentBlockValue > 0f;
         currentBlockValue = attack.IsPlayerKatanaStrike
@@ -100,6 +103,12 @@ public class Enemy_4 : EnemyController
             anim.SetInteger("skillState", 0);
 
             return false;
+        }
+
+        if (MaintainGuardAction)
+        {
+            SetSpark();
+            return true;
         }
 
         // 已经处于防御或反击过程

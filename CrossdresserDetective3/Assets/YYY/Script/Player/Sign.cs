@@ -19,8 +19,9 @@ public class Sign : MonoBehaviour
     private bool ShowStrugglePrompt =>
     playerController != null &&
     playerController.isCaptured &&
-    playerController.catchingEnemy is Enemy_1 &&
-    playerController.isStruggling;//检测抓住玩家的是Enemy_1/Enemy_3
+    playerController.catchingEnemy != null &&
+    playerController.catchingEnemy.UsesStruggleGrab &&
+    playerController.isStruggling;
 
 
     public GameObject Interact_Hide; // 手机端交互按钮

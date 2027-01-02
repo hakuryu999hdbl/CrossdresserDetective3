@@ -73,6 +73,8 @@ public class EnemyController : MonoBehaviour
     public float attackRate;//攻击冷却
     public float attackRange, skillRange;//攻击范围
     [SerializeField] private bool disableCatchAttack;
+    internal bool UsesStruggleGrab => this is Enemy_1 || this is Enemy_6;
+    protected bool CanUseStruggleGrab => UsesStruggleGrab && !disableCatchAttack;
     protected float nextAttack = 0;
 
     public List<Transform> attackList = new List<Transform>();
@@ -1009,7 +1011,7 @@ public class EnemyController : MonoBehaviour
                 PlayerController player = GameManager.instance.player;
 
                 bool playerAlreadyCaptured = player != null && (player.isCaptured || player.IsAssassinating || player.isStruggling);
-                bool canUseCatchAttack = this is Enemy_1 && !disableCatchAttack && player != null;
+                bool canUseCatchAttack = CanUseStruggleGrab && player != null;
 
                 // 姐姐不能被抓，优先于拘束和低血量随机抓取。
                 if (player != null && player.isSisterMode)
@@ -1027,7 +1029,7 @@ public class EnemyController : MonoBehaviour
 
                     Debug.Log("玩家已经被其他敌人抓住,只能触发attack");
                 }
-                // 玩家处于拘束时，Enemy_1 只使用抓取，与任务模式无关。
+                // 能触发挣扎的敌人优先抓取拘束中的玩家。
                 else if (canUseCatchAttack && player.isBondage)
                 {
                     StartCatchAttack();//开启抓取
@@ -1035,7 +1037,6 @@ public class EnemyController : MonoBehaviour
                 else
                 {
 
-                    //目前只有Enemy_1随机抓取,别的敌人要么远程攻击要么特殊攻击
                     if (canUseCatchAttack)
                     {
 
@@ -1526,9 +1527,9 @@ public class EnemyController : MonoBehaviour
         if (!CanCatchPlayer(player)) return;
 
         // 普通抓取仍然只接受各自前摇内的碰撞体事件。
-        if (this is Enemy_1 || this is Enemy_3)
+        if (UsesStruggleGrab || this is Enemy_3)
         {
-            string readyState = this is Enemy_1
+            string readyState = UsesStruggleGrab
                 ? "Catch_Ready_2"
                 : "Catch_Ready_1";
 
@@ -1554,7 +1555,7 @@ public class EnemyController : MonoBehaviour
         capturedPlayer = player;
         catchStartedAt = Time.time;
         catchReadyStateHash = anim.GetCurrentAnimatorStateInfo(attackLayer).fullPathHash;
-        waitingForCatchAnimation = this is Enemy_1 || this is Enemy_3;
+        waitingForCatchAnimation = UsesStruggleGrab || this is Enemy_3;
 
         // ★ 抓取成立的瞬间就建立双方关系
         player.catchingEnemy = this;
@@ -1578,8 +1579,7 @@ public class EnemyController : MonoBehaviour
 
         frameEvent_Audio._Attack_pick();//抓取声
 
-        // Enemy_1 抓取时剥衣；Enemy_3 保留衣服。
-        if (this is Enemy_1)
+        if (UsesStruggleGrab)
         {
             capturedPlayer.frameEvent.SetCatch_1();//所有抓取都先把主角裙子内裤吊带去掉
         }
@@ -1668,8 +1668,7 @@ public class EnemyController : MonoBehaviour
 
     public void StartPlayerStruggle()
     {
-        // 只有 Enemy_1 开启挣扎。
-        if (!(this is Enemy_1)) return;
+        if (!UsesStruggleGrab) return;
 
         if (IsSuspended) return;
         if (!isCatching || capturedPlayer == null)

@@ -112,6 +112,7 @@ public class AttackState : EnemyBaseState
             if (enemy.targetPoint.CompareTag("Player"))
             {
                 if (enemy is Enemy_3 fighter && fighter.TryStartApproach()) return;
+                if (enemy is Enemy_6 guard && guard.TryStartApproach()) return;
                 enemy.AttackAction();
             }
             if (enemy.targetPoint.CompareTag("Bomb"))

@@ -12,6 +12,7 @@ public sealed class AssassinationZone : MonoBehaviour
     private string VictimClip => victim switch
     {
         Victim.Girl => "GIrl/Girl_Assassinated_YYY", // 工程中的目录确实是 GIrl
+        Victim.Man when enemy is Enemy_6 => "Man/Man_BlackMan_Assassinated_YYY",
         Victim.Man => "Man/Man_Assassinated_YYY",
         Victim.FatMan => "FatMan/FatMan_Assassinated_YYY",
         _ => "YYY/YYY_Assassinated_YYY_1"
