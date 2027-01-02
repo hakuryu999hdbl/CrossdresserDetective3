@@ -13,26 +13,15 @@ public sealed class DodgeRollState : EnemyBaseState
 
     internal bool IsDodging => phase == Phase.Roll;
 
-    internal bool TryBegin(Enemy_3 enemy, PlayerController target, bool melee)
+    internal bool TryBegin(Enemy_3 enemy, PlayerController target)
     {
         fighter = enemy;
-        float dx = target.rb.position.x - enemy.rb.position.x;
-        float distance = Mathf.Abs(dx);
-        direction = Mathf.Sign(dx);
-
-        // 贴身时翻到对侧，远一点的近战往后撤。躲子弹时向前贴近，留出反击距离。
-        float travel = enemy.rollSpeed * enemy.rollDuration;
-        if (distance <= enemy.rollCounterRange)
-            travel = Mathf.Min(travel, distance + 1f);
-        else if (melee)
-            direction = -direction;
-        else
-            travel = Mathf.Min(travel, distance - 0.8f);
-
-        if (travel <= 0f || !CanMove(Mathf.Min(travel, 0.5f))) return false;
+        // 起手时确定后撤方向，玩家换边也不折返。贴身闪避同样使用完整翻滚速度。
+        direction = Mathf.Sign(enemy.rb.position.x - target.rb.position.x);
+        speed = enemy.rollSpeed;
+        if (!CanMove(Mathf.Min(speed * enemy.rollDuration, 0.5f))) return false;
 
         player = target;
-        speed = travel / enemy.rollDuration;
         enemy.TransitionToState(this);
         return true;
     }
@@ -44,9 +33,7 @@ public sealed class DodgeRollState : EnemyBaseState
         layer = enemy.anim.GetLayerIndex("Attack Layer");
         enemy.FaceToPosition(enemy.transform.position + Vector3.right * direction);
         enemy.alarmSign?.SetActive(true);
-        enemy.character.skillInvulnerable = true;
-        enemy.InvulnerableSign?.SetActive(true);
-        enemy.frameEvent?.HalfShowSkeleton();
+        fighter.SetMoveProtection(true);
         enemy.anim.ResetTrigger("attack");
         enemy.anim.ResetTrigger("skill");
         enemy.anim.Play("Attack Layer.DodgeRoll_Start", layer, 0f);
@@ -89,7 +76,7 @@ public sealed class DodgeRollState : EnemyBaseState
         }
 
         StopMoving();
-        EndInvulnerability();
+        fighter.SetMoveProtection(false);
         phase = Phase.GetUp;
         elapsed = 0f;
         fighter.FaceToPosition(player.transform.position);
@@ -147,17 +134,10 @@ public sealed class DodgeRollState : EnemyBaseState
         fighter.rb.velocity = new Vector2(0f, fighter.rb.velocity.y);
     }
 
-    private void EndInvulnerability()
-    {
-        fighter.character.skillInvulnerable = false;
-        fighter.InvulnerableSign?.SetActive(false);
-        fighter.frameEvent?.ShowSkeleton();
-    }
-
     public override void ExitState(EnemyController enemy)
     {
         StopMoving();
-        if (IsDodging) EndInvulnerability();
+        if (IsDodging) fighter.SetMoveProtection(false);
         if (phase == Phase.Counter && enemy.frameEvent != null)
             enemy.frameEvent.AttackArea_2?.SetActive(false);
         if (enemy.anim.isActiveAndEnabled)

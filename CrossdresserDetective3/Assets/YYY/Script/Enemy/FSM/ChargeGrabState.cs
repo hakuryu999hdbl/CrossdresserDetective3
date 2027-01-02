@@ -1,14 +1,18 @@
 ﻿using UnityEngine;
 
-// Enemy_3 专用。全程使用 Attack Layer，不进入普通冲撞的无敌和落点攻击。
+// Enemy_3 专用。起手锁定落点，冲刺无敌，到位后只判定一次抓取。
 public sealed class ChargeGrabState : EnemyBaseState
 {
     private enum Phase { Ready, Move, Holding, Recovery }
 
+    // Girl_Normal_Catch_Ready 长 1 秒，末尾 0.2 秒为伸手段。
+    private const float MissDuration = 0.2f;
     private Enemy_3 fighter;
     private PlayerController player;
     private Phase phase;
     private float timer;
+
+    internal bool IsCharging => phase == Phase.Move;
 
     public override void EnterState(EnemyController enemy)
     {
@@ -69,11 +73,11 @@ public sealed class ChargeGrabState : EnemyBaseState
 
         if (phase == Phase.Recovery) return;
 
-        if (player == null || !player.isActiveAndEnabled || player.isDead || player.isCaptured ||
-            player.isTeleporting || player.isInCutscene || player.IsAssassinating || player.isSisterMode ||
-            fighter.IsTargetOnElevator(player.transform) || !fighter.physicsCheck.isGround)
+        // 玩家离开视野、换边或翻滚都不改变已锁定的路线。场景切换和失去地面仍要安全停下。
+        if (player == null || !player.isActiveAndEnabled || player.isDead || player.isInCutscene ||
+            player.isTeleporting || player.isCaptured || !fighter.physicsCheck.isGround)
         {
-            Miss();
+            fighter.TransitionToState(fighter.patrolState);
             return;
         }
 
@@ -84,6 +88,8 @@ public sealed class ChargeGrabState : EnemyBaseState
 
             phase = Phase.Move;
             timer = fighter.chargeMaxTime;
+            fighter.catchSign.SetActive(false);
+            fighter.SetMoveProtection(true);
             fighter.anim.Play("Attack Layer.Run", -1, 0f);
         }
 
@@ -92,29 +98,19 @@ public sealed class ChargeGrabState : EnemyBaseState
         float remaining = (fighter.chargeTargetX - origin.x) * dir;
         bool wall = dir > 0f ? fighter.physicsCheck.touchRightWall : fighter.physicsCheck.touchLeftWall;
         // 终点留出停步余量，避免地面摩擦使刚体在最后几毫米反复尝试前进。
-        if (wall || timer <= 0f || remaining <= Mathf.Max(0.01f, fighter.chargeStopDistance))
+        if (remaining <= Mathf.Max(0.01f, fighter.chargeStopDistance))
         {
-            Miss();
+            FinishCharge(true);
             return;
         }
 
-        // 只检查这一物理步正前方扫过的身体宽度，避免复用会覆盖身后的普通抓取框。
-        float step = Mathf.Min(remaining, fighter.chargeSpeed * Mathf.Min(timer, Time.fixedDeltaTime));
+        float step = Mathf.Min(remaining, fighter.chargeSpeed * Mathf.Clamp(timer, 0f, Time.fixedDeltaTime));
         float front = fighter.coll.bounds.extents.x + step;
-        if (AssassinationZone.BlockedByWall(origin, origin + fighter.chargeDir * front))
+        PhysicsCheck check = fighter.physicsCheck;
+        if (wall || step <= 0f || AssassinationZone.BlockedByWall(origin, origin + fighter.chargeDir * front) ||
+            !Physics2D.OverlapCircle(origin + check.bottomOffset + fighter.chargeDir * step, check.checkRadius, check.groundLayer))
         {
-            Miss();
-            return;
-        }
-
-        float ahead = (player.rb.position.x - origin.x) * dir;
-        if (ahead >= 0f && player.coll.enabled &&
-            ahead <= front + player.coll.bounds.extents.x &&
-            fighter.TryGrabOnContact(player))
-        {
-            phase = Phase.Holding;
-            timer = 2f;
-            fighter.catchSign.SetActive(false);
+            FinishCharge(false);
             return;
         }
 
@@ -127,20 +123,30 @@ public sealed class ChargeGrabState : EnemyBaseState
         fighter.rb.velocity = new Vector2(0f, fighter.rb.velocity.y);
     }
 
-    private void Miss()
+    private void FinishCharge(bool reachedDestination)
     {
-        phase = Phase.Recovery;
-        timer = fighter.chargeRecoveryTime;
         StopMoving();
-        fighter.catchSign.SetActive(false);
+        // 先归还冲刺无敌。抓中后由 CapturePlayer 单独接管，直到投出。
+        fighter.SetMoveProtection(false);
+        if (reachedDestination && fighter.TryGrabAtDestination(player))
+        {
+            phase = Phase.Holding;
+            timer = 2f;
+            return;
+        }
+
+        phase = Phase.Recovery;
+        timer = Mathf.Max(MissDuration, fighter.chargeRecoveryTime);
         fighter.animState = 0;
         fighter.anim.SetInteger("state", 0);
-        fighter.anim.Play("Attack Layer.Attack Mode", -1, 0f);
+        // 抓空也把伸手动作做完。FrameEvent 会跳过普通抓取框，不能回头补抓。
+        fighter.anim.Play("Attack Layer.Catch_Ready_1", -1, 1f - MissDuration);
     }
 
     public override void ExitState(EnemyController enemy)
     {
         StopMoving();
+        if (IsCharging) fighter.SetMoveProtection(false);
         enemy.lastChargeTime = Time.time;
         enemy.catchSign.SetActive(false);
 
@@ -155,7 +161,8 @@ public sealed class ChargeGrabState : EnemyBaseState
                 player.ExitCapturedState(Vector2.zero);
             }
         }
-        if ((phase == Phase.Ready || phase == Phase.Move || interrupted) && enemy.anim.isActiveAndEnabled)
+        // 抓空后受击也要退出伸手动画，防止晚到的 OnCatchPlayer 开启普通抓取框。
+        if ((phase != Phase.Holding || interrupted) && enemy.anim.isActiveAndEnabled)
             enemy.anim.Play("Attack Layer.Attack Mode", -1, 0f);
         player = null;
     }

@@ -613,12 +613,12 @@ public class EnemyController : MonoBehaviour
     public float stunTime = 2f;
     [HideInInspector] public float hitTimer;
     [HideInInspector] public EnemyBaseState stateBeforeHit;
-    // 闪光弹、电击弹和爆炸会绕过 Character.TakeDamage，翻滚时也要挡住这些直接效果。
-    private bool IsDodging => currentState is DodgeRollState roll && roll.IsDodging;
+    // 闪光弹、电击弹和爆炸会绕过 Character.TakeDamage，冲抓和翻滚的无敌移动阶段也要挡住。
+    internal virtual bool IsInProtectedMove => false;
 
     public void Stun(float duration)
     {
-        if (IsBeingAssassinated || IsDodging) return;
+        if (IsBeingAssassinated || IsInProtectedMove) return;
         if (IsSuspended) return;
         if (isDead) return;
 
@@ -636,7 +636,7 @@ public class EnemyController : MonoBehaviour
 
     public void Shock(float duration)
     {
-        if (IsBeingAssassinated || IsDodging) return;
+        if (IsBeingAssassinated || IsInProtectedMove) return;
         if (IsSuspended) return;
         if (isDead) return;
 
@@ -3039,7 +3039,7 @@ public class EnemyController : MonoBehaviour
 
     public void OnBlastHit(Vector3 blastPos, float force)
     {
-        if (IsBeingAssassinated || IsDodging) return;
+        if (IsBeingAssassinated || IsInProtectedMove) return;
         if (IsSuspended) return;
         if (rb == null) return;
 
