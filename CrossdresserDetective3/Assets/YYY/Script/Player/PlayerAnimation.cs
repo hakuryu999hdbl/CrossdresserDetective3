@@ -29,7 +29,10 @@ public class PlayerAnimation : MonoBehaviour
             return;//只要位于过场动画中，关闭自由触发
 
 
-        anim.SetFloat("velocityX", Mathf.Abs(playerController.rb.velocity.x));//每帧检测横向速度绝对值
+        float horizontalSpeed = Mathf.Abs(playerController.rb.velocity.x);
+        anim.SetFloat("velocityX", horizontalSpeed);
+        if (playerController.isBondage && !playerController.isSisterMode)
+            anim.SetBool("isBondageRun", !playerController.isWalking && horizontalSpeed > playerController.walkSpeed_Bondage);
         anim.SetFloat("velocityY", playerController.rb.velocity.y);//每帧检测是否位于空中下落
         anim.SetBool("isGround", IsGrounded);//每帧检测是位于地面
         anim.SetBool("isCrouch", playerController.isCrouch);//每帧检测是否下蹲

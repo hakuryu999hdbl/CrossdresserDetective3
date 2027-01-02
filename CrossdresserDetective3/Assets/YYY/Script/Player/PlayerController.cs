@@ -17,6 +17,7 @@ public class PlayerController : MonoBehaviour
     //据说手柄爬墙会产生半速这样问题
     public float runSpeed = 5f;
     public float walkSpeed = 2f;
+    [Min(0f)] public float runSpeed_Bondage = 3.2f;
     public float walkSpeed_Bondage = 1.8f;
     public bool isWalking;
 
@@ -231,21 +232,9 @@ public class PlayerController : MonoBehaviour
 
     void Move()
     {
-
-
-        //拘束状态下只能走
-        float currentSpeed;
-        if (isBondage)
-        {
-            currentSpeed = walkSpeed_Bondage;
-        }
-        else
-        {
-            currentSpeed = isWalking ? walkSpeed : runSpeed;
-        }
-
-
-
+        float currentSpeed = isBondage
+            ? (isWalking ? walkSpeed_Bondage : runSpeed_Bondage)
+            : (isWalking ? walkSpeed : runSpeed);
 
         if (!isCrouch && !wallJump)
         {
@@ -1197,10 +1186,8 @@ public class PlayerController : MonoBehaviour
         }
         #endregion
 
-        // 拘束下固定只能慢走
-        isWalking = true;
+        isWalking = inputControl.Gameplay.WalkButton.IsPressed();
 
-        
         // 强制进入拘束待机，防止上一段攻击动画残留
         playerAnimation.EnterBondageIdle();
 
@@ -1514,23 +1501,14 @@ public class PlayerController : MonoBehaviour
         runSpeed = speed;//最开始把跑步速度设置为速度
         inputControl.Gameplay.WalkButton.performed += ctx =>
         {
-            if (physicsCheck.isGround)
-            {
-                //speed = walkSpeed;
+            if (isBondage || physicsCheck.isGround)
                 isWalking = true;
-
-
-            }//在地面的时候才能切换走或跑
-        };//检测按住
+        };
         inputControl.Gameplay.WalkButton.canceled += ctx =>
         {
-            if (physicsCheck.isGround)
-            {
-                //speed = runSpeed;
+            if (isBondage || physicsCheck.isGround)
                 isWalking = false;
-
-            }//在地面的时候才能切换走或跑
-        };//检测松开
+        };
         #endregion
 
         //inputControl.Gameplay.Attack.started += PlayerAttack;

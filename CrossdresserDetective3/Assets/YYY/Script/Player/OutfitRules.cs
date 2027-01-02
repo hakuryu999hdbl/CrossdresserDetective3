@@ -3,12 +3,13 @@ internal static class OutfitRules
 {
     public const int Bunny = 3;
     private const int WhiteBridal = 4;
+    public const int CamoBodysuit = 7;
     private const int Tights = 3;
     private const int TightsPanties = 3;
 
     public static bool ReplacesSkirt(int clothesIndex)
     {
-        return clothesIndex == Bunny || clothesIndex == WhiteBridal;
+        return clothesIndex == Bunny || clothesIndex == WhiteBridal || clothesIndex == CamoBodysuit;
     }
 
     public static void ResolveTights(ref int clothesIndex, ref int stockingsIndex, ref int pantiesIndex,

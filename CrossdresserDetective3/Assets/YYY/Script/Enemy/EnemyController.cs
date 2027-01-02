@@ -197,7 +197,11 @@ public class EnemyController : MonoBehaviour
         if (GameManager.instance != null && GameManager.instance.EnemiesSuspendedForCaptivity)
             SuspendForCaptivity();
 
-        Invoke(nameof(StageSkin), 0.1f);//敌人的皮肤根据关卡决定，脸部更换
+        // 旗袍女在 Start 时直接换装，不再排队第二次随机换装。
+        if (isChinaDressGirl)
+            StageSkin();
+        else
+            Invoke(nameof(StageSkin), 0.1f);
 
 
 
@@ -2258,6 +2262,8 @@ public class EnemyController : MonoBehaviour
     public bool isFemaleCadre_2;//女干部B
     public bool isOZ_1;//鬼龙会女会长鬼崎
     public bool isFemaleSupervisor;//女主管
+    public bool isNinjaGirl;//女忍者
+    public bool isChinaDressGirl;//旗袍女
 
     public bool isThief;//小偷
     public bool isYakuza;//花臂黑帮分子
@@ -2377,6 +2383,16 @@ public class EnemyController : MonoBehaviour
         Girl_shoesIndex = Random.Range(1, 3);
         SetGirlUnderwearAndStockings();
     }//巫女
+    private void SetChinaDressGirlSkin()
+    {
+        Girl_hairIndex = Random.Range(3, 8);
+        Girl_clothesIndex = Random.Range(2, 4);
+        Girl_glovesIndex = Random.Range(0, 3);
+        Girl_shoesIndex = Random.Range(1, 3);
+        SetGirlUnderwearAndStockings();
+        Girl_hatIndex = 0;
+        Girl_maskIndex = 0;
+    }//旗袍女
 
     private void SetGirlOutfit(int clothesIndex)
     {
@@ -2589,6 +2605,12 @@ public class EnemyController : MonoBehaviour
                 break;
         }
 
+        // 先覆盖关卡默认女装。面包车等出生设置还会指定男装并提前刷新整套皮肤。
+        if (isNinjaGirl)
+            SetNinjaGirlSkin();
+        else if (isChinaDressGirl)
+            SetChinaDressGirlSkin();
+
         // 兜底伪娘服装(兔女郎)
         hairIndex = 1;
         clothesIndex = 3;
@@ -2724,10 +2746,6 @@ public class EnemyController : MonoBehaviour
             frameEvent.Story_Clothes_FemaleSupervisor();
             return;
         }
-
-
-
-
 
         RefreshPlayerSkin();//初始更新皮肤
     }

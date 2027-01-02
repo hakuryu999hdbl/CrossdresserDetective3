@@ -262,6 +262,9 @@ public class ShopItemButton : MonoBehaviour, ISelectHandler
             case "clothes_maid_top":
                 UIManager.instance.ChangeClothes(6);
                 break;
+            case "clothes_camo_bodysuit":
+                UIManager.instance.ChangeClothes(OutfitRules.CamoBodysuit);
+                break;
             case "clothes_bunny":
                 UIManager.instance.ChangeClothes(3);
                 break;
@@ -273,6 +276,9 @@ public class ShopItemButton : MonoBehaviour, ISelectHandler
 
             case "gloves_white_lace":
                 UIManager.instance.ChangeGloves(2);
+                break;
+            case "gloves_short_black":
+                UIManager.instance.ChangeGloves(4);
                 break;
             case "gloves_black_silicone":
                 UIManager.instance.ChangeGloves(3);

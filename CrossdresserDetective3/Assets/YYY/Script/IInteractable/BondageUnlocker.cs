@@ -26,7 +26,6 @@ public class BondageUnlocker : MonoBehaviour
 
 
         player.attackType = player.attackTypeBeforeBondage;
-        player.isWalking = false;
 
         player.RefreshPlayerSkin();
         player.RefreshCurrentWeapon();
