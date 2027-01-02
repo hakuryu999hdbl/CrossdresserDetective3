@@ -41,14 +41,19 @@ public class Enemy_3 : EnemyController
     }
 
     // 等上一次近战动作和抓取框完全结束，避免旧的 HideCatch 回调清掉新技能的无敌。
-    private bool CanApproach()
+    private bool CanStartSkill()
     {
-        return currentState == attackState && targetPoint != null &&
-               isActiveAndEnabled && !IsNpc && !isDead && !isDizzy && !IsSuspended &&
+        return isActiveAndEnabled && !IsNpc && !isDead && !isDizzy && !IsSuspended && !hasBomb &&
                !IsBeingAssassinated && !isCatching && !Catch_Collider.activeSelf &&
                physicsCheck.isGround && Time.time >= nextCatchTime &&
                (GameManager.instance == null || !GameManager.instance.gameOver) &&
-               anim.isActiveAndEnabled && !anim.IsInTransition(attackLayer) &&
+               anim.isActiveAndEnabled;
+    }
+
+    private bool CanApproach()
+    {
+        return currentState == attackState && targetPoint != null && CanStartSkill() &&
+               !anim.IsInTransition(attackLayer) &&
                anim.GetCurrentAnimatorStateInfo(attackLayer).IsName("Run");
     }
 
@@ -129,7 +134,8 @@ public class Enemy_3 : EnemyController
         return targetPoint.TryGetComponent(out PlayerController player) && TryRoll(player, bulletDodgeChance);
     }
 
-    internal void StartRollCounter()
+    // 起身反击和对姐姐的冲锋落点共用 Normal_Attack_3，由动画帧开启 AttackArea_2。
+    internal void StartQuickAttack()
     {
         nextAttack = Time.time + attackRate;
         anim.Play("Attack Layer.RollCounter", attackLayer, 0f);
@@ -137,25 +143,41 @@ public class Enemy_3 : EnemyController
 
     internal bool TryStartApproach()
     {
-        if (!useChargeSkill || Time.time < nextAttack || Time.time < lastChargeTime + chargeCooldown ||
-            chargeSpeed <= 0f || chargeMaxTime <= 0f || !CanApproach())
+        return Time.time >= nextAttack && CanApproach() &&
+               targetPoint.TryGetComponent(out PlayerController player) && TryStartCharge(player, afterRoll: false);
+    }
+
+    internal bool TryChargeAfterRoll(PlayerController player)
+    {
+        // 后撤转身时玩家可能暂时离开视野。直接用翻滚开始时的对手，不等 Run 或普攻冷却。
+        return currentState == roll && CanStartSkill() && TryStartCharge(player, afterRoll: true);
+    }
+
+    private bool TryStartCharge(PlayerController player, bool afterRoll)
+    {
+        if (!useChargeSkill || Time.time < lastChargeTime + chargeCooldown ||
+            chargeSpeed <= 0f || chargeMaxTime <= 0f || !CanStartGroundAttack(player) ||
+            !player.isActiveAndEnabled || !player.coll.enabled || IsTargetOnElevator(player.transform))
             return false;
 
-        Vector2 offset = targetPoint.position - transform.position;
+        Vector2 offset = player.rb.position - rb.position;
         float distance = Mathf.Abs(offset.x);
         if (distance < chargeMinDistance || distance > chargeGrabMaxDistance ||
-            Mathf.Abs(offset.y) > regainTargetYDiff || IsTargetOnElevator(targetPoint) ||
-            !targetPoint.TryGetComponent(out PlayerController player) || !CanCatchPlayer(player) ||
+            Mathf.Abs(offset.y) > regainTargetYDiff ||
             AssassinationZone.BlockedByWall(rb.position, player.rb.position))
             return false;
 
-        // 玩家后撤或自己的翻滚还在冷却时，可以从更远处发起冲抓。
-        bool retreating = player.rb.velocity.x * Mathf.Sign(offset.x) > 1f;
-        if (RollReady && !retreating && chargeEngageDistance >= chargeMinDistance && distance > chargeEngageDistance)
-            return false;
+        if (!afterRoll && RollReady)
+        {
+            // 只在普通追击时预留接近和躲避来弹的机会。
+            bool retreating = player.rb.velocity.x * Mathf.Sign(offset.x) > 1f;
+            if (!retreating && chargeEngageDistance >= chargeMinDistance && distance > chargeEngageDistance)
+                return false;
+            if (bulletDodgeChance > 0f && TryDodgeIncomingBullet()) return true;
+        }
 
-        // Update 和 FixedUpdate 之间刚生成的子弹也要在冲抓锁定前判断一次。
-        if (RollReady && bulletDodgeChance > 0f && TryDodgeIncomingBullet()) return true;
+        targetPoint = player.transform;
+        animState = 2; // 起身时为 0，恢复攻击层的跑动参数，避免冲刺动画退回待机。
         TransitionToState(chargeGrab);
         return true;
     }

@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-// Enemy_3 专用。起手锁定落点，冲刺无敌，到位后只判定一次抓取。
+// Enemy_3 专用。起手锁定落点，冲刺无敌，到位后对 YYY 抓投，对姐姐出快攻。
 public sealed class ChargeGrabState : EnemyBaseState
 {
     private enum Phase { Ready, Move, Holding, Recovery }
@@ -11,6 +11,7 @@ public sealed class ChargeGrabState : EnemyBaseState
     private PlayerController player;
     private Phase phase;
     private float timer;
+    private bool strikeOnly;
 
     internal bool IsCharging => phase == Phase.Move;
 
@@ -18,11 +19,12 @@ public sealed class ChargeGrabState : EnemyBaseState
     {
         fighter = (Enemy_3)enemy;
         player = enemy.targetPoint.GetComponent<PlayerController>();
+        strikeOnly = player.isSisterMode;
         enemy.chargeTargetX = player.rb.position.x;
         enemy.chargeDir = enemy.chargeTargetX > enemy.rb.position.x ? Vector2.right : Vector2.left;
         enemy.FaceToPosition(player.transform.position);
         enemy.checkArea.SetChargeSkillColor();
-        enemy.catchSign.SetActive(true);
+        enemy.catchSign.SetActive(!strikeOnly);
 
         phase = Phase.Ready;
         timer = enemy.chargeReadyTime;
@@ -30,7 +32,16 @@ public sealed class ChargeGrabState : EnemyBaseState
         enemy.anim.ResetTrigger("attack");
         enemy.anim.ResetTrigger("skill");
         enemy.anim.ResetTrigger("catchSuccess");
-        enemy.anim.Play("Attack Layer.Catch_Ready_1", -1, 0f);
+        if (strikeOnly)
+        {
+            // 姐姐看到普通蓄力警告，不进入带抓取事件的前摇。
+            enemy.alarmSign?.SetActive(true);
+            enemy.animState = 0;
+            enemy.anim.SetInteger("state", 0);
+            enemy.anim.Play("Attack Layer.Attack Mode", -1, 0f);
+        }
+        else
+            enemy.anim.Play("Attack Layer.Catch_Ready_1", -1, 0f);
     }
 
     public override void OnUpdate(EnemyController enemy)
@@ -90,6 +101,8 @@ public sealed class ChargeGrabState : EnemyBaseState
             timer = fighter.chargeMaxTime;
             fighter.catchSign.SetActive(false);
             fighter.SetMoveProtection(true);
+            fighter.animState = 2;
+            fighter.anim.SetInteger("state", 2);
             fighter.anim.Play("Attack Layer.Run", -1, 0f);
         }
 
@@ -128,6 +141,29 @@ public sealed class ChargeGrabState : EnemyBaseState
         StopMoving();
         // 先归还冲刺无敌。抓中后由 CapturePlayer 单独接管，直到投出。
         fighter.SetMoveProtection(false);
+        // 途中切到姐姐也不能抓。姐姐起手的冲锋不会在半途变成抓投。
+        strikeOnly |= player.isSisterMode;
+        if (strikeOnly)
+        {
+            phase = Phase.Recovery;
+            timer = fighter.chargeRecoveryTime;
+            if (reachedDestination && !player.IsAssassinating && !fighter.IsTargetOnElevator(player.transform) &&
+                !AssassinationZone.BlockedByWall(fighter.rb.position, player.rb.position))
+            {
+                // 只在落点转向，不追踪位移。命中、打空都由普通攻击框决定。
+                fighter.FaceToPosition(player.transform.position);
+                fighter.StartQuickAttack();
+                timer = Mathf.Max(timer, 0.7f); // Normal_Attack_3 全长
+            }
+            else
+            {
+                fighter.animState = 0;
+                fighter.anim.SetInteger("state", 0);
+                fighter.anim.Play("Attack Layer.Attack Mode", -1, 0f);
+            }
+            return;
+        }
+
         if (reachedDestination && fighter.TryGrabAtDestination(player))
         {
             phase = Phase.Holding;
@@ -147,6 +183,8 @@ public sealed class ChargeGrabState : EnemyBaseState
     {
         StopMoving();
         if (IsCharging) fighter.SetMoveProtection(false);
+        if (strikeOnly && phase == Phase.Recovery && enemy.frameEvent != null)
+            enemy.frameEvent.AttackArea_2?.SetActive(false);
         enemy.lastChargeTime = Time.time;
         enemy.catchSign.SetActive(false);
 

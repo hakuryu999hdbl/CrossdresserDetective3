@@ -104,13 +104,14 @@ public sealed class DodgeRollState : EnemyBaseState
         if (phase == Phase.GetUp)
         {
             if (elapsed < fighter.rollRecoveryTime) return;
+            if (fighter.TryChargeAfterRoll(player)) return;
             if (CanCounter())
             {
                 phase = Phase.Counter;
                 elapsed = 0f;
                 fighter.FaceToPosition(player.transform.position);
                 fighter.animState = 2;
-                fighter.StartRollCounter();
+                fighter.StartQuickAttack();
                 return;
             }
         }

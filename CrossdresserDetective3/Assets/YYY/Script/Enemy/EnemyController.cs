@@ -25,9 +25,15 @@ public enum EnemySkin
 public class EnemyController : MonoBehaviour
 {
     internal const int MuscleManSuitIndex = 2;
+    internal const int MuscleManGangThugIndex = 3;
     internal const int MuscleManWorkwearIndex = 6;
     private const int MuscleManMilitaryIndex = 7;
     internal const int FatManWorkwearIndex = 3;
+
+    private const int NurseGirlClothesIndex = 7;
+    private const int PoliceGirlClothesIndex = 8;
+    private const int MikoGirlClothesIndex = 9;
+    private const int NinjaGirlClothesIndex = 10;
 
     [Header("动画状态")]
     public EnemyBaseState currentState;//当前状态
@@ -1008,7 +1014,8 @@ public class EnemyController : MonoBehaviour
                 // 姐姐不能被抓，优先于拘束和低血量随机抓取。
                 if (player != null && player.isSisterMode)
                 {
-                    anim.SetInteger("attackType", Random.Range(1, 3));
+                    // Enemy_3 的 attackType 1 会进 Catch_Ready_1，姐姐只走普通攻击。
+                    anim.SetInteger("attackType", this is Enemy_3 ? 2 : Random.Range(1, 3));
                     anim.SetTrigger("attack");
                 }
                 // 玩家已经被其他敌人抓住时：
@@ -1500,9 +1507,15 @@ public class EnemyController : MonoBehaviour
 
     protected bool CanCatchPlayer(PlayerController player)
     {
+        return CanStartGroundAttack(player) && !player.isSisterMode;
+    }
+
+    // 冲锋和抓取共用地面行动条件。只有抓取需要额外排除姐姐。
+    protected bool CanStartGroundAttack(PlayerController player)
+    {
         return !IsBeingAssassinated && !IsSuspended && !isDead && !isDizzy &&
                currentState != hitState && !isCatching && capturedPlayer == null &&
-               Time.time >= nextCatchTime && player != null && !player.isSisterMode &&
+               Time.time >= nextCatchTime && player != null &&
                !player.IsAssassinating && player.physicsCheck != null && player.physicsCheck.isGround &&
                !player.isDead && !player.isHurt && !player.isCaptured && !player.isStruggling &&
                !player.isSlide && !player.isTeleporting && !player.isInCutscene;
@@ -2132,23 +2145,16 @@ public class EnemyController : MonoBehaviour
         Girl_clothesIndex = Random.Range(0, 6);
         Girl_glovesIndex = Random.Range(0, 2);
 
-        Girl_shoesIndex = Random.Range(0, 3);
-
-
-        switch (Random.Range(0, 3))
+        Girl_underwearIndex = Random.Range(0, 3);
+        if (Girl_underwearIndex == 2)
         {
-            case 0:
-                Girl_underwearIndex = 0;//全裸
-                Girl_stockingsIndex = 0;
-                break;
-            case 1:
-                Girl_underwearIndex = 1;//内衣
-                Girl_stockingsIndex = 0;
-                break;
-            case 2:
-                Girl_underwearIndex = 2;//内衣裤袜
-                Girl_stockingsIndex = 2;
-                break;
+            Girl_shoesIndex = Random.Range(0, 3);
+            Girl_stockingsIndex = 2;//内衣裤袜
+        }
+        else
+        {
+            Girl_shoesIndex = Random.Range(1, 3);
+            Girl_stockingsIndex = RandomGirlStockings(ref Girl_shoesIndex);
         }
 
         Girl_hatIndex = Random.Range(0, 2);
@@ -2296,7 +2302,7 @@ public class EnemyController : MonoBehaviour
 
     private void SetBunnyGirlSkin()
     {
-        Girl_hairIndex = Random.Range(3, 5);
+        Girl_hairIndex = Random.Range(3, 8);
         Girl_clothesIndex = 0;
         Girl_glovesIndex = Random.Range(0, 3);
         Girl_shoesIndex = Random.Range(1, 3);
@@ -2315,7 +2321,164 @@ public class EnemyController : MonoBehaviour
 
         Girl_hatIndex = 1;//兔耳朵
         Girl_maskIndex = 0;
-    }
+    }//兔女郎
+
+    private void SetSuitGirlSkin()
+    {
+        Girl_hairIndex = Random.Range(3, 8);
+        Girl_clothesIndex = 6;
+        Girl_glovesIndex = 1;
+        Girl_shoesIndex = Random.Range(1, 3);
+        SetGirlUnderwearAndStockings();
+        Girl_hatIndex = 0;
+        Girl_maskIndex = 0;
+    }//西装女
+
+    private void SetPasserbyGirlSkin()
+    {
+        Girl_hairIndex = Random.Range(3, 8);
+        Girl_clothesIndex = 5;
+        Girl_glovesIndex = Random.Range(0, 3);
+        Girl_shoesIndex = Random.Range(1, 3);
+        SetGirlUnderwearAndStockings();
+        Girl_hatIndex = 0;
+        Girl_maskIndex = 0;
+    }//路人女
+
+    private void SetPoliceGirlSkin()
+    {
+        SetGirlOutfit(PoliceGirlClothesIndex);
+        Girl_glovesIndex = 1;
+        Girl_shoesIndex = Random.Range(1, 3);
+        SetGirlUnderwearAndStockings();
+    }//女警
+
+    private void SetNurseGirlSkin()
+    {
+        SetGirlOutfit(NurseGirlClothesIndex);
+        Girl_glovesIndex = 4;//粉色手套
+        Girl_shoesIndex = 2;
+        Girl_underwearIndex = 0;
+        Girl_stockingsIndex = 4;//白色长袜
+    }//情趣护士
+
+    private void SetNinjaGirlSkin()
+    {
+        SetGirlOutfit(NinjaGirlClothesIndex);
+        Girl_glovesIndex = 6;//黑色护臂
+        Girl_shoesIndex = 1;
+        Girl_underwearIndex = 1;
+        Girl_stockingsIndex = 5;//网袜
+    }//女忍者
+
+    private void SetMikoGirlSkin()
+    {
+        SetGirlOutfit(MikoGirlClothesIndex);
+        Girl_glovesIndex = 0;
+        Girl_shoesIndex = Random.Range(1, 3);
+        SetGirlUnderwearAndStockings();
+    }//巫女
+
+    private void SetGirlOutfit(int clothesIndex)
+    {
+        Girl_hairIndex = Random.Range(3, 8);
+        Girl_clothesIndex = clothesIndex;
+        Girl_hatIndex = GetGirlHatForClothes(clothesIndex);
+        Girl_maskIndex = 0;
+    }//随机发型，按服装搭配头饰
+
+    internal static int GetGirlHatForClothes(int clothesIndex)
+    {
+        switch (clothesIndex)
+        {
+            case PoliceGirlClothesIndex: return 4;//警帽
+            case NurseGirlClothesIndex: return 2;//护士帽
+            case MikoGirlClothesIndex:
+            case NinjaGirlClothesIndex: return 5;//黑色猫耳
+            default: return 0;//无头饰
+        }
+    }//服装对应的头饰
+
+    internal static int RandomGirlStockings(ref int shoesIndex)
+    {
+        switch (Random.Range(0, 4))
+        {
+            case 0: return 0;//玉腿
+            case 1:
+                shoesIndex = 0;//黑靴自带鞋子
+                return 1;//玉腿黑靴
+            case 2: return 4;//白丝
+            default: return 5;//网袜
+        }
+    }//内衣编号 0、1 共用的随机袜子
+
+    private void SetGirlUnderwearAndStockings()
+    {
+        switch (Random.Range(1, 3))
+        {
+            case 1:
+                Girl_underwearIndex = 1;//内衣
+                Girl_stockingsIndex = RandomGirlStockings(ref Girl_shoesIndex);
+                break;
+            case 2:
+                Girl_underwearIndex = 2;//内衣裤袜
+                Girl_stockingsIndex = 2;
+                break;
+        }
+    }//随机内衣裤袜
+
+    private void SetSuitManSkin()
+    {
+        Man_hairIndex = Random.Range(0, 2);
+        Man_clothesIndex = MuscleManSuitIndex;
+    }//西服男
+
+    private void SetPasserbyManSkin()
+    {
+        Man_hairIndex = RandomNonThiefHairIndex();
+        Man_clothesIndex = Random.Range(1, 3) == 1 ? Random.Range(1, 3) : 5;
+    }//路人男
+
+    private void SetThiefSkin()
+    {
+        Man_hairIndex = 2;
+        Man_clothesIndex = 1;
+    }//小偷
+
+    private void SetWorkwearManSkin()
+    {
+        Man_hairIndex = RandomNonThiefHairIndex();
+        Man_clothesIndex = MuscleManWorkwearIndex;
+    }//工装男
+
+    private void SetGangThugSkin()
+    {
+        Man_hairIndex = RandomNonThiefHairIndex();
+        Man_clothesIndex = MuscleManGangThugIndex;
+    }//鬼龙会打手
+
+    internal static int RandomNonThiefHairIndex()
+    {
+        return Random.Range(1, 3) == 1 ? Random.Range(0, 2) : 3;
+    }//随机男发型（排除小偷头型）
+
+    private void SetOtakuSkin()
+    {
+        FatMan_hairIndex = 1;
+        FatMan_clothesIndex = 1;
+    }//死宅
+
+    private void SetPasserbyFatManSkin()
+    {
+        FatMan_hairIndex = Random.Range(0, 2);
+        FatMan_clothesIndex = Random.Range(1, 4);
+    }//路人肥男
+
+    private void SetWorkwearFatManSkin()
+    {
+        FatMan_hairIndex = Random.Range(0, 2);
+        FatMan_clothesIndex = FatManWorkwearIndex;
+    }//工装矮胖男
 
     public void StageSkin()
     {
@@ -2326,14 +2489,8 @@ public class EnemyController : MonoBehaviour
                 {
                     case 1:
                     case 2:
-                        //小偷头型
-                        Man_hairIndex = 2;
-                        Man_clothesIndex = 1;
-
-                        //死宅
-                        FatMan_hairIndex = 1;
-                        FatMan_clothesIndex = 1;
-
+                        SetThiefSkin();//小偷
+                        SetOtakuSkin();//死宅
                         break;
 
                     case 3:
@@ -2344,133 +2501,24 @@ public class EnemyController : MonoBehaviour
                     case 8:
                     case 9:
                     case 10:
-
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-                        //死宅
-                        FatMan_hairIndex = 1;
-                        FatMan_clothesIndex = 1;
-
-
-                        //西服女
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 6;
-                        Girl_glovesIndex = 1;
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 1;//内衣
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 2;//内衣裤袜
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 0;//没有头饰
-                        Girl_maskIndex = 0;//不戴面具
-
-
-
+                        SetSuitManSkin();//西装男
+                        SetOtakuSkin();//死宅
+                        SetSuitGirlSkin();//西装女
                         break;
-
-
                 }
                 break;
             case 2:
                 switch (GameFlowData.CurrentStage)
                 {
                     case 1:
-
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-
-                        //西服女
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 6;
-                        Girl_glovesIndex = 1;
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 1;//内衣
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 2;//内衣裤袜
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 0;//没有头饰
-                        Girl_maskIndex = 0;//不戴面具
-
+                        SetSuitManSkin();//西装男
+                        SetSuitGirlSkin();//西装女
                         break;
 
                     case 2:
-
-                        //路人男（无小偷头型）
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Man_hairIndex = Random.Range(0, 2);
-                                break;
-                            case 2:
-                                Man_hairIndex = 3;
-                                break;
-                        }
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Man_clothesIndex = Random.Range(1, 3);
-                                break;
-                            case 2:
-                                Man_clothesIndex = 5;
-                                break;
-                        }
-
-
-                        //路人肥男
-                        FatMan_hairIndex = Random.Range(0, 2);
-                        FatMan_clothesIndex = Random.Range(1, 4);
-
-                        //路人女
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 5;
-                        Girl_glovesIndex = Random.Range(0, 3);
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 1;
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 2;                  
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 0;
-                        Girl_maskIndex = 0;
-
+                        SetPasserbyManSkin();//路人男
+                        SetPasserbyFatManSkin();//路人肥男
+                        SetPasserbyGirlSkin();//路人女
                         break;
 
                     case 3:
@@ -2481,51 +2529,10 @@ public class EnemyController : MonoBehaviour
                     case 8:
                     case 9:
                     case 10:
-
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-                        //死宅
-                        FatMan_hairIndex = 1;
-                        FatMan_clothesIndex = 1;
-
-                        //西服女
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 6;
-                        Girl_glovesIndex = 1;
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 1;//内衣
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 2;//内衣裤袜
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 0;//没有头饰
-                        Girl_maskIndex = 0;//不戴面具
-
-
-
-
-
-
-
-
-
-
-
+                        SetSuitManSkin();//西装男
+                        SetOtakuSkin();//死宅
+                        SetSuitGirlSkin();//西装女
                         break;
-
                 }
                 break;
             case 3:
@@ -2538,49 +2545,21 @@ public class EnemyController : MonoBehaviour
                     case 5:
                     case 6:
                     case 7:
-
-                        //工装男（无小偷头型）
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Man_hairIndex = Random.Range(0, 2);
-                                break;
-                            case 2:
-                                Man_hairIndex = 3;
-                                break;
-                        }
-                        Man_clothesIndex = 6;
-
-
-                        //工装矮胖男
-                        FatMan_hairIndex = Random.Range(0, 2);
-                        FatMan_clothesIndex = 3;
-
-
-                        SetBunnyGirlSkin();
-
+                        SetWorkwearManSkin();//工装男
+                        SetWorkwearFatManSkin();//胖男工装
+                        SetBunnyGirlSkin();//女性兔女郎
                         break;
 
                     case 8:
                     case 9:
                     case 10:
-
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-                        //工装矮胖男
-                        FatMan_hairIndex = Random.Range(0, 2);
-                        FatMan_clothesIndex = 3;
-
-                        SetBunnyGirlSkin();
-
+                        SetSuitManSkin();//西装男
+                        SetWorkwearFatManSkin();//胖男工装
+                        SetBunnyGirlSkin();//女性兔女郎
                         break;
                 }
                 break;
             case 4:
-
                 switch (GameFlowData.CurrentStage)
                 {
                     case 1:
@@ -2590,82 +2569,26 @@ public class EnemyController : MonoBehaviour
                     case 5:
                     case 6:
                     case 7:
-
-                        //鬼龙会打手（无小偷头型）
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Man_hairIndex = Random.Range(0, 2);
-                                break;
-                            case 2:
-                                Man_hairIndex = 3;
-                                break;
-                        }
-                        Man_clothesIndex = 3;
-
-
-                        //工装矮胖男
-                        FatMan_hairIndex = Random.Range(0, 2);
-                        FatMan_clothesIndex = 3;
-
-
-                        SetBunnyGirlSkin();
-
+                        SetGangThugSkin();//鬼龙会打手
+                        SetWorkwearFatManSkin();//胖男工装
+                        SetMikoGirlSkin();//巫女
                         break;
 
                     case 8:
                     case 9:
                     case 10:
-
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-                        //工装矮胖男
-                        FatMan_hairIndex = Random.Range(0, 2);
-                        FatMan_clothesIndex = 3;
-
-                        //西服女
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 6;
-                        Girl_glovesIndex = 1;
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 1;//内衣
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 2;//内衣裤袜
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 0;//没有头饰
-                        Girl_maskIndex = 0;//不戴面具
-
+                        SetSuitManSkin();//西装男
+                        SetWorkwearFatManSkin();//胖男工装
+                        SetSuitGirlSkin();//西装女
                         break;
                 }
                 break;
             case 5:
-                // 邮轮全章：肌肉男西装、胖男工装、女性兔女郎
-                Man_hairIndex = Random.Range(0, 2);
-                Man_clothesIndex = MuscleManSuitIndex;
-                FatMan_hairIndex = Random.Range(0, 2);
-                FatMan_clothesIndex = FatManWorkwearIndex;
-                SetBunnyGirlSkin();
+                SetSuitManSkin();//西装男
+                SetWorkwearFatManSkin();//胖男工装
+                SetBunnyGirlSkin();//女性兔女郎
                 break;
         }
-
-
-
-
-
 
         // 兜底伪娘服装(兔女郎)
         hairIndex = 1;

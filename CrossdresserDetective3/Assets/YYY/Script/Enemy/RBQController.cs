@@ -630,24 +630,11 @@ public class RBQController : MonoBehaviour
         Girl_clothesIndex = Random.Range(0, 3);
         Girl_glovesIndex = Random.Range(0, 2);
 
-        Girl_shoesIndex = Random.Range(0, 3);
-
-
-        switch (Random.Range(0, 3))
-        {
-            case 0:
-                Girl_underwearIndex = 0;
-                Girl_stockingsIndex = 0;
-                break;
-            case 1:
-                Girl_underwearIndex = 1;
-                Girl_stockingsIndex = 0;
-                break;
-            case 2:
-                Girl_underwearIndex = 2;
-                Girl_stockingsIndex = 2;
-                break;
-        }
+        Girl_shoesIndex = 0;//失踪女性不穿鞋
+        Girl_underwearIndex = Random.Range(0, 3);
+        Girl_stockingsIndex = Girl_underwearIndex == 2
+            ? 2
+            : EnemyController.RandomGirlStockings(ref Girl_shoesIndex);
 
         Girl_hatIndex = Random.Range(0, 2);
         Girl_maskIndex = 1;
@@ -667,6 +654,85 @@ public class RBQController : MonoBehaviour
     }
 
 
+    private void SetSuitManSkin()
+    {
+        Man_hairIndex = Random.Range(0, 2);
+        Man_clothesIndex = EnemyController.MuscleManSuitIndex;
+    }//西服男
+
+    private void SetPasserbyManSkin()
+    {
+        Man_hairIndex = EnemyController.RandomNonThiefHairIndex();
+        Man_clothesIndex = Random.Range(1, 3) == 1 ? Random.Range(1, 3) : 5;
+    }//路人男
+
+    private void SetThiefSkin()
+    {
+        Man_hairIndex = 2;
+        Man_clothesIndex = 1;
+    }//小偷
+
+    private void SetWorkwearManSkin()
+    {
+        Man_hairIndex = EnemyController.RandomNonThiefHairIndex();
+        Man_clothesIndex = EnemyController.MuscleManWorkwearIndex;
+    }//工装男
+
+    private void SetGangThugSkin()
+    {
+        Man_hairIndex = EnemyController.RandomNonThiefHairIndex();
+        Man_clothesIndex = EnemyController.MuscleManGangThugIndex;
+    }//鬼龙会打手
+
+    private void SetOtakuSkin()
+    {
+        FatMan_hairIndex = 1;
+        FatMan_clothesIndex = 1;
+    }//死宅
+
+    private void SetPasserbyFatManSkin()
+    {
+        FatMan_hairIndex = Random.Range(0, 2);
+        FatMan_clothesIndex = Random.Range(1, 4);
+    }//路人肥男
+
+    private void SetWorkwearFatManSkin()
+    {
+        FatMan_hairIndex = Random.Range(0, 2);
+        FatMan_clothesIndex = EnemyController.FatManWorkwearIndex;
+    }//工装矮胖男
+
+    private void SetMissingGirlSkin()
+    {
+        Girl_hairIndex = Random.Range(3, 8);//除去琉璃绫鬼崎
+        Girl_clothesIndex = Random.Range(0, 11);//0～10，包含情趣护士、女警、巫女和女忍者
+
+        Girl_shoesIndex = 0;//RBQ女性本来就没有鞋子
+
+        switch (Random.Range(1, 3))
+        {
+            case 1:
+                Girl_underwearIndex = Random.Range(0, 2);//裸体或内衣
+                Girl_stockingsIndex = EnemyController.RandomGirlStockings(ref Girl_shoesIndex);
+                Girl_glovesIndex = Random.Range(0, 3);//除去全身丝
+                break;
+            case 2:
+                Girl_underwearIndex = 2;//内衣裤袜
+                Girl_stockingsIndex = 2;//内衣裤袜
+                Girl_glovesIndex = Random.Range(0, 3);//除去全身丝
+                break;
+            case 3:
+                //全身丝
+                Girl_underwearIndex = 3;
+                Girl_stockingsIndex = 3;
+                Girl_glovesIndex = 3;
+                break;
+        }
+
+        Girl_hatIndex = EnemyController.GetGirlHatForClothes(Girl_clothesIndex);//警帽、护士帽、黑色猫耳或无头饰
+        Girl_maskIndex = 0;//不戴面具
+    }//失踪女性
+
     public void StageSkin()
     {
         stageSkinInitialized = true;
@@ -677,14 +743,8 @@ public class RBQController : MonoBehaviour
                 {
                     case 1:
                     case 2:
-                        //小偷头型
-                        Man_hairIndex = 2;
-                        Man_clothesIndex = 1;
-
-                        //死宅
-                        FatMan_hairIndex = 1;
-                        FatMan_clothesIndex = 1;
-
+                        SetThiefSkin();//小偷
+                        SetOtakuSkin();//死宅
                         break;
 
                     case 3:
@@ -695,129 +755,20 @@ public class RBQController : MonoBehaviour
                     case 8:
                     case 9:
                     case 10:
-
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-
-                        //西服女
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 6;
-                        Girl_glovesIndex = 1;
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 1;//内衣
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 2;//内衣裤袜
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 0;//没有头饰
-                        Girl_maskIndex = 0;//不戴面具
-
-
-
+                        SetSuitManSkin();//西装男
                         break;
-
-
                 }
                 break;
             case 2:
                 switch (GameFlowData.CurrentStage)
                 {
                     case 1:
-
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-
-                        //西服女
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 6;
-                        Girl_glovesIndex = 1;
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 1;//内衣
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 2;//内衣裤袜
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 0;//没有头饰
-                        Girl_maskIndex = 0;//不戴面具
-
+                        SetSuitManSkin();//西装男
                         break;
 
                     case 2:
-
-                        //路人男（无小偷头型）
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Man_hairIndex = Random.Range(0, 2);
-                                break;
-                            case 2:
-                                Man_hairIndex = 3;
-                                break;
-                        }
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Man_clothesIndex = Random.Range(1, 3);
-                                break;
-                            case 2:
-                                Man_clothesIndex = 5;
-                                break;
-                        }
-
-
-                        //路人肥男
-                        FatMan_hairIndex = Random.Range(0, 2);
-                        FatMan_clothesIndex = Random.Range(1, 4);
-
-                        //路人女
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 5;
-                        Girl_glovesIndex = Random.Range(0, 3);
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 1;
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 2;
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 0;
-                        Girl_maskIndex = 0;
-
+                        SetPasserbyManSkin();//路人男
+                        SetPasserbyFatManSkin();//路人肥男
                         break;
 
                     case 3:
@@ -828,51 +779,9 @@ public class RBQController : MonoBehaviour
                     case 8:
                     case 9:
                     case 10:
-
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-                        //死宅
-                        FatMan_hairIndex = 1;
-                        FatMan_clothesIndex = 1;
-
-                        //兔女郎
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 0;
-                        Girl_glovesIndex = Random.Range(0, 3);
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 5;//玉腿兔女郎
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 4;//裤袜兔女郎                    
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 1;//兔耳朵
-                        Girl_maskIndex = 0;//不戴面具
-
-
-
-
-
-
-
-
-
-
-
+                        SetSuitManSkin();//西装男
+                        SetOtakuSkin();//死宅
                         break;
-
                 }
                 break;
             case 3:
@@ -885,95 +794,44 @@ public class RBQController : MonoBehaviour
                     case 5:
                     case 6:
                     case 7:
-
-                        //工装男（无小偷头型）
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Man_hairIndex = Random.Range(0, 2);
-                                break;
-                            case 2:
-                                Man_hairIndex = 3;
-                                break;
-                        }
-                        Man_clothesIndex = 6;
-
-
-                        //工装矮胖男
-                        FatMan_hairIndex = Random.Range(0, 2);
-                        FatMan_clothesIndex = 3;
-
-
-                        //兔女郎
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 0;
-                        Girl_glovesIndex = Random.Range(0, 3);
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 5;//玉腿兔女郎
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 4;//裤袜兔女郎                    
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 1;//兔耳朵
-                        Girl_maskIndex = 0;//不戴面具
-
+                        SetWorkwearManSkin();//工装男
+                        SetWorkwearFatManSkin();//胖男工装
                         break;
 
                     case 8:
                     case 9:
                     case 10:
+                        SetSuitManSkin();//西装男
+                        SetWorkwearFatManSkin();//胖男工装
+                        break;
+                }
+                break;
+            case 4:
+                switch (GameFlowData.CurrentStage)
+                {
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                        SetGangThugSkin();//鬼龙会打手
+                        SetWorkwearFatManSkin();//胖男工装
+                        break;
 
-                        //西服男（无小偷头型）
-                        Man_hairIndex = Random.Range(0, 2);
-                        Man_clothesIndex = 2;
-
-
-                        //工装矮胖男
-                        FatMan_hairIndex = Random.Range(0, 2);
-                        FatMan_clothesIndex = 3;
-
-                        //兔女郎
-                        Girl_hairIndex = Random.Range(3, 5);
-                        Girl_clothesIndex = 0;
-                        Girl_glovesIndex = Random.Range(0, 3);
-                        Girl_shoesIndex = Random.Range(1, 3);
-
-
-                        switch (Random.Range(1, 3))
-                        {
-                            case 1:
-                                Girl_underwearIndex = 5;//玉腿兔女郎
-                                Girl_stockingsIndex = Random.Range(0, 2);
-                                if (Girl_stockingsIndex == 1) { Girl_shoesIndex = 0; }
-                                break;
-                            case 2:
-                                Girl_underwearIndex = 4;//裤袜兔女郎                    
-                                Girl_stockingsIndex = 2;
-                                break;
-                        }
-
-                        Girl_hatIndex = 1;//兔耳朵
-                        Girl_maskIndex = 0;//不戴面具
-
+                    case 8:
+                    case 9:
+                    case 10:
+                        SetSuitManSkin();//西装男
+                        SetWorkwearFatManSkin();//胖男工装
                         break;
                 }
                 break;
             case 5:
                 // 救援战会将这里的肌肉男外观复制给生成的敌人。
-                Man_hairIndex = Random.Range(0, 2);
-                Man_clothesIndex = EnemyController.MuscleManSuitIndex;
-                FatMan_hairIndex = Random.Range(0, 2);
-                FatMan_clothesIndex = EnemyController.FatManWorkwearIndex;
+                SetSuitManSkin();//西装男
+                SetWorkwearFatManSkin();//胖男工装
                 break;
         }
 
@@ -992,44 +850,8 @@ public class RBQController : MonoBehaviour
         pistolType = Random.Range(1, 4);
         rifleType = Random.Range(1, 3);
 
-
-
-
-
-
         //失踪女性，伪娘单独拉出来，RBQ里面尽量不做女性敌人
-        Girl_hairIndex = Random.Range(3, 5);//除去琉璃绫鬼崎
-        Girl_clothesIndex = Random.Range(0, 7);//全体衣物
-    
-        Girl_shoesIndex = 0;//RBQ女性本来就没有鞋子
-
-
-        switch (Random.Range(1, 3))
-        {
-            case 1:              
-                Girl_underwearIndex = Random.Range(0, 2);//裸体或内衣
-                Girl_stockingsIndex = Random.Range(0, 2);//裸腿或黑皮靴
-                Girl_glovesIndex = Random.Range(0, 3);//除去全身丝
-                break;
-            case 2:
-                Girl_underwearIndex = 2;//内衣裤袜
-                Girl_stockingsIndex = 2;//内衣裤袜
-                Girl_glovesIndex = Random.Range(0, 3);//除去全身丝
-                break;
-            case 3:
-                //全身丝
-                Girl_underwearIndex = 3;
-                Girl_stockingsIndex = 3;
-                Girl_glovesIndex = 3;
-                break;
-        }
-
-        Girl_hatIndex = 0;//没有头饰
-        Girl_maskIndex = 0;//不戴面具
-
-
-
-
+        SetMissingGirlSkin();//失踪女性
         RefreshPlayerSkin();//初始更新皮肤
     }
 
